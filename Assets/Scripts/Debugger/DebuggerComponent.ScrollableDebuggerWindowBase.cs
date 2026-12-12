@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -17,7 +17,7 @@ namespace UnityGameFramework.Runtime
     {
         private abstract class ScrollableDebuggerWindowBase : IDebuggerWindow
         {
-            private const float TitleWidth = 240f;
+            private const float TITLE_WIDTH = 240f;
             private Vector2 mScrollPosition = Vector2.zero;
 
             public virtual void Initialize(params object[] args)
@@ -55,10 +55,10 @@ namespace UnityGameFramework.Runtime
             {
                 GUILayout.BeginHorizontal();
                 {
-                    GUILayout.Label(title, GUILayout.Width(TitleWidth));
+                    GUILayout.Label(title, GUILayout.Width(TITLE_WIDTH));
                     if (GUILayout.Button(content, "label"))
                     {
-                        CopyToClipboard(content);
+                        copyToClipboard(content);
                     }
                 }
                 GUILayout.EndHorizontal();

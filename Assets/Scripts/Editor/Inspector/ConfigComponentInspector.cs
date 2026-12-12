@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -18,7 +18,7 @@ namespace UnityGameFramework.Editor
         private SerializedProperty mEnableLoadConfigDependencyAssetEvent = null;
         private SerializedProperty mCachedBytesSize = null;
 
-        private HelperInfo<ConfigHelperBase> mConfigHelperInfo = new HelperInfo<ConfigHelperBase>("Config");
+        private readonly HelperInfo<ConfigHelperBase> mConfigHelperInfo = new HelperInfo<ConfigHelperBase>("Config");
 
         public override void OnInspectorGUI()
         {
@@ -52,21 +52,21 @@ namespace UnityGameFramework.Editor
         {
             base.OnCompileComplete();
 
-            RefreshTypeNames();
+            refreshTypeNames();
         }
 
         private void OnEnable()
         {
-            mEnableLoadConfigUpdateEvent = serializedObject.FindProperty("mEnableLoadConfigUpdateEvent");
-            mEnableLoadConfigDependencyAssetEvent = serializedObject.FindProperty("mEnableLoadConfigDependencyAssetEvent");
+            mEnableLoadConfigUpdateEvent = serializedObject.FindProperty("mbEnableLoadConfigUpdateEvent");
+            mEnableLoadConfigDependencyAssetEvent = serializedObject.FindProperty("mbEnableLoadConfigDependencyAssetEvent");
             mCachedBytesSize = serializedObject.FindProperty("mCachedBytesSize");
 
             mConfigHelperInfo.Init(serializedObject);
 
-            RefreshTypeNames();
+            refreshTypeNames();
         }
 
-        private void RefreshTypeNames()
+        private void refreshTypeNames()
         {
             mConfigHelperInfo.Refresh();
             serializedObject.ApplyModifiedProperties();

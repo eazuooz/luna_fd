@@ -9,118 +9,178 @@ namespace Luna.Gameplay
     /// <summary>Damageable summoned bomb. Native FSM owns travel, fuse animation and one impact.</summary>
     public class MiniMartinLogic : UnitLogic
     {
-        private IFsm<MiniMartinLogic> summonFsm;
-        private bool exploding;
-        private bool detonated;
-        private float fuseAge;
-        private int explosionTargetId;
-        private float moveSpeed, triggerRange, damage;
-        private GameObject explosionEffect;
-        protected virtual bool Flying => false;
+        private IFsm<MiniMartinLogic> mSummonFsm;
+        private bool mbExploding;
+        private bool mbDetonated;
+        private float mFuseAge;
+        private int mExplosionTargetID;
+        private float mMoveSpeed;
+        private float mTriggerRange;
+        private float mDamage;
+        private GameObject mExplosionEffect;
+        protected virtual bool IsFlying => false;
         protected virtual string ExplosionAnimation => "death";
 
         protected override void ConfigureUnitForSpawn()
         {
             base.ConfigureUnitForSpawn();
-            exploding = detonated = false;
-            fuseAge = 0f; explosionTargetId = 0;
-            moveSpeed = Mathf.Max(0f, Data.SummonMoveSpeed);
-            triggerRange = Mathf.Max(0.1f, Data.SummonRange);
-            damage = Mathf.Max(0f, Data.SummonDamage);
-            explosionEffect = Data.ImpactEffect;
+            mbExploding = mbDetonated = false;
+            mFuseAge = 0f;
+            mExplosionTargetID = 0;
+            mMoveSpeed = Mathf.Max(0f, Data.SummonMoveSpeed);
+            mTriggerRange = Mathf.Max(0.1f, Data.SummonRange);
+            mDamage = Mathf.Max(0f, Data.SummonDamage);
+            mExplosionEffect = Data.ImpactEffect;
         }
 
         protected override void CreateCombatFsm()
         {
             DestroyCombatFsm();
-            summonFsm = GameEntry.GetComponent<FsmComponent>().CreateFsm("LunaSummonBomb/" + ID, this,
+            mSummonFsm = GameEntry.GetComponentOrNull<FsmComponent>().CreateFsm("LunaSummonBomb/" + ID, this,
                 new SummonTravelState(), new SummonFuseState(), new SummonDeadState());
-            summonFsm.Start<SummonTravelState>();
+            mSummonFsm.Start<SummonTravelState>();
         }
 
         protected override void DestroyCombatFsm()
         {
-            if (summonFsm == null) return;
-            var component = GameEntry.GetComponent<FsmComponent>();
-            if (component != null && !summonFsm.IsDestroyed) component.DestroyFsm(summonFsm);
-            summonFsm = null;
+            if (mSummonFsm == null)
+            {
+                return;
+            }
+
+            FsmComponent component = GameEntry.GetComponentOrNull<FsmComponent>();
+            if (component != null && !mSummonFsm.IsDestroyed)
+            {
+                component.DestroyFsm(mSummonFsm);
+            }
+
+            mSummonFsm = null;
         }
 
         internal Type SelectSummonState()
         {
-            if (stat.Hp <= 0f || unitState.IsDeath) return typeof(SummonDeadState);
-            return exploding ? typeof(SummonFuseState) : typeof(SummonTravelState);
+            if (stat.Hp <= 0f || unitState.bIsDeath)
+            {
+                return typeof(SummonDeadState);
+            }
+
+            return mbExploding ? typeof(SummonFuseState) : typeof(SummonTravelState);
         }
 
         internal void Travel(float elapsed)
         {
-            if (Data.OwnerId != 0 && Find(Data.OwnerId) == null) { SafeHide(); return; }
-            if (unitState.IsLobbyMove || isStun) { SetAnimation("idle", true); return; }
+            if (Data.OwnerID != 0 && FindOrNull(Data.OwnerID) == null)
+            {
+                SafeHide();
+                return;
+            }
+            if (unitState.bIsLobbyMove || bIsStun)
+            {
+                SetAnimation("idle", true);
+                return;
+            }
             UnitLogic closest = null;
             float distance = float.PositiveInfinity;
             foreach (UnitLogic candidate in ActiveUnits)
             {
-                if (candidate == this || !LunaCombat.IsInCombat(candidate) || candidate.Data.RoundId != Data.RoundId || candidate.UnitSide == UnitSide) continue;
+                if (candidate == this || !LunaCombat.IsInCombat(candidate) || candidate.Data.RoundID != Data.RoundID || candidate.UnitSide == UnitSide)
+                {
+                    continue;
+                }
+
                 float candidateDistance = Mathf.Abs(candidate.transform.position.x - transform.position.x);
-                if (candidateDistance <= triggerRange && candidateDistance < distance) { closest = candidate; distance = candidateDistance; }
+                if (candidateDistance <= mTriggerRange && candidateDistance < distance)
+                {
+                    closest = candidate;
+                    distance = candidateDistance;
+                }
             }
             if (closest != null)
             {
-                explosionTargetId = closest.ID; exploding = true;
+                mExplosionTargetID = closest.ID;
+                mbExploding = true;
                 return;
             }
-            SetAnimation(Flying ? "idle" : "run", true);
-            int direction = UnitSide == eUnitSide.Enemy ? -1 : 1;
-            Vector3 desired = transform.position + Vector3.right * direction * moveSpeed * elapsed;
-            if (Flying)
+            SetAnimation(IsFlying ? "idle" : "run", true);
+            int direction = UnitSide == EUnitSide.Enemy ? -1 : 1;
+            Vector3 desired = transform.position + Vector3.right * direction * mMoveSpeed * elapsed;
+            if (IsFlying)
             {
-                bool aboveAlly = false;
+                bool bAboveAlly = false;
                 foreach (UnitLogic candidate in ActiveUnits)
-                    if (candidate != this && LunaCombat.IsInCombat(candidate) && candidate.Data.RoundId == Data.RoundId && candidate.UnitSide == UnitSide && Mathf.Abs(candidate.transform.position.x - transform.position.x) < 2f) { aboveAlly = true; break; }
-                desired.y = Mathf.MoveTowards(desired.y, aboveAlly ? 0f : 3f, moveSpeed * 1.5f * elapsed);
+                {
+                    if (candidate != this && LunaCombat.IsInCombat(candidate) && candidate.Data.RoundID == Data.RoundID && candidate.UnitSide == UnitSide && Mathf.Abs(candidate.transform.position.x - transform.position.x) < 2f)
+                    {
+                        bAboveAlly = true;
+                        break;
+                    }
+                }
+
+                desired.y = Mathf.MoveTowards(desired.y, bAboveAlly ? 0f : 3f, mMoveSpeed * 1.5f * elapsed);
             }
             transform.position = LunaCombat.ClampPosition(this, desired);
         }
 
-        internal void StartFuse() { fuseAge = 0f; SetAnimation(ExplosionAnimation, false); }
+        internal void StartFuse()
+        {
+            mFuseAge = 0f;
+            SetAnimation(ExplosionAnimation, false);
+        }
         internal void TickFuse(float elapsed)
         {
             // Missing/broken animation cannot leave an armed bomb alive forever.
-            fuseAge += elapsed;
-            if (fuseAge >= 5f) Detonate();
+            mFuseAge += elapsed;
+            if (mFuseAge >= 5f)
+            {
+                detonate();
+            }
         }
 
         protected override void OnAnimationComplete(TrackEntry entry)
         {
-            if (exploding && entry.Animation.Name == ExplosionAnimation) { Detonate(); return; }
+            if (mbExploding && entry.Animation.Name == ExplosionAnimation)
+            {
+                detonate();
+                return;
+            }
             base.OnAnimationComplete(entry);
         }
 
-        private void Detonate()
+        private void detonate()
         {
-            if (detonated || IsHiding || Data == null) return;
-            detonated = true;
-            UnitLogic target = Find(explosionTargetId);
-            if (LunaCombat.IsInCombat(target) && target.Data.RoundId == Data.RoundId && target.UnitSide != UnitSide)
-                target.Attack(gameObject, damage, true, true);
-            if (explosionEffect != null)
+            if (mbDetonated || IsHiding || Data == null)
+            {
+                return;
+            }
+
+            mbDetonated = true;
+            UnitLogic target = FindOrNull(mExplosionTargetID);
+            if (LunaCombat.IsInCombat(target) && target.Data.RoundID == Data.RoundID && target.UnitSide != UnitSide)
+            {
+                target.AttackRecursive(gameObject, mDamage, true, true);
+            }
+
+            if (mExplosionEffect != null)
             {
                 Transform anchor = transform.Find("AttackPos");
-                LunaSpawn.Show<EffectLogic>(explosionEffect, EffectData.Create(anchor != null ? anchor.position : transform.position, 0, false, Data.RoundId));
+                LunaSpawn.Show<EffectLogic>(mExplosionEffect, EffectData.Create(anchor != null ? anchor.position : transform.position, 0, false, Data.RoundID));
             }
             SafeHide();
         }
 
         protected override void OnUnitHidden()
         {
-            exploding = false; detonated = true; explosionTargetId = 0; explosionEffect = null;
+            mbExploding = false;
+            mbDetonated = true;
+            mExplosionTargetID = 0;
+            mExplosionEffect = null;
             base.OnUnitHidden();
         }
     }
 
     public sealed class MartinLogic : MiniMartinLogic
     {
-        protected override bool Flying => true;
+        protected override bool IsFlying => true;
         protected override string ExplosionAnimation => "attack";
     }
 
@@ -128,12 +188,22 @@ namespace Luna.Gameplay
     {
         protected override void OnUpdate(IFsm<MiniMartinLogic> fsm, float elapsed, float realElapsed)
         {
-            if (fsm.Owner.IsHiding || fsm.Owner.Data == null) return;
+            if (fsm.Owner.IsHiding || fsm.Owner.Data == null)
+            {
+                return;
+            }
+
             Type next = fsm.Owner.SelectSummonState();
-            if (next != GetType()) { ChangeState(fsm, next); return; }
+            if (next != GetType())
+            {
+                ChangeState(fsm, next);
+                return;
+            }
             Tick(fsm.Owner, elapsed);
         }
-        protected virtual void Tick(MiniMartinLogic owner, float elapsed) { }
+        protected virtual void Tick(MiniMartinLogic owner, float elapsed)
+        {
+        }
     }
     internal sealed class SummonTravelState : SummonBombState
     {
@@ -141,11 +211,19 @@ namespace Luna.Gameplay
     }
     internal sealed class SummonFuseState : SummonBombState
     {
-        protected override void OnEnter(IFsm<MiniMartinLogic> fsm) { base.OnEnter(fsm); fsm.Owner.StartFuse(); }
+        protected override void OnEnter(IFsm<MiniMartinLogic> fsm)
+        {
+            base.OnEnter(fsm);
+            fsm.Owner.StartFuse();
+        }
         protected override void Tick(MiniMartinLogic owner, float elapsed) => owner.TickFuse(elapsed);
     }
     internal sealed class SummonDeadState : SummonBombState
     {
-        protected override void OnEnter(IFsm<MiniMartinLogic> fsm) { base.OnEnter(fsm); fsm.Owner.BeginDeath(); }
+        protected override void OnEnter(IFsm<MiniMartinLogic> fsm)
+        {
+            base.OnEnter(fsm);
+            fsm.Owner.BeginDeath();
+        }
     }
 }

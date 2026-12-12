@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -16,10 +16,10 @@ namespace UnityGameFramework.Editor
         [MenuItem("Game Framework/Documentation", false, 90)]
         public static void ShowDocumentation()
         {
-            ShowHelp("https://www.yamyamcoding.com/389de3e1-fced-463f-873a-bcd7b40c4ed6");
+            showHelp("https://www.yamyamcoding.com/389de3e1-fced-463f-873a-bcd7b40c4ed6");
         }
 
-        private static void ShowHelp(string uri)
+        private static void showHelp(string uri)
         {
             Application.OpenURL(uri);
         }

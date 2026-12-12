@@ -5,43 +5,76 @@ using Luna.Gameplay;
 
 public class Raccon : HeroUnitLogic
 {
-    public AudioClip skillSound => View.GetSound("skillSound");
-    private bool airborneBonusApplied;
-    private float skillMultiplier;
-    private SkeletonAnimation ani;
-    public bool IsSpinning => skill_In_Action;
+    public AudioClip skillSound => View.GetSoundOrNull("skillSound");
+    private bool mbAirborneBonusApplied;
+    private float mSkillMultiplier;
+    private SkeletonAnimation mAni;
+    public bool IsSpinning => bSkill_In_Action;
 
     protected override void OnUpdate(float elapsed, float realElapsed)
     {
-        if (Data == null || IsHiding) return;
-        if (!LunaCombat.IsInCombat(this)) { base.OnUpdate(elapsed, realElapsed); return; }
-        if (!LunaCombat.IsInCombat(status)) return;
-        bool bonus = status.ultState >= eUltState.STAR5 && IdentifyFunc.IsAlive(status.AttackTarget)
-            && IdentifyFunc.IsAirborne(status.AttackTarget);
-        if (bonus != airborneBonusApplied)
+        if (Data == null || IsHiding)
         {
-            status.coefficient.AttackDamage += bonus ? 0.2f : -0.2f;
-            airborneBonusApplied = bonus;
+            return;
+        }
+
+        if (!LunaCombat.IsInCombat(this))
+        {
+            base.OnUpdate(elapsed, realElapsed);
+            return;
+        }
+        if (!LunaCombat.IsInCombat(status))
+        {
+            return;
+        }
+
+        bool bBonus = status.ultState >= EUltState.STAR5 && IdentifyFunc.IsAlive(status.AttackTarget)
+            && IdentifyFunc.IsAirborne(status.AttackTarget);
+        if (bBonus != mbAirborneBonusApplied)
+        {
+            status.coefficient.AttackDamage += bBonus ? 0.2f : -0.2f;
+            mbAirborneBonusApplied = bBonus;
             status.StatusAfterReady();
         }
         base.OnUpdate(elapsed, realElapsed);
     }
     public override void STAR1()
     {
-        status.unitState.IsTargetingSkill = true;
-        airborneBonusApplied = false;
-        skillMultiplier = 1f;
-        ani = transform.Find("Sprite").GetComponent<SkeletonAnimation>();
+        status.unitState.bIsTargetingSkill = true;
+        mbAirborneBonusApplied = false;
+        mSkillMultiplier = 1f;
+        mAni = transform.Find("Sprite").GetComponent<SkeletonAnimation>();
     }
-    public override void STAR3() { STAR1(); status.coefficient.AttackDamage += 0.05f; status.StatusAfterReady(); }
-    public override void STAR5() { STAR3(); }
-    public override void ULT1() { STAR5(); skillMultiplier = 1.15f; }
-    public override void ULT2() { ULT1(); status.coefficient.Stamina *= 0.9f; status.StatusAfterReady(); }
+    public override void STAR3()
+    {
+        STAR1();
+        status.coefficient.AttackDamage += 0.05f;
+        status.StatusAfterReady();
+    }
+    public override void STAR5()
+    {
+        STAR3();
+    }
+    public override void ULT1()
+    {
+        STAR5();
+        mSkillMultiplier = 1.15f;
+    }
+    public override void ULT2()
+    {
+        ULT1();
+        status.coefficient.Stamina *= 0.9f;
+        status.StatusAfterReady();
+    }
     public override void Skill()
     {
-        if (skill_In_Action || !LunaCombat.IsInCombat(status)) return;
-        skill_In_Action = skill_In_Move = true;
-        StartCoroutine(DuringSkill());
+        if (bSkill_In_Action || !LunaCombat.IsInCombat(status))
+        {
+            return;
+        }
+
+        bSkill_In_Action = bSkill_In_Move = true;
+        StartCoroutine(duringSkill());
     }
     public override void SkillMove()
     {
@@ -51,33 +84,43 @@ public class Raccon : HeroUnitLogic
         desired.x = Mathf.Min(desired.x, stop);
         transform.position = LunaCombat.ClampPosition(status, desired);
     }
-    private IEnumerator DuringSkill()
+    private IEnumerator duringSkill()
     {
         status.SetSkillSuperArmour(true);
-        status.unitState.IsActionDelay = true;
+        status.unitState.bIsActionDelay = true;
         status.stat.AttackDelayTime = -100f;
-        ani.AnimationState.SetAnimation(0, "skill_loop", true);
+        mAni.AnimationState.SetAnimation(0, "skill_loop", true);
         for (int i = 0; i < 10; i++)
         {
-            if (!LunaCombat.IsInCombat(status)) break;
+            if (!LunaCombat.IsInCombat(status))
+            {
+                break;
+            }
+
             status.PlayOneSound(skillSound);
-            IdentifyFunc.PickingUnits(unit => UnitLogic.From(unit).Attack(gameObject,
-                status.stat.AttackDamage * skillMultiplier, Defined.CanProbability(status.stat.CriticalActuationProbability), true),
+            IdentifyFunc.PickingUnits(unit => UnitLogic.From(unit).AttackRecursive(gameObject,
+                status.stat.AttackDamage * mSkillMultiplier, Defined.CanProbability(status.stat.CriticalActuationProbability), true),
                 IdentifyFunc.IsEnemy, IdentifyFunc.IsNotTower,
                 unit => IdentifyFunc.IsInDistance(gameObject, unit, 2.3f));
             yield return new WaitForSeconds(0.25f);
         }
-        EndSpin();
-        if (ani != null && gameObject.activeInHierarchy) ani.AnimationState.SetAnimation(0, "idle", true);
+        endSpin();
+        if (mAni != null && gameObject.activeInHierarchy)
+        {
+            mAni.AnimationState.SetAnimation(0, "idle", true);
+        }
     }
-    private void EndSpin()
+    private void endSpin()
     {
         FinishSkillExecution();
         status.SetSkillSuperArmour(false);
-        status.unitState.IsActionDelay = false;
-        status.unitState.IsSkillActivaion = false;
+        status.unitState.bIsActionDelay = false;
+        status.unitState.bIsSkillActivaion = false;
         status.stat.AttackDelayTime = -status.stat.AttackSpeed;
-        skill_In_Action = skill_In_Move = false;
+        bSkill_In_Action = bSkill_In_Move = false;
     }
-    public override void AfterDeath() { EndSpin(); }
+    public override void AfterDeath()
+    {
+        endSpin();
+    }
 }

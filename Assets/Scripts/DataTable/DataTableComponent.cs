@@ -1,7 +1,7 @@
 //------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -20,16 +20,18 @@ namespace UnityGameFramework.Runtime
     [AddComponentMenu("Game Framework/Data Table")]
     public sealed class DataTableComponent : GameFrameworkComponent
     {
-        private const int DefaultPriority = 0;
+        private const int DEFAULT_PRIORITY = 0;
 
         private IDataTableManager mDataTableManager = null;
         private EventComponent mEventComponent = null;
 
+        [UnityEngine.Serialization.FormerlySerializedAs("mEnableLoadDataTableUpdateEvent")]
         [SerializeField]
-        private bool mEnableLoadDataTableUpdateEvent = false;
+        private bool mbEnableLoadDataTableUpdateEvent = false;
 
+        [UnityEngine.Serialization.FormerlySerializedAs("mEnableLoadDataTableDependencyAssetEvent")]
         [SerializeField]
-        private bool mEnableLoadDataTableDependencyAssetEvent = false;
+        private bool mbEnableLoadDataTableDependencyAssetEvent = false;
 
         [SerializeField]
         private string mDataTableHelperTypeName = "UnityGameFramework.Runtime.DefaultDataTableHelper";
@@ -70,23 +72,23 @@ namespace UnityGameFramework.Runtime
 
         private void Start()
         {
-            BaseComponent baseComponent = GameEntry.GetComponent<BaseComponent>();
+            BaseComponent baseComponent = GameEntry.GetComponentOrNull<BaseComponent>();
             if (baseComponent == null)
             {
                 Log.Fatal("Base component is invalid.");
                 return;
             }
 
-            mEventComponent = GameEntry.GetComponent<EventComponent>();
+            mEventComponent = GameEntry.GetComponentOrNull<EventComponent>();
             if (mEventComponent == null)
             {
                 Log.Fatal("Event component is invalid.");
                 return;
             }
 
-            mDataTableManager.SetResourceManager(GameEntry.GetComponent<ResourceComponent>().ResourceManager);
+            mDataTableManager.SetResourceManager(GameEntry.GetComponentOrNull<ResourceComponent>().ResourceManager);
 
-            DataTableHelperBase dataTableHelper = Helper.CreateHelper(mDataTableHelperTypeName, mCustomDataTableHelper);
+            DataTableHelperBase dataTableHelper = Helper.CreateHelperOrNull(mDataTableHelperTypeName, mCustomDataTableHelper);
             if (dataTableHelper == null)
             {
                 Log.Error("Can not create data table helper.");
@@ -136,24 +138,24 @@ namespace UnityGameFramework.Runtime
             return mDataTableManager.HasDataTable(dataRowType, name);
         }
 
-        public IDataTable<T> GetDataTable<T>() where T : IDataRow
+        public IDataTable<T> GetDataTableOrNull<T>() where T : IDataRow
         {
-            return mDataTableManager.GetDataTable<T>();
+            return mDataTableManager.GetDataTableOrNull<T>();
         }
 
-        public DataTableBase GetDataTable(Type dataRowType)
+        public DataTableBase GetDataTableOrNull(Type dataRowType)
         {
-            return mDataTableManager.GetDataTable(dataRowType);
+            return mDataTableManager.GetDataTableOrNull(dataRowType);
         }
 
-        public IDataTable<T> GetDataTable<T>(string name) where T : IDataRow
+        public IDataTable<T> GetDataTableOrNull<T>(string name) where T : IDataRow
         {
-            return mDataTableManager.GetDataTable<T>(name);
+            return mDataTableManager.GetDataTableOrNull<T>(name);
         }
 
-        public DataTableBase GetDataTable(Type dataRowType, string name)
+        public DataTableBase GetDataTableOrNull(Type dataRowType, string name)
         {
-            return mDataTableManager.GetDataTable(dataRowType, name);
+            return mDataTableManager.GetDataTableOrNull(dataRowType, name);
         }
 
         public DataTableBase[] GetAllDataTables()
@@ -180,17 +182,17 @@ namespace UnityGameFramework.Runtime
         {
             IDataTable<T> dataTable = mDataTableManager.CreateDataTable<T>(name);
             DataTableBase dataTableBase = (DataTableBase)dataTable;
-            dataTableBase.ReadDataSuccess += OnReadDataSuccess;
-            dataTableBase.ReadDataFailure += OnReadDataFailure;
+            dataTableBase.ReadDataSuccess += onReadDataSuccess;
+            dataTableBase.ReadDataFailure += onReadDataFailure;
 
-            if (mEnableLoadDataTableUpdateEvent)
+            if (mbEnableLoadDataTableUpdateEvent)
             {
-                dataTableBase.ReadDataUpdate += OnReadDataUpdate;
+                dataTableBase.ReadDataUpdate += onReadDataUpdate;
             }
 
-            if (mEnableLoadDataTableDependencyAssetEvent)
+            if (mbEnableLoadDataTableDependencyAssetEvent)
             {
-                dataTableBase.ReadDataDependencyAsset += OnReadDataDependencyAsset;
+                dataTableBase.ReadDataDependencyAsset += onReadDataDependencyAsset;
             }
 
             return dataTable;
@@ -199,17 +201,17 @@ namespace UnityGameFramework.Runtime
         public DataTableBase CreateDataTable(Type dataRowType, string name)
         {
             DataTableBase dataTable = mDataTableManager.CreateDataTable(dataRowType, name);
-            dataTable.ReadDataSuccess += OnReadDataSuccess;
-            dataTable.ReadDataFailure += OnReadDataFailure;
+            dataTable.ReadDataSuccess += onReadDataSuccess;
+            dataTable.ReadDataFailure += onReadDataFailure;
 
-            if (mEnableLoadDataTableUpdateEvent)
+            if (mbEnableLoadDataTableUpdateEvent)
             {
-                dataTable.ReadDataUpdate += OnReadDataUpdate;
+                dataTable.ReadDataUpdate += onReadDataUpdate;
             }
 
-            if (mEnableLoadDataTableDependencyAssetEvent)
+            if (mbEnableLoadDataTableDependencyAssetEvent)
             {
-                dataTable.ReadDataDependencyAsset += OnReadDataDependencyAsset;
+                dataTable.ReadDataDependencyAsset += onReadDataDependencyAsset;
             }
 
             return dataTable;
@@ -245,23 +247,23 @@ namespace UnityGameFramework.Runtime
             return mDataTableManager.DestroyDataTable(dataTable);
         }
 
-        private void OnReadDataSuccess(object sender, ReadDataSuccessEventArgs e)
+        private void onReadDataSuccess(object sender, ReadDataSuccessEventArgs e)
         {
             mEventComponent.Fire(this, LoadDataTableSuccessEventArgs.Create(e));
         }
 
-        private void OnReadDataFailure(object sender, ReadDataFailureEventArgs e)
+        private void onReadDataFailure(object sender, ReadDataFailureEventArgs e)
         {
             Log.Warning("Load data table failure, asset name '{0}', error message '{1}'.", e.DataAssetName, e.ErrorMessage);
             mEventComponent.Fire(this, LoadDataTableFailureEventArgs.Create(e));
         }
 
-        private void OnReadDataUpdate(object sender, ReadDataUpdateEventArgs e)
+        private void onReadDataUpdate(object sender, ReadDataUpdateEventArgs e)
         {
             mEventComponent.Fire(this, LoadDataTableUpdateEventArgs.Create(e));
         }
 
-        private void OnReadDataDependencyAsset(object sender, ReadDataDependencyAssetEventArgs e)
+        private void onReadDataDependencyAsset(object sender, ReadDataDependencyAssetEventArgs e)
         {
             mEventComponent.Fire(this, LoadDataTableDependencyAssetEventArgs.Create(e));
         }

@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -30,29 +30,34 @@ namespace UnityGameFramework.Runtime
             private int mErrorCount = 0;
             private int mFatalCount = 0;
             private LogNode mSelectedNode = null;
-            private bool mLastLockScroll = true;
-            private bool mLastInfoFilter = true;
-            private bool mLastWarningFilter = true;
-            private bool mLastErrorFilter = true;
-            private bool mLastFatalFilter = true;
+            private bool mbLastLockScroll = true;
+            private bool mbLastInfoFilter = true;
+            private bool mbLastWarningFilter = true;
+            private bool mbLastErrorFilter = true;
+            private bool mbLastFatalFilter = true;
 
+            [UnityEngine.Serialization.FormerlySerializedAs("mLockScroll")]
             [SerializeField]
-            private bool mLockScroll = true;
+            private bool mbLockScroll = true;
 
             [SerializeField]
             private int mMaxLine = 100;
 
+            [UnityEngine.Serialization.FormerlySerializedAs("mInfoFilter")]
             [SerializeField]
-            private bool mInfoFilter = true;
+            private bool mbInfoFilter = true;
 
+            [UnityEngine.Serialization.FormerlySerializedAs("mWarningFilter")]
             [SerializeField]
-            private bool mWarningFilter = true;
+            private bool mbWarningFilter = true;
 
+            [UnityEngine.Serialization.FormerlySerializedAs("mErrorFilter")]
             [SerializeField]
-            private bool mErrorFilter = true;
+            private bool mbErrorFilter = true;
 
+            [UnityEngine.Serialization.FormerlySerializedAs("mFatalFilter")]
             [SerializeField]
-            private bool mFatalFilter = true;
+            private bool mbFatalFilter = true;
 
             [SerializeField]
             private Color32 mInfoColor = Color.white;
@@ -66,15 +71,15 @@ namespace UnityGameFramework.Runtime
             [SerializeField]
             private Color32 mFatalColor = new Color(0.7f, 0.2f, 0.2f);
 
-            public bool LockScroll
+            public bool IsScrollLocked
             {
                 get
                 {
-                    return mLockScroll;
+                    return mbLockScroll;
                 }
                 set
                 {
-                    mLockScroll = value;
+                    mbLockScroll = value;
                 }
             }
 
@@ -90,51 +95,51 @@ namespace UnityGameFramework.Runtime
                 }
             }
 
-            public bool InfoFilter
+            public bool IsInfoFilterOn
             {
                 get
                 {
-                    return mInfoFilter;
+                    return mbInfoFilter;
                 }
                 set
                 {
-                    mInfoFilter = value;
+                    mbInfoFilter = value;
                 }
             }
 
-            public bool WarningFilter
+            public bool IsWarningFilterOn
             {
                 get
                 {
-                    return mWarningFilter;
+                    return mbWarningFilter;
                 }
                 set
                 {
-                    mWarningFilter = value;
+                    mbWarningFilter = value;
                 }
             }
 
-            public bool ErrorFilter
+            public bool IsErrorFilterOn
             {
                 get
                 {
-                    return mErrorFilter;
+                    return mbErrorFilter;
                 }
                 set
                 {
-                    mErrorFilter = value;
+                    mbErrorFilter = value;
                 }
             }
 
-            public bool FatalFilter
+            public bool IsFatalFilterOn
             {
                 get
                 {
-                    return mFatalFilter;
+                    return mbFatalFilter;
                 }
                 set
                 {
-                    mFatalFilter = value;
+                    mbFatalFilter = value;
                 }
             }
 
@@ -220,25 +225,25 @@ namespace UnityGameFramework.Runtime
 
             public void Initialize(params object[] args)
             {
-                mSettingComponent = GameEntry.GetComponent<SettingComponent>();
+                mSettingComponent = GameEntry.GetComponentOrNull<SettingComponent>();
                 if (mSettingComponent == null)
                 {
                     Log.Fatal("Setting component is invalid.");
                     return;
                 }
 
-                Application.logMessageReceived += OnLogMessageReceived;
-                mLockScroll = mLastLockScroll = mSettingComponent.GetBool("Debugger.Console.LockScroll", true);
-                mInfoFilter = mLastInfoFilter = mSettingComponent.GetBool("Debugger.Console.InfoFilter", true);
-                mWarningFilter = mLastWarningFilter = mSettingComponent.GetBool("Debugger.Console.WarningFilter", true);
-                mErrorFilter = mLastErrorFilter = mSettingComponent.GetBool("Debugger.Console.ErrorFilter", true);
-                mFatalFilter = mLastFatalFilter = mSettingComponent.GetBool("Debugger.Console.FatalFilter", true);
+                Application.logMessageReceived += onLogMessageReceived;
+                mbLockScroll = mbLastLockScroll = mSettingComponent.GetBool("Debugger.Console.LockScroll", true);
+                mbInfoFilter = mbLastInfoFilter = mSettingComponent.GetBool("Debugger.Console.InfoFilter", true);
+                mbWarningFilter = mbLastWarningFilter = mSettingComponent.GetBool("Debugger.Console.WarningFilter", true);
+                mbErrorFilter = mbLastErrorFilter = mSettingComponent.GetBool("Debugger.Console.ErrorFilter", true);
+                mbFatalFilter = mbLastFatalFilter = mSettingComponent.GetBool("Debugger.Console.FatalFilter", true);
             }
 
             public void Shutdown()
             {
-                Application.logMessageReceived -= OnLogMessageReceived;
-                Clear();
+                Application.logMessageReceived -= onLogMessageReceived;
+                clear();
             }
 
             public void OnEnter()
@@ -251,34 +256,34 @@ namespace UnityGameFramework.Runtime
 
             public void OnUpdate(float elapseSeconds, float realElapseSeconds)
             {
-                if (mLastLockScroll != mLockScroll)
+                if (mbLastLockScroll != mbLockScroll)
                 {
-                    mLastLockScroll = mLockScroll;
-                    mSettingComponent.SetBool("Debugger.Console.LockScroll", mLockScroll);
+                    mbLastLockScroll = mbLockScroll;
+                    mSettingComponent.SetBool("Debugger.Console.LockScroll", mbLockScroll);
                 }
 
-                if (mLastInfoFilter != mInfoFilter)
+                if (mbLastInfoFilter != mbInfoFilter)
                 {
-                    mLastInfoFilter = mInfoFilter;
-                    mSettingComponent.SetBool("Debugger.Console.InfoFilter", mInfoFilter);
+                    mbLastInfoFilter = mbInfoFilter;
+                    mSettingComponent.SetBool("Debugger.Console.InfoFilter", mbInfoFilter);
                 }
 
-                if (mLastWarningFilter != mWarningFilter)
+                if (mbLastWarningFilter != mbWarningFilter)
                 {
-                    mLastWarningFilter = mWarningFilter;
-                    mSettingComponent.SetBool("Debugger.Console.WarningFilter", mWarningFilter);
+                    mbLastWarningFilter = mbWarningFilter;
+                    mSettingComponent.SetBool("Debugger.Console.WarningFilter", mbWarningFilter);
                 }
 
-                if (mLastErrorFilter != mErrorFilter)
+                if (mbLastErrorFilter != mbErrorFilter)
                 {
-                    mLastErrorFilter = mErrorFilter;
-                    mSettingComponent.SetBool("Debugger.Console.ErrorFilter", mErrorFilter);
+                    mbLastErrorFilter = mbErrorFilter;
+                    mSettingComponent.SetBool("Debugger.Console.ErrorFilter", mbErrorFilter);
                 }
 
-                if (mLastFatalFilter != mFatalFilter)
+                if (mbLastFatalFilter != mbFatalFilter)
                 {
-                    mLastFatalFilter = mFatalFilter;
-                    mSettingComponent.SetBool("Debugger.Console.FatalFilter", mFatalFilter);
+                    mbLastFatalFilter = mbFatalFilter;
+                    mSettingComponent.SetBool("Debugger.Console.FatalFilter", mbFatalFilter);
                 }
             }
 
@@ -290,62 +295,64 @@ namespace UnityGameFramework.Runtime
                 {
                     if (GUILayout.Button("Clear All", GUILayout.Width(100f)))
                     {
-                        Clear();
+                        clear();
                     }
-                    mLockScroll = GUILayout.Toggle(mLockScroll, "Lock Scroll", GUILayout.Width(90f));
+                    mbLockScroll = GUILayout.Toggle(mbLockScroll, "Lock Scroll", GUILayout.Width(90f));
                     GUILayout.FlexibleSpace();
-                    mInfoFilter = GUILayout.Toggle(mInfoFilter, Utility.Text.Format("Info ({0})", mInfoCount), GUILayout.Width(90f));
-                    mWarningFilter = GUILayout.Toggle(mWarningFilter, Utility.Text.Format("Warning ({0})", mWarningCount), GUILayout.Width(90f));
-                    mErrorFilter = GUILayout.Toggle(mErrorFilter, Utility.Text.Format("Error ({0})", mErrorCount), GUILayout.Width(90f));
-                    mFatalFilter = GUILayout.Toggle(mFatalFilter, Utility.Text.Format("Fatal ({0})", mFatalCount), GUILayout.Width(90f));
+                    mbInfoFilter = GUILayout.Toggle(mbInfoFilter, Utility.Text.Format("Info ({0})", mInfoCount), GUILayout.Width(90f));
+                    mbWarningFilter = GUILayout.Toggle(mbWarningFilter, Utility.Text.Format("Warning ({0})", mWarningCount), GUILayout.Width(90f));
+                    mbErrorFilter = GUILayout.Toggle(mbErrorFilter, Utility.Text.Format("Error ({0})", mErrorCount), GUILayout.Width(90f));
+                    mbFatalFilter = GUILayout.Toggle(mbFatalFilter, Utility.Text.Format("Fatal ({0})", mFatalCount), GUILayout.Width(90f));
                 }
                 GUILayout.EndHorizontal();
 
                 GUILayout.BeginVertical("box");
                 {
-                    if (mLockScroll)
+                    if (mbLockScroll)
                     {
                         mLogScrollPosition.y = float.MaxValue;
                     }
 
                     mLogScrollPosition = GUILayout.BeginScrollView(mLogScrollPosition);
                     {
-                        bool selected = false;
+                        bool bSelected = false;
                         foreach (LogNode logNode in mLogNodes)
                         {
                             switch (logNode.LogType)
                             {
                                 case LogType.Log:
-                                    if (!mInfoFilter)
+                                    if (!mbInfoFilter)
                                     {
                                         continue;
                                     }
                                     break;
 
                                 case LogType.Warning:
-                                    if (!mWarningFilter)
+                                    if (!mbWarningFilter)
                                     {
                                         continue;
                                     }
                                     break;
 
                                 case LogType.Error:
-                                    if (!mErrorFilter)
+                                    if (!mbErrorFilter)
                                     {
                                         continue;
                                     }
                                     break;
 
                                 case LogType.Exception:
-                                    if (!mFatalFilter)
+                                    if (!mbFatalFilter)
                                     {
                                         continue;
                                     }
                                     break;
+                                default:
+                                    break;
                             }
-                            if (GUILayout.Toggle(mSelectedNode == logNode, GetLogString(logNode)))
+                            if (GUILayout.Toggle(mSelectedNode == logNode, getLogString(logNode)))
                             {
-                                selected = true;
+                                bSelected = true;
                                 if (mSelectedNode != logNode)
                                 {
                                     mSelectedNode = logNode;
@@ -353,7 +360,7 @@ namespace UnityGameFramework.Runtime
                                 }
                             }
                         }
-                        if (!selected)
+                        if (!bSelected)
                         {
                             mSelectedNode = null;
                         }
@@ -371,7 +378,7 @@ namespace UnityGameFramework.Runtime
                             Color32 color = GetLogStringColor(mSelectedNode.LogType);
                             if (GUILayout.Button(Utility.Text.Format("<color=#{0:x2}{1:x2}{2:x2}{3:x2}><b>{4}</b></color>{6}{6}{5}", color.r, color.g, color.b, color.a, mSelectedNode.LogMessage, mSelectedNode.StackTrack, Environment.NewLine), "label"))
                             {
-                                CopyToClipboard(Utility.Text.Format("{0}{2}{2}{1}", mSelectedNode.LogMessage, mSelectedNode.StackTrack, Environment.NewLine));
+                                copyToClipboard(Utility.Text.Format("{0}{2}{2}{1}", mSelectedNode.LogMessage, mSelectedNode.StackTrack, Environment.NewLine));
                             }
                         }
                     }
@@ -380,7 +387,7 @@ namespace UnityGameFramework.Runtime
                 GUILayout.EndVertical();
             }
 
-            private void Clear()
+            private void clear()
             {
                 mLogNodes.Clear();
             }
@@ -409,6 +416,8 @@ namespace UnityGameFramework.Runtime
 
                         case LogType.Exception:
                             mFatalCount++;
+                            break;
+                        default:
                             break;
                     }
                 }
@@ -462,7 +471,7 @@ namespace UnityGameFramework.Runtime
                 }
             }
 
-            private void OnLogMessageReceived(string logMessage, string stackTrace, LogType logType)
+            private void onLogMessageReceived(string logMessage, string stackTrace, LogType logType)
             {
                 if (logType == LogType.Assert)
                 {
@@ -476,7 +485,7 @@ namespace UnityGameFramework.Runtime
                 }
             }
 
-            private string GetLogString(LogNode logNode)
+            private string getLogString(LogNode logNode)
             {
                 Color32 color = GetLogStringColor(logNode.LogType);
                 return Utility.Text.Format("<color=#{0:x2}{1:x2}{2:x2}{3:x2}>[{4:HH:mm:ss.fff}][{5}] {6}</color>", color.r, color.g, color.b, color.a, logNode.LogTime.ToLocalTime(), logNode.LogFrameCount, logNode.LogMessage);
@@ -501,6 +510,8 @@ namespace UnityGameFramework.Runtime
 
                     case LogType.Exception:
                         color = mFatalColor;
+                        break;
+                    default:
                         break;
                 }
 

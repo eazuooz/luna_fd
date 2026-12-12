@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -14,26 +14,26 @@ namespace UnityGameFramework.Runtime
 {
     public sealed class DownloadSuccessEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(DownloadSuccessEventArgs).GetHashCode();
+        public static readonly int EVENT_ID = typeof(DownloadSuccessEventArgs).GetHashCode();
 
         public DownloadSuccessEventArgs()
         {
-            SerialId = 0;
+            SerialID = 0;
             DownloadPath = null;
-            DownloadUri = null;
+            DownloadURI = null;
             CurrentLength = 0L;
             UserData = null;
         }
 
-        public override int Id
+        public override int ID
         {
             get
             {
-                return EventId;
+                return EVENT_ID;
             }
         }
 
-        public int SerialId
+        public int SerialID
         {
             get;
             private set;
@@ -45,7 +45,7 @@ namespace UnityGameFramework.Runtime
             private set;
         }
 
-        public string DownloadUri
+        public string DownloadURI
         {
             get;
             private set;
@@ -66,9 +66,9 @@ namespace UnityGameFramework.Runtime
         public static DownloadSuccessEventArgs Create(GameFramework.Download.DownloadSuccessEventArgs e)
         {
             DownloadSuccessEventArgs downloadSuccessEventArgs = ReferencePool.Acquire<DownloadSuccessEventArgs>();
-            downloadSuccessEventArgs.SerialId = e.SerialId;
+            downloadSuccessEventArgs.SerialID = e.SerialID;
             downloadSuccessEventArgs.DownloadPath = e.DownloadPath;
-            downloadSuccessEventArgs.DownloadUri = e.DownloadUri;
+            downloadSuccessEventArgs.DownloadURI = e.DownloadURI;
             downloadSuccessEventArgs.CurrentLength = e.CurrentLength;
             downloadSuccessEventArgs.UserData = e.UserData;
             return downloadSuccessEventArgs;
@@ -76,9 +76,9 @@ namespace UnityGameFramework.Runtime
 
         public override void Clear()
         {
-            SerialId = 0;
+            SerialID = 0;
             DownloadPath = null;
-            DownloadUri = null;
+            DownloadURI = null;
             CurrentLength = 0L;
             UserData = null;
         }

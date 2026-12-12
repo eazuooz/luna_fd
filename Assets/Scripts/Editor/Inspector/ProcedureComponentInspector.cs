@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -39,7 +39,7 @@ namespace UnityGameFramework.Editor
             }
             else if (EditorApplication.isPlaying)
             {
-                EditorGUILayout.LabelField("Current Procedure", GetCurrentProcedureName(t));
+                EditorGUILayout.LabelField("Current Procedure", getCurrentProcedureName(t));
             }
 
             EditorGUI.BeginDisabledGroup(EditorApplication.isPlayingOrWillChangePlaymode);
@@ -51,18 +51,18 @@ namespace UnityGameFramework.Editor
                     {
                         foreach (string procedureTypeName in mProcedureTypeNames)
                         {
-                            bool selected = mCurrentAvailableProcedureTypeNames.Contains(procedureTypeName);
-                            if (selected != EditorGUILayout.ToggleLeft(procedureTypeName, selected))
+                            bool bSelected = mCurrentAvailableProcedureTypeNames.Contains(procedureTypeName);
+                            if (bSelected != EditorGUILayout.ToggleLeft(procedureTypeName, bSelected))
                             {
-                                if (!selected)
+                                if (!bSelected)
                                 {
                                     mCurrentAvailableProcedureTypeNames.Add(procedureTypeName);
-                                    WriteAvailableProcedureTypeNames();
+                                    writeAvailableProcedureTypeNames();
                                 }
                                 else if (procedureTypeName != mEntranceProcedureTypeName.stringValue)
                                 {
                                     mCurrentAvailableProcedureTypeNames.Remove(procedureTypeName);
-                                    WriteAvailableProcedureTypeNames();
+                                    writeAvailableProcedureTypeNames();
                                 }
                             }
                         }
@@ -100,7 +100,7 @@ namespace UnityGameFramework.Editor
         // 진입 절차는 ProcedureComponent.Start 가 끝나야 시작된다. 재생 직후 그 전에 인스펙터가 그려지면
         // 코어의 CurrentProcedure 가 "You must initialize procedure first." 예외를 던진다.
         // 아직 시작 전이면 절차가 없는 것으로 표시한다.
-        private static string GetCurrentProcedureName(ProcedureComponent procedureComponent)
+        private static string getCurrentProcedureName(ProcedureComponent procedureComponent)
         {
             try
             {
@@ -118,7 +118,7 @@ namespace UnityGameFramework.Editor
         {
             base.OnCompileComplete();
 
-            RefreshTypeNames();
+            refreshTypeNames();
         }
 
         private void OnEnable()
@@ -126,18 +126,18 @@ namespace UnityGameFramework.Editor
             mAvailableProcedureTypeNames = serializedObject.FindProperty("mAvailableProcedureTypeNames");
             mEntranceProcedureTypeName = serializedObject.FindProperty("mEntranceProcedureTypeName");
 
-            RefreshTypeNames();
+            refreshTypeNames();
         }
 
-        private void RefreshTypeNames()
+        private void refreshTypeNames()
         {
             mProcedureTypeNames = Type.GetRuntimeTypeNames(typeof(ProcedureBase));
-            ReadAvailableProcedureTypeNames();
+            readAvailableProcedureTypeNames();
             int oldCount = mCurrentAvailableProcedureTypeNames.Count;
             mCurrentAvailableProcedureTypeNames = mCurrentAvailableProcedureTypeNames.Where(x => mProcedureTypeNames.Contains(x)).ToList();
             if (mCurrentAvailableProcedureTypeNames.Count != oldCount)
             {
-                WriteAvailableProcedureTypeNames();
+                writeAvailableProcedureTypeNames();
             }
             else if (!string.IsNullOrEmpty(mEntranceProcedureTypeName.stringValue))
             {
@@ -151,7 +151,7 @@ namespace UnityGameFramework.Editor
             serializedObject.ApplyModifiedProperties();
         }
 
-        private void ReadAvailableProcedureTypeNames()
+        private void readAvailableProcedureTypeNames()
         {
             mCurrentAvailableProcedureTypeNames = new List<string>();
             int count = mAvailableProcedureTypeNames.arraySize;
@@ -161,7 +161,7 @@ namespace UnityGameFramework.Editor
             }
         }
 
-        private void WriteAvailableProcedureTypeNames()
+        private void writeAvailableProcedureTypeNames()
         {
             mAvailableProcedureTypeNames.ClearArray();
             if (mCurrentAvailableProcedureTypeNames == null)

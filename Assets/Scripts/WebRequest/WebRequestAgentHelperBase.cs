@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -19,9 +19,9 @@ namespace UnityGameFramework.Runtime
 
         public abstract event EventHandler<WebRequestAgentHelperErrorEventArgs> WebRequestAgentHelperError;
 
-        public abstract void Request(string webRequestUri, object userData);
+        public abstract void Request(string webRequestURI, object userData);
 
-        public abstract void Request(string webRequestUri, byte[] postData, object userData);
+        public abstract void Request(string webRequestURI, byte[] postData, object userData);
 
         public abstract void Reset();
     }

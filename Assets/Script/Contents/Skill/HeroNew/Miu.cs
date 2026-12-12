@@ -5,20 +5,28 @@ using UnityEngine;
 
 public class Miu : HeroUnitLogic
 {
-    public GameObject skillEffect => View.GetPrefab("skillEffect");
-    public AudioClip skillSound => View.GetSound("skillSound");
+    public GameObject skillEffect => View.GetPrefabOrNull("skillEffect");
+    public AudioClip skillSound => View.GetSoundOrNull("skillSound");
 
     private float skillDamage => status.stat.AttackDamage * 2f;
-    private float coefSkill_1;
+    private float mCoefSkill_1;
 
-    
+
 
     protected override void OnUpdate(float elapsed, float realElapsed)
     {
-        if (Data == null || IsHiding) return;
-        if (!LunaCombat.IsInCombat(this)) { base.OnUpdate(elapsed, realElapsed); return; }
+        if (Data == null || IsHiding)
+        {
+            return;
+        }
 
-        if (status.unitState.IsLobbyMove == true)
+        if (!LunaCombat.IsInCombat(this))
+        {
+            base.OnUpdate(elapsed, realElapsed);
+            return;
+        }
+
+        if (status.unitState.bIsLobbyMove == true)
         {
             return;
         }
@@ -28,9 +36,9 @@ public class Miu : HeroUnitLogic
 
     public override void STAR1()
     {
-        status.unitState.IsTargetingSkill = false;
+        status.unitState.bIsTargetingSkill = false;
 
-        coefSkill_1 = 1.0f;
+        mCoefSkill_1 = 1.0f;
     }
 
 
@@ -52,7 +60,7 @@ public class Miu : HeroUnitLogic
     {
         STAR5();
 
-        coefSkill_1 = 2.5f;
+        mCoefSkill_1 = 2.5f;
     }
 
     public override void ULT2()
@@ -72,9 +80,12 @@ public class Miu : HeroUnitLogic
         {
             if (IdentifyFunc.IsInDistance(gameObject, unit, healingRange))
             {
-                Defined.EffectCreate(skillEffect, unit, Defined.eEffectPosition.TARGET, true);
-                UnitLogic.From(unit).Heal(skillDamage * coefSkill_1);
-                if (status.ultState >= eUltState.STAR5) UnitLogic.From(unit).CleanseCurse(10f);
+                Defined.EffectCreate(skillEffect, unit, Defined.EEffectPosition.TARGET, true);
+                UnitLogic.From(unit).Heal(skillDamage * mCoefSkill_1);
+                if (status.ultState >= EUltState.STAR5)
+                {
+                    UnitLogic.From(unit).CleanseCurse(10f);
+                }
             }
         }, IdentifyFunc.IsAlly, IdentifyFunc.IsNotTower);
     }

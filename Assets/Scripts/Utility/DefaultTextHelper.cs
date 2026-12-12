@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -15,10 +15,10 @@ namespace UnityGameFramework.Runtime
 {
     public class DefaultTextHelper : Utility.Text.ITextHelper
     {
-        private const int StringBuilderCapacity = 1024;
+        private const int STRING_BUILDER_CAPACITY = 1024;
 
         [ThreadStatic]
-        private static StringBuilder s_CachedStringBuilder = null;
+        private static StringBuilder mCachedStringBuilder = null;
 
         public string Format<T>(string format, T arg)
         {
@@ -27,10 +27,10 @@ namespace UnityGameFramework.Runtime
                 throw new GameFrameworkException("Format is invalid.");
             }
 
-            CheckCachedStringBuilder();
-            s_CachedStringBuilder.Length = 0;
-            s_CachedStringBuilder.AppendFormat(format, arg);
-            return s_CachedStringBuilder.ToString();
+            checkCachedStringBuilder();
+            mCachedStringBuilder.Length = 0;
+            mCachedStringBuilder.AppendFormat(format, arg);
+            return mCachedStringBuilder.ToString();
         }
 
         public string Format<T1, T2>(string format, T1 arg1, T2 arg2)
@@ -40,10 +40,10 @@ namespace UnityGameFramework.Runtime
                 throw new GameFrameworkException("Format is invalid.");
             }
 
-            CheckCachedStringBuilder();
-            s_CachedStringBuilder.Length = 0;
-            s_CachedStringBuilder.AppendFormat(format, arg1, arg2);
-            return s_CachedStringBuilder.ToString();
+            checkCachedStringBuilder();
+            mCachedStringBuilder.Length = 0;
+            mCachedStringBuilder.AppendFormat(format, arg1, arg2);
+            return mCachedStringBuilder.ToString();
         }
 
         public string Format<T1, T2, T3>(string format, T1 arg1, T2 arg2, T3 arg3)
@@ -53,10 +53,10 @@ namespace UnityGameFramework.Runtime
                 throw new GameFrameworkException("Format is invalid.");
             }
 
-            CheckCachedStringBuilder();
-            s_CachedStringBuilder.Length = 0;
-            s_CachedStringBuilder.AppendFormat(format, arg1, arg2, arg3);
-            return s_CachedStringBuilder.ToString();
+            checkCachedStringBuilder();
+            mCachedStringBuilder.Length = 0;
+            mCachedStringBuilder.AppendFormat(format, arg1, arg2, arg3);
+            return mCachedStringBuilder.ToString();
         }
 
         public string Format<T1, T2, T3, T4>(string format, T1 arg1, T2 arg2, T3 arg3, T4 arg4)
@@ -66,10 +66,10 @@ namespace UnityGameFramework.Runtime
                 throw new GameFrameworkException("Format is invalid.");
             }
 
-            CheckCachedStringBuilder();
-            s_CachedStringBuilder.Length = 0;
-            s_CachedStringBuilder.AppendFormat(format, arg1, arg2, arg3, arg4);
-            return s_CachedStringBuilder.ToString();
+            checkCachedStringBuilder();
+            mCachedStringBuilder.Length = 0;
+            mCachedStringBuilder.AppendFormat(format, arg1, arg2, arg3, arg4);
+            return mCachedStringBuilder.ToString();
         }
 
         public string Format<T1, T2, T3, T4, T5>(string format, T1 arg1, T2 arg2, T3 arg3, T4 arg4, T5 arg5)
@@ -79,10 +79,10 @@ namespace UnityGameFramework.Runtime
                 throw new GameFrameworkException("Format is invalid.");
             }
 
-            CheckCachedStringBuilder();
-            s_CachedStringBuilder.Length = 0;
-            s_CachedStringBuilder.AppendFormat(format, arg1, arg2, arg3, arg4, arg5);
-            return s_CachedStringBuilder.ToString();
+            checkCachedStringBuilder();
+            mCachedStringBuilder.Length = 0;
+            mCachedStringBuilder.AppendFormat(format, arg1, arg2, arg3, arg4, arg5);
+            return mCachedStringBuilder.ToString();
         }
 
         public string Format<T1, T2, T3, T4, T5, T6>(string format, T1 arg1, T2 arg2, T3 arg3, T4 arg4, T5 arg5, T6 arg6)
@@ -92,10 +92,10 @@ namespace UnityGameFramework.Runtime
                 throw new GameFrameworkException("Format is invalid.");
             }
 
-            CheckCachedStringBuilder();
-            s_CachedStringBuilder.Length = 0;
-            s_CachedStringBuilder.AppendFormat(format, arg1, arg2, arg3, arg4, arg5, arg6);
-            return s_CachedStringBuilder.ToString();
+            checkCachedStringBuilder();
+            mCachedStringBuilder.Length = 0;
+            mCachedStringBuilder.AppendFormat(format, arg1, arg2, arg3, arg4, arg5, arg6);
+            return mCachedStringBuilder.ToString();
         }
 
         public string Format<T1, T2, T3, T4, T5, T6, T7>(string format, T1 arg1, T2 arg2, T3 arg3, T4 arg4, T5 arg5, T6 arg6, T7 arg7)
@@ -105,10 +105,10 @@ namespace UnityGameFramework.Runtime
                 throw new GameFrameworkException("Format is invalid.");
             }
 
-            CheckCachedStringBuilder();
-            s_CachedStringBuilder.Length = 0;
-            s_CachedStringBuilder.AppendFormat(format, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
-            return s_CachedStringBuilder.ToString();
+            checkCachedStringBuilder();
+            mCachedStringBuilder.Length = 0;
+            mCachedStringBuilder.AppendFormat(format, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+            return mCachedStringBuilder.ToString();
         }
 
         public string Format<T1, T2, T3, T4, T5, T6, T7, T8>(string format, T1 arg1, T2 arg2, T3 arg3, T4 arg4, T5 arg5, T6 arg6, T7 arg7, T8 arg8)
@@ -118,10 +118,10 @@ namespace UnityGameFramework.Runtime
                 throw new GameFrameworkException("Format is invalid.");
             }
 
-            CheckCachedStringBuilder();
-            s_CachedStringBuilder.Length = 0;
-            s_CachedStringBuilder.AppendFormat(format, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
-            return s_CachedStringBuilder.ToString();
+            checkCachedStringBuilder();
+            mCachedStringBuilder.Length = 0;
+            mCachedStringBuilder.AppendFormat(format, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
+            return mCachedStringBuilder.ToString();
         }
 
         public string Format<T1, T2, T3, T4, T5, T6, T7, T8, T9>(string format, T1 arg1, T2 arg2, T3 arg3, T4 arg4, T5 arg5, T6 arg6, T7 arg7, T8 arg8, T9 arg9)
@@ -131,10 +131,10 @@ namespace UnityGameFramework.Runtime
                 throw new GameFrameworkException("Format is invalid.");
             }
 
-            CheckCachedStringBuilder();
-            s_CachedStringBuilder.Length = 0;
-            s_CachedStringBuilder.AppendFormat(format, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
-            return s_CachedStringBuilder.ToString();
+            checkCachedStringBuilder();
+            mCachedStringBuilder.Length = 0;
+            mCachedStringBuilder.AppendFormat(format, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
+            return mCachedStringBuilder.ToString();
         }
 
         public string Format<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10>(string format, T1 arg1, T2 arg2, T3 arg3, T4 arg4, T5 arg5, T6 arg6, T7 arg7, T8 arg8, T9 arg9, T10 arg10)
@@ -144,10 +144,10 @@ namespace UnityGameFramework.Runtime
                 throw new GameFrameworkException("Format is invalid.");
             }
 
-            CheckCachedStringBuilder();
-            s_CachedStringBuilder.Length = 0;
-            s_CachedStringBuilder.AppendFormat(format, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10);
-            return s_CachedStringBuilder.ToString();
+            checkCachedStringBuilder();
+            mCachedStringBuilder.Length = 0;
+            mCachedStringBuilder.AppendFormat(format, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10);
+            return mCachedStringBuilder.ToString();
         }
 
         public string Format<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11>(string format, T1 arg1, T2 arg2, T3 arg3, T4 arg4, T5 arg5, T6 arg6, T7 arg7, T8 arg8, T9 arg9, T10 arg10, T11 arg11)
@@ -157,10 +157,10 @@ namespace UnityGameFramework.Runtime
                 throw new GameFrameworkException("Format is invalid.");
             }
 
-            CheckCachedStringBuilder();
-            s_CachedStringBuilder.Length = 0;
-            s_CachedStringBuilder.AppendFormat(format, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11);
-            return s_CachedStringBuilder.ToString();
+            checkCachedStringBuilder();
+            mCachedStringBuilder.Length = 0;
+            mCachedStringBuilder.AppendFormat(format, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11);
+            return mCachedStringBuilder.ToString();
         }
 
         public string Format<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12>(string format, T1 arg1, T2 arg2, T3 arg3, T4 arg4, T5 arg5, T6 arg6, T7 arg7, T8 arg8, T9 arg9, T10 arg10, T11 arg11, T12 arg12)
@@ -170,10 +170,10 @@ namespace UnityGameFramework.Runtime
                 throw new GameFrameworkException("Format is invalid.");
             }
 
-            CheckCachedStringBuilder();
-            s_CachedStringBuilder.Length = 0;
-            s_CachedStringBuilder.AppendFormat(format, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12);
-            return s_CachedStringBuilder.ToString();
+            checkCachedStringBuilder();
+            mCachedStringBuilder.Length = 0;
+            mCachedStringBuilder.AppendFormat(format, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12);
+            return mCachedStringBuilder.ToString();
         }
 
         public string Format<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13>(string format, T1 arg1, T2 arg2, T3 arg3, T4 arg4, T5 arg5, T6 arg6, T7 arg7, T8 arg8, T9 arg9, T10 arg10, T11 arg11, T12 arg12, T13 arg13)
@@ -183,10 +183,10 @@ namespace UnityGameFramework.Runtime
                 throw new GameFrameworkException("Format is invalid.");
             }
 
-            CheckCachedStringBuilder();
-            s_CachedStringBuilder.Length = 0;
-            s_CachedStringBuilder.AppendFormat(format, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13);
-            return s_CachedStringBuilder.ToString();
+            checkCachedStringBuilder();
+            mCachedStringBuilder.Length = 0;
+            mCachedStringBuilder.AppendFormat(format, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13);
+            return mCachedStringBuilder.ToString();
         }
 
         public string Format<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14>(string format, T1 arg1, T2 arg2, T3 arg3, T4 arg4, T5 arg5, T6 arg6, T7 arg7, T8 arg8, T9 arg9, T10 arg10, T11 arg11, T12 arg12, T13 arg13, T14 arg14)
@@ -196,10 +196,10 @@ namespace UnityGameFramework.Runtime
                 throw new GameFrameworkException("Format is invalid.");
             }
 
-            CheckCachedStringBuilder();
-            s_CachedStringBuilder.Length = 0;
-            s_CachedStringBuilder.AppendFormat(format, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14);
-            return s_CachedStringBuilder.ToString();
+            checkCachedStringBuilder();
+            mCachedStringBuilder.Length = 0;
+            mCachedStringBuilder.AppendFormat(format, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14);
+            return mCachedStringBuilder.ToString();
         }
 
         public string Format<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15>(string format, T1 arg1, T2 arg2, T3 arg3, T4 arg4, T5 arg5, T6 arg6, T7 arg7, T8 arg8, T9 arg9, T10 arg10, T11 arg11, T12 arg12, T13 arg13, T14 arg14, T15 arg15)
@@ -209,10 +209,10 @@ namespace UnityGameFramework.Runtime
                 throw new GameFrameworkException("Format is invalid.");
             }
 
-            CheckCachedStringBuilder();
-            s_CachedStringBuilder.Length = 0;
-            s_CachedStringBuilder.AppendFormat(format, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15);
-            return s_CachedStringBuilder.ToString();
+            checkCachedStringBuilder();
+            mCachedStringBuilder.Length = 0;
+            mCachedStringBuilder.AppendFormat(format, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15);
+            return mCachedStringBuilder.ToString();
         }
 
         public string Format<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16>(string format, T1 arg1, T2 arg2, T3 arg3, T4 arg4, T5 arg5, T6 arg6, T7 arg7, T8 arg8, T9 arg9, T10 arg10, T11 arg11, T12 arg12, T13 arg13, T14 arg14, T15 arg15, T16 arg16)
@@ -222,17 +222,17 @@ namespace UnityGameFramework.Runtime
                 throw new GameFrameworkException("Format is invalid.");
             }
 
-            CheckCachedStringBuilder();
-            s_CachedStringBuilder.Length = 0;
-            s_CachedStringBuilder.AppendFormat(format, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16);
-            return s_CachedStringBuilder.ToString();
+            checkCachedStringBuilder();
+            mCachedStringBuilder.Length = 0;
+            mCachedStringBuilder.AppendFormat(format, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16);
+            return mCachedStringBuilder.ToString();
         }
 
-        private static void CheckCachedStringBuilder()
+        private static void checkCachedStringBuilder()
         {
-            if (s_CachedStringBuilder == null)
+            if (mCachedStringBuilder == null)
             {
-                s_CachedStringBuilder = new StringBuilder(StringBuilderCapacity);
+                mCachedStringBuilder = new StringBuilder(STRING_BUILDER_CAPACITY);
             }
         }
     }

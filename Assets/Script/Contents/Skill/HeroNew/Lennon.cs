@@ -7,44 +7,52 @@ using Luna.Gameplay;
 
 public class Lennon : HeroUnitLogic
 {
-    public GameObject skillEffect => View.GetPrefab("skillEffect");
-    public AudioClip skillSound => View.GetSound("skillSound");
-    public GameObject minion1 => View.GetPrefab("minion1");
+    public GameObject skillEffect => View.GetPrefabOrNull("skillEffect");
+    public AudioClip skillSound => View.GetSoundOrNull("skillSound");
+    public GameObject minion1 => View.GetPrefabOrNull("minion1");
 
-    private int coefSkill_1;
+    private int mCoefSkill_1;
 
-    private bool triggerSkill_1;
-    private bool triggerSkill_2;
+    private bool mbTriggerSkill_1;
+    private bool mbTriggerSkill_2;
 
-    private SkeletonAnimation ani;
+    private SkeletonAnimation mAni;
 
 
-    
+
 
     protected override void OnUpdate(float elapsed, float realElapsed)
     {
-        if (Data == null || IsHiding) return;
-        if (!LunaCombat.IsInCombat(this)) { base.OnUpdate(elapsed, realElapsed); return; }
+        if (Data == null || IsHiding)
+        {
+            return;
+        }
 
-        if (status.unitState.IsLobbyMove == true)
+        if (!LunaCombat.IsInCombat(this))
+        {
+            base.OnUpdate(elapsed, realElapsed);
+            return;
+        }
+
+        if (status.unitState.bIsLobbyMove == true)
         {
             return;
         }
         base.OnUpdate(elapsed, realElapsed);
     }
 
-    
+
 
     public override void STAR1()
     {
-        status.unitState.IsTargetingSkill = false;
+        status.unitState.bIsTargetingSkill = false;
 
-        coefSkill_1 = 3;
+        mCoefSkill_1 = 3;
 
-        triggerSkill_1 = false;
-        triggerSkill_2 = false; 
-        
-        ani = transform.Find("Sprite").gameObject.GetComponent<SkeletonAnimation>();
+        mbTriggerSkill_1 = false;
+        mbTriggerSkill_2 = false;
+
+        mAni = transform.Find("Sprite").gameObject.GetComponent<SkeletonAnimation>();
     }
 
     public override void STAR3()
@@ -59,14 +67,14 @@ public class Lennon : HeroUnitLogic
     {
         STAR3();
 
-        triggerSkill_1 = true;
+        mbTriggerSkill_1 = true;
     }
 
     public override void ULT1()
     {
         STAR5();
 
-        triggerSkill_2 = true;
+        mbTriggerSkill_2 = true;
     }
 
     public override void ULT2()
@@ -79,7 +87,7 @@ public class Lennon : HeroUnitLogic
             {
                 if (status.target != null)
                 {
-                    // ¼Óµµ 30°¨¼Ò?
+                    // ï¿½Óµï¿½ 30ï¿½ï¿½ï¿½ï¿½?
                 }
             }
         };
@@ -88,28 +96,39 @@ public class Lennon : HeroUnitLogic
 
     public override void Skill()
     {
-        if (triggerSkill_2 == true)
-            coefSkill_1 = Defined.CanProbability(75) ? 4 : 3;
+        if (mbTriggerSkill_2 == true)
+        {
+            mCoefSkill_1 = Defined.CanProbability(75) ? 4 : 3;
+        }
         else
-            coefSkill_1 = 3;
+        {
+            mCoefSkill_1 = 3;
+        }
 
-        if (skill_In_Action) return;
-        skill_In_Action = true;
-        StartCoroutine(NormalSkill());
+        if (bSkill_In_Action)
+        {
+            return;
+        }
+
+        bSkill_In_Action = true;
+        StartCoroutine(normalSkill());
     }
 
-    IEnumerator NormalSkill()
+    IEnumerator normalSkill()
     {
-        int count = coefSkill_1;
+        int count = mCoefSkill_1;
         for (int i = 0; i < count; i++)
         {
             PlayOneSound(skillSound);
             SpawnSummon(minion1, transform.position + Vector3.left, data =>
             {
-                if (triggerSkill_1) data.AttackMultiplier = data.ArmourMultiplier = data.HealthMultiplier = 1.1f;
+                if (mbTriggerSkill_1)
+                {
+                    data.AttackMultiplier = data.ArmourMultiplier = data.HealthMultiplier = 1.1f;
+                }
             }, skillEffect);
             yield return new WaitForSeconds(0.2f);
         }
-        skill_In_Action = false;
+        bSkill_In_Action = false;
     }
 }

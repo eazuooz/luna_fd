@@ -7,86 +7,108 @@ using Luna.Gameplay;
 
 public class Ria : HeroUnitLogic
 {
-    public GameObject skillEffect => View.GetPrefab("skillEffect");
-    public AudioClip skillSound => View.GetSound("skillSound");
-    public GameObject NormalMinion => View.GetPrefab("NormalMinion");
-    public GameObject SkillMinion => View.GetPrefab("SkillMinion");
-    public GameObject UltMinion => View.GetPrefab("UltMinion");
+    public GameObject skillEffect => View.GetPrefabOrNull("skillEffect");
+    public AudioClip skillSound => View.GetSoundOrNull("skillSound");
+    public GameObject NormalMinion => View.GetPrefabOrNull("NormalMinion");
+    public GameObject SkillMinion => View.GetPrefabOrNull("SkillMinion");
+    public GameObject UltMinion => View.GetPrefabOrNull("UltMinion");
 
-    private bool triggerSkill_1;
-    private bool triggerSkill_2;
-    private bool ultUnlocked;
+    private bool mbTriggerSkill_1;
+    private bool mbTriggerSkill_2;
+    private bool mbUltUnlocked;
 
-    private SkeletonAnimation ani;
-    private float counter;
-    private float normalCounter;
+    private SkeletonAnimation mAni;
+    private float mCounter;
+    private float mNormalCounter;
 
-    private bool triggerSkill_In_Action;
+    private bool mbTriggerSkill_In_Action;
 
-    
+
 
     protected override void OnUpdate(float elapsed, float realElapsed)
     {
-        if (Data == null || IsHiding) return;
-        if (!LunaCombat.IsInCombat(this)) { base.OnUpdate(elapsed, realElapsed); return; }
-
-        if (status.unitState.IsLobbyMove == true)
+        if (Data == null || IsHiding)
         {
             return;
         }
 
-        normalCounter += elapsed;
-        if (normalCounter >= 6f)
+        if (!LunaCombat.IsInCombat(this))
         {
-            normalCounter -= 6f;
-            NormalSkill();
+            base.OnUpdate(elapsed, realElapsed);
+            return;
         }
 
-        if (triggerSkill_In_Action == false)
+        if (status.unitState.bIsLobbyMove == true)
         {
-            counter += Time.deltaTime;
+            return;
+        }
 
-            if (ultUnlocked && counter > 33.0f)
+        mNormalCounter += elapsed;
+        if (mNormalCounter >= 6f)
+        {
+            mNormalCounter -= 6f;
+            normalSkill();
+        }
+
+        if (mbTriggerSkill_In_Action == false)
+        {
+            mCounter += Time.deltaTime;
+
+            if (mbUltUnlocked && mCounter > 33.0f)
             {
-                counter = 0.0f;
-                UltSkill();
+                mCounter = 0.0f;
+                ultSkill();
             }
         }
         else
         {
             if (CountSummons(UltMinion) == 0)
-                triggerSkill_In_Action = false;
+            {
+                mbTriggerSkill_In_Action = false;
+            }
         }
         base.OnUpdate(elapsed, realElapsed);
     }
 
-    
+
 
     public override void STAR1()
     {
-        status.unitState.IsTargetingSkill = false;
+        status.unitState.bIsTargetingSkill = false;
 
-        triggerSkill_1 = false;
-        triggerSkill_2 = false;
-        ultUnlocked = false;
-        counter = 0.0f;
-        normalCounter = 0f;
-        triggerSkill_In_Action = false;
+        mbTriggerSkill_1 = false;
+        mbTriggerSkill_2 = false;
+        mbUltUnlocked = false;
+        mCounter = 0.0f;
+        mNormalCounter = 0f;
+        mbTriggerSkill_In_Action = false;
 
-        if (ani != null) ani.AnimationState.Event -= OnAttackAnimationEvent;
-        ani = transform.Find("Sprite").gameObject.GetComponent<SkeletonAnimation>();
-        ani.AnimationState.Event += OnAttackAnimationEvent;
+        if (mAni != null)
+        {
+            mAni.AnimationState.Event -= onAttackAnimationEvent;
+        }
+
+        mAni = transform.Find("Sprite").gameObject.GetComponent<SkeletonAnimation>();
+        mAni.AnimationState.Event += onAttackAnimationEvent;
     }
 
-    private void OnAttackAnimationEvent(Spine.TrackEntry trackEntry, Spine.Event e)
+    private void onAttackAnimationEvent(Spine.TrackEntry trackEntry, Spine.Event e)
     {
-        if (e.Data.Name == "attack" && IsRankReady && Luna.Gameplay.LunaCombat.IsInCombat(status) && normalCounter >= 6f) { normalCounter = 0f; NormalSkill(); }
+        if (e.Data.Name == "attack" && IsRankReady && Luna.Gameplay.LunaCombat.IsInCombat(status) && mNormalCounter >= 6f)
+        {
+            mNormalCounter = 0f;
+            normalSkill();
+        }
     }
 
     public override void AfterDeath()
     {
-        if (ani != null) ani.AnimationState.Event -= OnAttackAnimationEvent;
-        triggerSkill_In_Action = false;
+        if (mAni != null)
+        {
+            mAni.AnimationState.Event -= onAttackAnimationEvent;
+        }
+
+        mbTriggerSkill_In_Action = false;
     }
 
     public override void STAR3()
@@ -101,43 +123,57 @@ public class Ria : HeroUnitLogic
     {
         STAR3();
 
-        triggerSkill_1 = true;
+        mbTriggerSkill_1 = true;
     }
 
     public override void ULT1()
     {
         STAR5();
 
-        triggerSkill_2 = true;
+        mbTriggerSkill_2 = true;
     }
 
     public override void ULT2()
     {
         ULT1();
-        ultUnlocked = true;
+        mbUltUnlocked = true;
     }
 
     public override void Skill()
     {
         PlayOneSound(skillSound);
-        int count = Mathf.Min(triggerSkill_2 ? 3 : 2, 4 - CountSummons(SkillMinion));
-        for (int i = 0; i < count; i++) SpawnSummon(SkillMinion, transform.position + Vector3.left * 0.5f, effect: skillEffect);
+        int count = Mathf.Min(mbTriggerSkill_2 ? 3 : 2, 4 - CountSummons(SkillMinion));
+        for (int i = 0; i < count; i++)
+        {
+            SpawnSummon(SkillMinion, transform.position + Vector3.left * 0.5f, effect: skillEffect);
+        }
     }
 
-    void NormalSkill()
+    void normalSkill()
     {
-        int limit = triggerSkill_2 ? 3 : 2;
+        int limit = mbTriggerSkill_2 ? 3 : 2;
         int count = Mathf.Max(0, limit - CountSummons(NormalMinion));
-        for (int i = 0; i < count; i++) SpawnSummon(NormalMinion, transform.position + Vector3.left * 0.5f,
-            data => data.ArmourMultiplier = triggerSkill_1 ? 1.15f : 1f, skillEffect);
-        if (count > 0) PlayOneSound(skillSound);
+        for (int i = 0; i < count; i++)
+        {
+            SpawnSummon(NormalMinion, transform.position + Vector3.left * 0.5f,
+            data => data.ArmourMultiplier = mbTriggerSkill_1 ? 1.15f : 1f, skillEffect);
+        }
+
+        if (count > 0)
+        {
+            PlayOneSound(skillSound);
+        }
     }
 
-    void UltSkill()
+    void ultSkill()
     {
-        if (CountSummons(UltMinion) > 0) return;
+        if (CountSummons(UltMinion) > 0)
+        {
+            return;
+        }
+
         PlayOneSound(skillSound);
         SpawnSummon(UltMinion, transform.position + Vector3.left * 0.5f, data => data.Lifetime = 60f, skillEffect);
-        triggerSkill_In_Action = true;
+        mbTriggerSkill_In_Action = true;
     }
 }

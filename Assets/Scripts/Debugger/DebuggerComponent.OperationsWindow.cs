@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -20,7 +20,7 @@ namespace UnityGameFramework.Runtime
                 GUILayout.Label("<b>Operations</b>");
                 GUILayout.BeginVertical("box");
                 {
-                    ObjectPoolComponent objectPoolComponent = GameEntry.GetComponent<ObjectPoolComponent>();
+                    ObjectPoolComponent objectPoolComponent = GameEntry.GetComponentOrNull<ObjectPoolComponent>();
                     if (objectPoolComponent != null)
                     {
                         if (GUILayout.Button("Object Pool Release", GUILayout.Height(30f)))
@@ -34,7 +34,7 @@ namespace UnityGameFramework.Runtime
                         }
                     }
 
-                    ResourceComponent resourceCompoent = GameEntry.GetComponent<ResourceComponent>();
+                    ResourceComponent resourceCompoent = GameEntry.GetComponentOrNull<ResourceComponent>();
                     if (resourceCompoent != null)
                     {
                         if (GUILayout.Button("Unload Unused Assets", GUILayout.Height(30f)))
@@ -50,15 +50,15 @@ namespace UnityGameFramework.Runtime
 
                     if (GUILayout.Button("Shutdown Game Framework (None)", GUILayout.Height(30f)))
                     {
-                        GameEntry.Shutdown(ShutdownType.None);
+                        GameEntry.Shutdown(EShutdownType.None);
                     }
                     if (GUILayout.Button("Shutdown Game Framework (Restart)", GUILayout.Height(30f)))
                     {
-                        GameEntry.Shutdown(ShutdownType.Restart);
+                        GameEntry.Shutdown(EShutdownType.Restart);
                     }
                     if (GUILayout.Button("Shutdown Game Framework (Quit)", GUILayout.Height(30f)))
                     {
-                        GameEntry.Shutdown(ShutdownType.Quit);
+                        GameEntry.Shutdown(EShutdownType.Quit);
                     }
                 }
                 GUILayout.EndVertical();

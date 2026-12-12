@@ -4,24 +4,30 @@ namespace Luna.Gameplay
 {
     public abstract class EnemySkillLogic : UnitLogic
     {
-        private float warningUntil;
-        private Vector3 warningPosition;
-        public float WarningRadius { get; private set; }
-        public string WarningName { get; private set; }
-        public float WarningSeconds => Mathf.Max(0f, warningUntil - Time.time);
+        private float mWarningUntil;
+        private Vector3 mWarningPosition;
+        public float WarningRadius
+        {
+            get; private set;
+        }
+        public string WarningName
+        {
+            get; private set;
+        }
+        public float WarningSeconds => Mathf.Max(0f, mWarningUntil - Time.time);
         public Vector3? WarningPosition => LunaCombat.IsInCombat(this) && WarningSeconds > 0f
-            ? warningPosition : (Vector3?)null;
+            ? mWarningPosition : (Vector3?)null;
         protected void MarkAttack(Vector3 position, float radius, float delay, string name)
         {
-            warningPosition = position;
+            mWarningPosition = position;
             WarningRadius = radius;
             WarningName = name;
-            warningUntil = Time.time + delay;
+            mWarningUntil = Time.time + delay;
         }
-        protected void ClearAttackWarning() => warningUntil = 0f;
+        protected void ClearAttackWarning() => mWarningUntil = 0f;
         protected void RecoverAfterSkill()
         {
-            unitState.IsActionDelay = true;
+            unitState.bIsActionDelay = true;
             stat.AttackDelayTime = Mathf.Min(stat.AttackDelayTime, -0.8f);
         }
         protected override void OnShow(object userData)
@@ -44,7 +50,7 @@ namespace Luna.Gameplay
         protected override void OnSkillAnimationEvent()
         {
             base.OnSkillAnimationEvent();
-            unitState.IsSkillActivaion = false;
+            unitState.bIsSkillActivaion = false;
             ExecuteSkill();
         }
         protected abstract void ExecuteSkill();

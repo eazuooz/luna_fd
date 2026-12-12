@@ -6,11 +6,14 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "EquipDesignItemData", menuName = "Scriptable Object Asset/EquipDesignItemData")]
 public class EquipDesignItemData : ItemData
 {
-    [Header("Ä³¸¯ÅÍ UI PREFAB")]
+    [Header("Ä³ï¿½ï¿½ï¿½ï¿½ UI PREFAB")]
     public GameObject uiPrefab;
-    public PlayerData.eLunaSkin skinType;
-    public int EnhancementRank { get; internal set; }
-    [Header("µµ¸é ¾ÆÀÌÅÛ Á¤º¸")]
+    public PlayerData.ELunaSkin skinType;
+    public int EnhancementRank
+    {
+        get; internal set;
+    }
+    [Header("ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½")]
     public Texture equipIcon;
     public Texture weapon;
     public Texture shield;
@@ -36,10 +39,10 @@ public class EquipDesignItemData : ItemData
     public string ringDis = "";
 
     [Space(16)]
-    [Header("µµ¸é ½ºÅ³ ÆÄÀÏ")]
-    private const int equipItemCount = 3;
+    [Header("ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Å³ ï¿½ï¿½ï¿½ï¿½")]
+    private const int EQUIP_ITEM_COUNT = 3;
     public List<SkillData> equipSkills
-        = new List<SkillData>(equipItemCount);
+        = new List<SkillData>(EQUIP_ITEM_COUNT);
     //public SkillData swordSkill;
     //public SkillData shieldSkill;
     //public SkillData ringSkill;

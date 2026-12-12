@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -20,12 +20,12 @@ namespace UnityGameFramework.Editor
     [CustomEditor(typeof(ReferencePoolComponent))]
     internal sealed class ReferencePoolComponentInspector : GameFrameworkInspector
     {
-        private readonly Dictionary<string, List<ReferencePoolInfo>> mReferencePoolInfos = new Dictionary<string, List<ReferencePoolInfo>>(StringComparer.Ordinal);
+        private readonly Dictionary<string, List<SReferencePoolInfo>> mReferencePoolInfos = new Dictionary<string, List<SReferencePoolInfo>>(StringComparer.Ordinal);
         private readonly HashSet<string> mOpenedItems = new HashSet<string>();
 
         private SerializedProperty mEnableStrictCheck = null;
 
-        private bool mShowFullClassName = false;
+        private bool mbShowFullClassName = false;
 
         public override void OnInspectorGUI()
         {
@@ -37,36 +37,36 @@ namespace UnityGameFramework.Editor
 
             if (EditorApplication.isPlaying && IsPrefabInHierarchy(t.gameObject))
             {
-                bool enableStrictCheck = EditorGUILayout.Toggle("Enable Strict Check", t.EnableStrictCheck);
-                if (enableStrictCheck != t.EnableStrictCheck)
+                bool bEnableStrictCheck = EditorGUILayout.Toggle("Enable Strict Check", t.IsStrictCheckEnabled);
+                if (bEnableStrictCheck != t.IsStrictCheckEnabled)
                 {
-                    t.EnableStrictCheck = enableStrictCheck;
+                    t.IsStrictCheckEnabled = bEnableStrictCheck;
                 }
 
                 EditorGUILayout.LabelField("Reference Pool Count", ReferencePool.Count.ToString());
-                mShowFullClassName = EditorGUILayout.Toggle("Show Full Class Name", mShowFullClassName);
+                mbShowFullClassName = EditorGUILayout.Toggle("Show Full Class Name", mbShowFullClassName);
                 mReferencePoolInfos.Clear();
-                ReferencePoolInfo[] referencePoolInfos = ReferencePool.GetAllReferencePoolInfos();
-                foreach (ReferencePoolInfo referencePoolInfo in referencePoolInfos)
+                SReferencePoolInfo[] referencePoolInfos = ReferencePool.GetAllReferencePoolInfos();
+                foreach (SReferencePoolInfo referencePoolInfo in referencePoolInfos)
                 {
                     string assemblyName = referencePoolInfo.Type.Assembly.GetName().Name;
-                    List<ReferencePoolInfo> results = null;
+                    List<SReferencePoolInfo> results = null;
                     if (!mReferencePoolInfos.TryGetValue(assemblyName, out results))
                     {
-                        results = new List<ReferencePoolInfo>();
+                        results = new List<SReferencePoolInfo>();
                         mReferencePoolInfos.Add(assemblyName, results);
                     }
 
                     results.Add(referencePoolInfo);
                 }
 
-                foreach (KeyValuePair<string, List<ReferencePoolInfo>> assemblyReferencePoolInfo in mReferencePoolInfos)
+                foreach (KeyValuePair<string, List<SReferencePoolInfo>> assemblyReferencePoolInfo in mReferencePoolInfos)
                 {
-                    bool lastState = mOpenedItems.Contains(assemblyReferencePoolInfo.Key);
-                    bool currentState = EditorGUILayout.Foldout(lastState, assemblyReferencePoolInfo.Key);
-                    if (currentState != lastState)
+                    bool bLastState = mOpenedItems.Contains(assemblyReferencePoolInfo.Key);
+                    bool bCurrentState = EditorGUILayout.Foldout(bLastState, assemblyReferencePoolInfo.Key);
+                    if (bCurrentState != bLastState)
                     {
-                        if (currentState)
+                        if (bCurrentState)
                         {
                             mOpenedItems.Add(assemblyReferencePoolInfo.Key);
                         }
@@ -76,15 +76,15 @@ namespace UnityGameFramework.Editor
                         }
                     }
 
-                    if (currentState)
+                    if (bCurrentState)
                     {
                         EditorGUILayout.BeginVertical("box");
                         {
-                            EditorGUILayout.LabelField(mShowFullClassName ? "Full Class Name" : "Class Name", "Unused\tUsing\tAcquire\tRelease\tAdd\tRemove");
-                            assemblyReferencePoolInfo.Value.Sort(Comparison);
-                            foreach (ReferencePoolInfo referencePoolInfo in assemblyReferencePoolInfo.Value)
+                            EditorGUILayout.LabelField(mbShowFullClassName ? "Full Class Name" : "Class Name", "Unused\tUsing\tAcquire\tRelease\tAdd\tRemove");
+                            assemblyReferencePoolInfo.Value.Sort(comparison);
+                            foreach (SReferencePoolInfo referencePoolInfo in assemblyReferencePoolInfo.Value)
                             {
-                                DrawReferencePoolInfo(referencePoolInfo);
+                                drawReferencePoolInfo(referencePoolInfo);
                             }
 
                             if (GUILayout.Button("Export CSV Data"))
@@ -97,7 +97,7 @@ namespace UnityGameFramework.Editor
                                         int index = 0;
                                         string[] data = new string[assemblyReferencePoolInfo.Value.Count + 1];
                                         data[index++] = "Class Name,Full Class Name,Unused,Using,Acquire,Release,Add,Remove";
-                                        foreach (ReferencePoolInfo referencePoolInfo in assemblyReferencePoolInfo.Value)
+                                        foreach (SReferencePoolInfo referencePoolInfo in assemblyReferencePoolInfo.Value)
                                         {
                                             data[index++] = Utility.Text.Format("{0},{1},{2},{3},{4},{5},{6},{7}", referencePoolInfo.Type.Name, referencePoolInfo.Type.FullName, referencePoolInfo.UnusedReferenceCount, referencePoolInfo.UsingReferenceCount, referencePoolInfo.AcquireReferenceCount, referencePoolInfo.ReleaseReferenceCount, referencePoolInfo.AddReferenceCount, referencePoolInfo.RemoveReferenceCount);
                                         }
@@ -133,14 +133,14 @@ namespace UnityGameFramework.Editor
             mEnableStrictCheck = serializedObject.FindProperty("mEnableStrictCheck");
         }
 
-        private void DrawReferencePoolInfo(ReferencePoolInfo referencePoolInfo)
+        private void drawReferencePoolInfo(SReferencePoolInfo referencePoolInfo)
         {
-            EditorGUILayout.LabelField(mShowFullClassName ? referencePoolInfo.Type.FullName : referencePoolInfo.Type.Name, Utility.Text.Format("{0}\t{1}\t{2}\t{3}\t{4}\t{5}", referencePoolInfo.UnusedReferenceCount, referencePoolInfo.UsingReferenceCount, referencePoolInfo.AcquireReferenceCount, referencePoolInfo.ReleaseReferenceCount, referencePoolInfo.AddReferenceCount, referencePoolInfo.RemoveReferenceCount));
+            EditorGUILayout.LabelField(mbShowFullClassName ? referencePoolInfo.Type.FullName : referencePoolInfo.Type.Name, Utility.Text.Format("{0}\t{1}\t{2}\t{3}\t{4}\t{5}", referencePoolInfo.UnusedReferenceCount, referencePoolInfo.UsingReferenceCount, referencePoolInfo.AcquireReferenceCount, referencePoolInfo.ReleaseReferenceCount, referencePoolInfo.AddReferenceCount, referencePoolInfo.RemoveReferenceCount));
         }
 
-        private int Comparison(ReferencePoolInfo a, ReferencePoolInfo b)
+        private int comparison(SReferencePoolInfo a, SReferencePoolInfo b)
         {
-            if (mShowFullClassName)
+            if (mbShowFullClassName)
             {
                 return a.Type.FullName.CompareTo(b.Type.FullName);
             }

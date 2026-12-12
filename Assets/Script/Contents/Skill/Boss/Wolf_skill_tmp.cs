@@ -7,27 +7,31 @@ using UnityEngine.SceneManagement;
 
 public class Wolf_skill_tmp : EnemySkillLogic
 {
-    [SerializeField] private string skillMatter = "¸ÊÀüÃ¼ °ø°Ý";
-    public string SkillDescription => skillMatter;
-    public GameObject effect => View.GetPrefab("effect");
+    [UnityEngine.Serialization.FormerlySerializedAs("skillMatter")]
+    [SerializeField] private string mSkillMatter = "ï¿½ï¿½ï¿½ï¿½Ã¼ ï¿½ï¿½ï¿½ï¿½";
+    public string SkillDescription => mSkillMatter;
+    public GameObject effect => View.GetPrefabOrNull("effect");
     public float skillDamage => View.GetFloat("skillDamage");
 
     protected override void ConfigureUnitForSpawn()
     {
-        status.unitState.IsTargetingSkill = false;
+        status.unitState.bIsTargetingSkill = false;
     }
 
-    
 
-    protected override void ExecuteSkill() { StartCoroutine(InstantSkill()); }
 
-    IEnumerator InstantSkill()
+    protected override void ExecuteSkill()
+    {
+        StartCoroutine(instantSkill());
+    }
+
+    IEnumerator instantSkill()
     {
         IdentifyFunc.PickingUnits(unit =>
         {
-            var target = UnitLogic.From(unit);
-            var data = ProjectileData.Create(effect, ID, target.ID,
-                target.ProjecttileArrivalLocation.transform.position + Vector3.up * 3f, skillDamage, true, true, 0f, Data.RoundId);
+            UnitLogic target = UnitLogic.From(unit);
+            ProjectileData data = ProjectileData.Create(effect, ID, target.ID,
+                target.ProjecttileArrivalLocation.transform.position + Vector3.up * 3f, skillDamage, true, true, 0f, Data.RoundID);
             LunaSpawn.Show<ProjectileLogic>(effect, data);
         }, IdentifyFunc.IsAlly, IdentifyFunc.IsNotTower);
         yield return null;

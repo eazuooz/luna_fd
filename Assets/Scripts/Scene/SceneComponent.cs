@@ -1,7 +1,7 @@
 //------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -21,7 +21,7 @@ namespace UnityGameFramework.Runtime
     [AddComponentMenu("Game Framework/Scene")]
     public sealed class SceneComponent : GameFrameworkComponent
     {
-        private const int DefaultPriority = 0;
+        private const int DEFAULT_PRIORITY = 0;
 
         private ISceneManager mSceneManager = null;
         private EventComponent mEventComponent = null;
@@ -29,11 +29,13 @@ namespace UnityGameFramework.Runtime
         private Camera mMainCamera = null;
         private Scene mGameFrameworkScene = default(Scene);
 
+        [UnityEngine.Serialization.FormerlySerializedAs("mEnableLoadSceneUpdateEvent")]
         [SerializeField]
-        private bool mEnableLoadSceneUpdateEvent = true;
+        private bool mbEnableLoadSceneUpdateEvent = true;
 
+        [UnityEngine.Serialization.FormerlySerializedAs("mEnableLoadSceneDependencyAssetEvent")]
         [SerializeField]
-        private bool mEnableLoadSceneDependencyAssetEvent = true;
+        private bool mbEnableLoadSceneDependencyAssetEvent = true;
 
         public Camera MainCamera
         {
@@ -54,23 +56,23 @@ namespace UnityGameFramework.Runtime
                 return;
             }
 
-            mSceneManager.LoadSceneSuccess += OnLoadSceneSuccess;
-            mSceneManager.LoadSceneFailure += OnLoadSceneFailure;
+            mSceneManager.LoadSceneSuccess += onLoadSceneSuccess;
+            mSceneManager.LoadSceneFailure += onLoadSceneFailure;
 
-            if (mEnableLoadSceneUpdateEvent)
+            if (mbEnableLoadSceneUpdateEvent)
             {
-                mSceneManager.LoadSceneUpdate += OnLoadSceneUpdate;
+                mSceneManager.LoadSceneUpdate += onLoadSceneUpdate;
             }
 
-            if (mEnableLoadSceneDependencyAssetEvent)
+            if (mbEnableLoadSceneDependencyAssetEvent)
             {
-                mSceneManager.LoadSceneDependencyAsset += OnLoadSceneDependencyAsset;
+                mSceneManager.LoadSceneDependencyAsset += onLoadSceneDependencyAsset;
             }
 
-            mSceneManager.UnloadSceneSuccess += OnUnloadSceneSuccess;
-            mSceneManager.UnloadSceneFailure += OnUnloadSceneFailure;
+            mSceneManager.UnloadSceneSuccess += onUnloadSceneSuccess;
+            mSceneManager.UnloadSceneFailure += onUnloadSceneFailure;
 
-            mGameFrameworkScene = SceneManager.GetSceneAt(GameEntry.GameFrameworkSceneId);
+            mGameFrameworkScene = SceneManager.GetSceneAt(GameEntry.GAME_FRAMEWORK_SCENE_ID);
             if (!mGameFrameworkScene.IsValid())
             {
                 Log.Fatal("Game Framework scene is invalid.");
@@ -80,24 +82,24 @@ namespace UnityGameFramework.Runtime
 
         private void Start()
         {
-            BaseComponent baseComponent = GameEntry.GetComponent<BaseComponent>();
+            BaseComponent baseComponent = GameEntry.GetComponentOrNull<BaseComponent>();
             if (baseComponent == null)
             {
                 Log.Fatal("Base component is invalid.");
                 return;
             }
 
-            mEventComponent = GameEntry.GetComponent<EventComponent>();
+            mEventComponent = GameEntry.GetComponentOrNull<EventComponent>();
             if (mEventComponent == null)
             {
                 Log.Fatal("Event component is invalid.");
                 return;
             }
 
-            mSceneManager.SetResourceManager(GameEntry.GetComponent<ResourceComponent>().ResourceManager);
+            mSceneManager.SetResourceManager(GameEntry.GetComponentOrNull<ResourceComponent>().ResourceManager);
         }
 
-        public static string GetSceneName(string sceneAssetName)
+        public static string GetSceneNameOrNull(string sceneAssetName)
         {
             if (string.IsNullOrEmpty(sceneAssetName))
             {
@@ -186,7 +188,7 @@ namespace UnityGameFramework.Runtime
 
         public void LoadScene(string sceneAssetName)
         {
-            LoadScene(sceneAssetName, DefaultPriority, null);
+            LoadScene(sceneAssetName, DEFAULT_PRIORITY, null);
         }
 
         public void LoadScene(string sceneAssetName, int priority)
@@ -196,7 +198,7 @@ namespace UnityGameFramework.Runtime
 
         public void LoadScene(string sceneAssetName, object userData)
         {
-            LoadScene(sceneAssetName, DefaultPriority, userData);
+            LoadScene(sceneAssetName, DEFAULT_PRIORITY, userData);
         }
 
         public void LoadScene(string sceneAssetName, int priority, object userData)
@@ -262,7 +264,7 @@ namespace UnityGameFramework.Runtime
             if (SceneIsLoaded(sceneAssetName))
             {
                 mSceneOrder[sceneAssetName] = sceneOrder;
-                RefreshSceneOrder();
+                refreshSceneOrder();
                 return;
             }
 
@@ -274,7 +276,7 @@ namespace UnityGameFramework.Runtime
             mMainCamera = Camera.main;
         }
 
-        private void RefreshSceneOrder()
+        private void refreshSceneOrder()
         {
             if (mSceneOrder.Count > 0)
             {
@@ -303,26 +305,26 @@ namespace UnityGameFramework.Runtime
 
                 if (maxSceneName == null)
                 {
-                    SetActiveScene(mGameFrameworkScene);
+                    setActiveScene(mGameFrameworkScene);
                     return;
                 }
 
-                Scene scene = SceneManager.GetSceneByName(GetSceneName(maxSceneName));
+                Scene scene = SceneManager.GetSceneByName(GetSceneNameOrNull(maxSceneName));
                 if (!scene.IsValid())
                 {
                     Log.Error("Active scene '{0}' is invalid.", maxSceneName);
                     return;
                 }
 
-                SetActiveScene(scene);
+                setActiveScene(scene);
             }
             else
             {
-                SetActiveScene(mGameFrameworkScene);
+                setActiveScene(mGameFrameworkScene);
             }
         }
 
-        private void SetActiveScene(Scene activeScene)
+        private void setActiveScene(Scene activeScene)
         {
             Scene lastActiveScene = SceneManager.GetActiveScene();
             if (lastActiveScene != activeScene)
@@ -334,7 +336,7 @@ namespace UnityGameFramework.Runtime
             RefreshMainCamera();
         }
 
-        private void OnLoadSceneSuccess(object sender, GameFramework.Scene.LoadSceneSuccessEventArgs e)
+        private void onLoadSceneSuccess(object sender, GameFramework.Scene.LoadSceneSuccessEventArgs e)
         {
             if (!mSceneOrder.ContainsKey(e.SceneAssetName))
             {
@@ -342,33 +344,33 @@ namespace UnityGameFramework.Runtime
             }
 
             mEventComponent.Fire(this, LoadSceneSuccessEventArgs.Create(e));
-            RefreshSceneOrder();
+            refreshSceneOrder();
         }
 
-        private void OnLoadSceneFailure(object sender, GameFramework.Scene.LoadSceneFailureEventArgs e)
+        private void onLoadSceneFailure(object sender, GameFramework.Scene.LoadSceneFailureEventArgs e)
         {
             Log.Warning("Load scene failure, scene asset name '{0}', error message '{1}'.", e.SceneAssetName, e.ErrorMessage);
             mEventComponent.Fire(this, LoadSceneFailureEventArgs.Create(e));
         }
 
-        private void OnLoadSceneUpdate(object sender, GameFramework.Scene.LoadSceneUpdateEventArgs e)
+        private void onLoadSceneUpdate(object sender, GameFramework.Scene.LoadSceneUpdateEventArgs e)
         {
             mEventComponent.Fire(this, LoadSceneUpdateEventArgs.Create(e));
         }
 
-        private void OnLoadSceneDependencyAsset(object sender, GameFramework.Scene.LoadSceneDependencyAssetEventArgs e)
+        private void onLoadSceneDependencyAsset(object sender, GameFramework.Scene.LoadSceneDependencyAssetEventArgs e)
         {
             mEventComponent.Fire(this, LoadSceneDependencyAssetEventArgs.Create(e));
         }
 
-        private void OnUnloadSceneSuccess(object sender, GameFramework.Scene.UnloadSceneSuccessEventArgs e)
+        private void onUnloadSceneSuccess(object sender, GameFramework.Scene.UnloadSceneSuccessEventArgs e)
         {
             mEventComponent.Fire(this, UnloadSceneSuccessEventArgs.Create(e));
             mSceneOrder.Remove(e.SceneAssetName);
-            RefreshSceneOrder();
+            refreshSceneOrder();
         }
 
-        private void OnUnloadSceneFailure(object sender, GameFramework.Scene.UnloadSceneFailureEventArgs e)
+        private void onUnloadSceneFailure(object sender, GameFramework.Scene.UnloadSceneFailureEventArgs e)
         {
             Log.Warning("Unload scene failure, scene asset name '{0}'.", e.SceneAssetName);
             mEventComponent.Fire(this, UnloadSceneFailureEventArgs.Create(e));

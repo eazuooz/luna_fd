@@ -5,21 +5,29 @@ using UnityEngine;
 
 public class Scalet : HeroUnitLogic
 {
-    public GameObject skillEffect => View.GetPrefab("skillEffect");
+    public GameObject skillEffect => View.GetPrefabOrNull("skillEffect");
 
     private float skillDamage => status.stat.AttackDamage * 5f;
-    private float coefSkill_1;
-    private float coefSkill_2;
-    private bool triggerSkill_1;
+    private float mCoefSkill_1;
+    private float mCoefSkill_2;
+    private bool mbTriggerSkill_1;
 
-    
+
 
     protected override void OnUpdate(float elapsed, float realElapsed)
     {
-        if (Data == null || IsHiding) return;
-        if (!LunaCombat.IsInCombat(this)) { base.OnUpdate(elapsed, realElapsed); return; }
+        if (Data == null || IsHiding)
+        {
+            return;
+        }
 
-        if (status.unitState.IsLobbyMove == true)
+        if (!LunaCombat.IsInCombat(this))
+        {
+            base.OnUpdate(elapsed, realElapsed);
+            return;
+        }
+
+        if (status.unitState.bIsLobbyMove == true)
         {
             return;
         }
@@ -29,25 +37,25 @@ public class Scalet : HeroUnitLogic
 
     public override void STAR1()
     {
-        status.unitState.IsTargetingSkill = true;
+        status.unitState.bIsTargetingSkill = true;
 
-        coefSkill_1 = 1.0f;
-        coefSkill_2 = 8.0f;
-        triggerSkill_1 = false;
+        mCoefSkill_1 = 1.0f;
+        mCoefSkill_2 = 8.0f;
+        mbTriggerSkill_1 = false;
     }
 
     public override void STAR3()
     {
         STAR1();
 
-        coefSkill_1 = 1.05f;
+        mCoefSkill_1 = 1.05f;
     }
 
     public override void STAR5()
     {
         STAR3();
 
-        coefSkill_2 = 24.0f;
+        mCoefSkill_2 = 24.0f;
     }
 
     public override void ULT1()
@@ -62,7 +70,7 @@ public class Scalet : HeroUnitLogic
     {
         ULT1();
 
-        triggerSkill_1 = true;
+        mbTriggerSkill_1 = true;
     }
 
     public override void Skill()
@@ -79,26 +87,26 @@ public class Scalet : HeroUnitLogic
             {
                 if (IdentifyFunc.IsInDistance(status.AttackTarget, unit, splashRange))
                 {
-                    StartCoroutine(SequanceSkill(UnitLogic.From(unit).ID));
+                    StartCoroutine(sequanceSkill(UnitLogic.From(unit).ID));
                 }
             }, IdentifyFunc.IsEnemy, IdentifyFunc.IsNotTower);
         }
     }
 
-    IEnumerator SequanceSkill(int targetId)
+    IEnumerator sequanceSkill(int targetID)
     {
-        yield return new WaitForSeconds(Random.Range(0,0.5f));
+        yield return new WaitForSeconds(Random.Range(0, 0.5f));
 
-        var targetActor = UnitLogic.Find(targetId);
+        UnitLogic targetActor = UnitLogic.FindOrNull(targetID);
         if (targetActor != null && targetActor.stat.Hp > 0f)
         {
             Defined.EffectCreate(skillEffect, targetActor.gameObject);
-            targetActor.Attack(gameObject, skillDamage * coefSkill_1 * coefSkill_2, true, true);
+            targetActor.AttackRecursive(gameObject, skillDamage * mCoefSkill_1 * mCoefSkill_2, true, true);
 
-            if (triggerSkill_1 == true && Defined.CanProbability(80))
+            if (mbTriggerSkill_1 == true && Defined.CanProbability(80))
             {
                 if (targetActor != null && targetActor.stat.Hp > 0f)
-                { // юЗаж
+                { // О©╫О©╫О©╫О©╫
                     targetActor.Curse();
                 }
             }

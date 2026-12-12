@@ -9,32 +9,33 @@ using UnityEngine.SceneManagement;
 public class UIQuitPopup : UILuna
 {
 
-    private GameObject mainTextObj;
-    private string mainText;
+    private readonly GameObject mMainTextObj;
+    private readonly string mMainText;
     protected override void OnOpen(object userData)
     {
         base.OnOpen(userData);
-        
 
-        
+
+
     }
 
-    
 
-    
+
+
 
     protected override void OnUpdate(float elapsed, float realElapsed)
     {
-        base.OnUpdate(elapsed, realElapsed); }
+        base.OnUpdate(elapsed, realElapsed);
+    }
 
-    
 
-    protected override void OnClose(bool isShutdown, object userData)
+
+    protected override void OnClose(bool bShutdown, object userData)
     {
         try
-        {  
+        {
         }
-        finally { base.OnClose(isShutdown, userData); }
+        finally { base.OnClose(bShutdown, userData); }
     }
 
     public void PushPopupUI()

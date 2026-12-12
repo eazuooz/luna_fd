@@ -1,7 +1,7 @@
 //------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -18,16 +18,18 @@ namespace UnityGameFramework.Runtime
     [AddComponentMenu("Game Framework/Localization")]
     public sealed class LocalizationComponent : GameFrameworkComponent
     {
-        private const int DefaultPriority = 0;
+        private const int DEFAULT_PRIORITY = 0;
 
         private ILocalizationManager mLocalizationManager = null;
         private EventComponent mEventComponent = null;
 
+        [UnityEngine.Serialization.FormerlySerializedAs("mEnableLoadDictionaryUpdateEvent")]
         [SerializeField]
-        private bool mEnableLoadDictionaryUpdateEvent = false;
+        private bool mbEnableLoadDictionaryUpdateEvent = false;
 
+        [UnityEngine.Serialization.FormerlySerializedAs("mEnableLoadDictionaryDependencyAssetEvent")]
         [SerializeField]
-        private bool mEnableLoadDictionaryDependencyAssetEvent = false;
+        private bool mbEnableLoadDictionaryDependencyAssetEvent = false;
 
         [SerializeField]
         private string mLocalizationHelperTypeName = "UnityGameFramework.Runtime.DefaultLocalizationHelper";
@@ -38,7 +40,7 @@ namespace UnityGameFramework.Runtime
         [SerializeField]
         private int mCachedBytesSize = 0;
 
-        public Language Language
+        public ELanguage Language
         {
             get
             {
@@ -50,7 +52,7 @@ namespace UnityGameFramework.Runtime
             }
         }
 
-        public Language SystemLanguage
+        public ELanguage SystemLanguage
         {
             get
             {
@@ -85,39 +87,39 @@ namespace UnityGameFramework.Runtime
                 return;
             }
 
-            mLocalizationManager.ReadDataSuccess += OnReadDataSuccess;
-            mLocalizationManager.ReadDataFailure += OnReadDataFailure;
+            mLocalizationManager.ReadDataSuccess += onReadDataSuccess;
+            mLocalizationManager.ReadDataFailure += onReadDataFailure;
 
-            if (mEnableLoadDictionaryUpdateEvent)
+            if (mbEnableLoadDictionaryUpdateEvent)
             {
-                mLocalizationManager.ReadDataUpdate += OnReadDataUpdate;
+                mLocalizationManager.ReadDataUpdate += onReadDataUpdate;
             }
 
-            if (mEnableLoadDictionaryDependencyAssetEvent)
+            if (mbEnableLoadDictionaryDependencyAssetEvent)
             {
-                mLocalizationManager.ReadDataDependencyAsset += OnReadDataDependencyAsset;
+                mLocalizationManager.ReadDataDependencyAsset += onReadDataDependencyAsset;
             }
         }
 
         private void Start()
         {
-            BaseComponent baseComponent = GameEntry.GetComponent<BaseComponent>();
+            BaseComponent baseComponent = GameEntry.GetComponentOrNull<BaseComponent>();
             if (baseComponent == null)
             {
                 Log.Fatal("Base component is invalid.");
                 return;
             }
 
-            mEventComponent = GameEntry.GetComponent<EventComponent>();
+            mEventComponent = GameEntry.GetComponentOrNull<EventComponent>();
             if (mEventComponent == null)
             {
                 Log.Fatal("Event component is invalid.");
                 return;
             }
 
-            mLocalizationManager.SetResourceManager(GameEntry.GetComponent<ResourceComponent>().ResourceManager);
+            mLocalizationManager.SetResourceManager(GameEntry.GetComponentOrNull<ResourceComponent>().ResourceManager);
 
-            LocalizationHelperBase localizationHelper = Helper.CreateHelper(mLocalizationHelperTypeName, mCustomLocalizationHelper);
+            LocalizationHelperBase localizationHelper = Helper.CreateHelperOrNull(mLocalizationHelperTypeName, mCustomLocalizationHelper);
             if (localizationHelper == null)
             {
                 Log.Error("Can not create localization helper.");
@@ -131,7 +133,7 @@ namespace UnityGameFramework.Runtime
 
             mLocalizationManager.SetDataProviderHelper(localizationHelper);
             mLocalizationManager.SetLocalizationHelper(localizationHelper);
-            mLocalizationManager.Language = baseComponent.EditorResourceMode && baseComponent.EditorLanguage != Language.Unspecified ? baseComponent.EditorLanguage : mLocalizationManager.SystemLanguage;
+            mLocalizationManager.Language = baseComponent.IsEditorResourceMode && baseComponent.EditorLanguage != ELanguage.Unspecified ? baseComponent.EditorLanguage : mLocalizationManager.SystemLanguage;
             if (mCachedBytesSize > 0)
             {
                 EnsureCachedBytesSize(mCachedBytesSize);
@@ -288,9 +290,9 @@ namespace UnityGameFramework.Runtime
             return mLocalizationManager.HasRawString(key);
         }
 
-        public string GetRawString(string key)
+        public string GetRawStringOrNull(string key)
         {
-            return mLocalizationManager.GetRawString(key);
+            return mLocalizationManager.GetRawStringOrNull(key);
         }
 
         public bool RemoveRawString(string key)
@@ -303,23 +305,23 @@ namespace UnityGameFramework.Runtime
             mLocalizationManager.RemoveAllRawStrings();
         }
 
-        private void OnReadDataSuccess(object sender, ReadDataSuccessEventArgs e)
+        private void onReadDataSuccess(object sender, ReadDataSuccessEventArgs e)
         {
             mEventComponent.Fire(this, LoadDictionarySuccessEventArgs.Create(e));
         }
 
-        private void OnReadDataFailure(object sender, ReadDataFailureEventArgs e)
+        private void onReadDataFailure(object sender, ReadDataFailureEventArgs e)
         {
             Log.Warning("Load dictionary failure, asset name '{0}', error message '{1}'.", e.DataAssetName, e.ErrorMessage);
             mEventComponent.Fire(this, LoadDictionaryFailureEventArgs.Create(e));
         }
 
-        private void OnReadDataUpdate(object sender, ReadDataUpdateEventArgs e)
+        private void onReadDataUpdate(object sender, ReadDataUpdateEventArgs e)
         {
             mEventComponent.Fire(this, LoadDictionaryUpdateEventArgs.Create(e));
         }
 
-        private void OnReadDataDependencyAsset(object sender, ReadDataDependencyAssetEventArgs e)
+        private void onReadDataDependencyAsset(object sender, ReadDataDependencyAssetEventArgs e)
         {
             mEventComponent.Fire(this, LoadDictionaryDependencyAssetEventArgs.Create(e));
         }

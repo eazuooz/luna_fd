@@ -4,52 +4,52 @@ using UnityEngine;
 
 namespace LunaChatServer
 {
-	public enum PROTOCOL : short
-	{
-		BEGIN = 0,
+    public enum EPROTOCOL : short
+    {
+        BEGIN = 0,
 
-		CHAT_MSG_REQ = 1,
-		CHAT_MSG_ACK = 2,
+        CHAT_MSG_REQ = 1,
+        CHAT_MSG_ACK = 2,
 
-		END
-	}
+        END
+    }
 }
 
 namespace LunaGameServer
 {
-	public enum PROTOCOL : short
-	{
-		BEGIN = 0,
+    public enum EPROTOCOL : short
+    {
+        BEGIN = 0,
 
-		// ·ÎµùÀ» ½ÃÀÛÇØ¶ó.
-		START_LOADING = 1,
+        // ï¿½Îµï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ø¶ï¿½.
+        START_LOADING = 1,
 
-		LOADING_COMPLETED = 2,
+        LOADING_COMPLETED = 2,
 
-		// °ÔÀÓ ½ÃÀÛ.
-		GAME_START = 3,
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½.
+        GAME_START = 3,
 
-		// ÅÏ ½ÃÀÛ.
-		START_PLAYER_TURN = 4,
+        // ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½.
+        START_PLAYER_TURN = 4,
 
-		// Å¬¶óÀÌ¾ðÆ®ÀÇ ÀÌµ¿ ¿äÃ».
-		MOVING_REQ = 5,
+        // Å¬ï¿½ï¿½ï¿½Ì¾ï¿½Æ®ï¿½ï¿½ ï¿½Ìµï¿½ ï¿½ï¿½Ã».
+        MOVING_REQ = 5,
 
-		// ÇÃ·¹ÀÌ¾î°¡ ÀÌµ¿ ÇßÀ½À» ¾Ë¸°´Ù.
-		PLAYER_MOVED = 6,
+        // ï¿½Ã·ï¿½ï¿½Ì¾î°¡ ï¿½Ìµï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ë¸ï¿½ï¿½ï¿½.
+        PLAYER_MOVED = 6,
 
-		// Å¬¶óÀÌ¾ðÆ®ÀÇ ÅÏ ¿¬ÃâÀÌ ³¡³µÀ½À» ¾Ë¸°´Ù.
-		TURN_FINISHED_REQ = 7,
+        // Å¬ï¿½ï¿½ï¿½Ì¾ï¿½Æ®ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ë¸ï¿½ï¿½ï¿½.
+        TURN_FINISHED_REQ = 7,
 
-		// »ó´ë¹æ ÇÃ·¹ÀÌ¾î°¡ ³ª°¡ ¹æÀÌ »èÁ¦µÇ¾ú´Ù.
-		ROOM_REMOVED = 8,
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½Ã·ï¿½ï¿½Ì¾î°¡ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ç¾ï¿½ï¿½ï¿½.
+        ROOM_REMOVED = 8,
 
-		// °ÔÀÓ¹æ ÀÔÀå ¿äÃ».
-		ENTER_GAME_ROOM_REQ = 9,
+        // ï¿½ï¿½ï¿½Ó¹ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Ã».
+        ENTER_GAME_ROOM_REQ = 9,
 
-		// °ÔÀÓ Á¾·á.
-		GAME_OVER = 10,
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½.
+        GAME_OVER = 10,
 
-		END
-	}
+        END
+    }
 }

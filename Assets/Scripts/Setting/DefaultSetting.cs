@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -85,12 +85,12 @@ namespace UnityGameFramework.Runtime
             return int.Parse(value, CultureInfo.InvariantCulture) != 0;
         }
 
-        public bool GetBool(string settingName, bool defaultValue)
+        public bool GetBool(string settingName, bool bDefaultValue)
         {
             string value = null;
             if (!mSettings.TryGetValue(settingName, out value))
             {
-                return defaultValue;
+                return bDefaultValue;
             }
 
             return int.Parse(value, CultureInfo.InvariantCulture) != 0;
@@ -157,7 +157,7 @@ namespace UnityGameFramework.Runtime
             mSettings[settingName] = value.ToString(CultureInfo.InvariantCulture);
         }
 
-        public string GetString(string settingName)
+        public string GetStringOrNull(string settingName)
         {
             string value = null;
             if (!mSettings.TryGetValue(settingName, out value))
@@ -200,25 +200,35 @@ namespace UnityGameFramework.Runtime
 
         public void Deserialize(Stream stream)
         {
-            // Validate the whole file before replacing live settings. A malformed header
-            // must trigger the caller's backup recovery, not look like an empty save.
+            // Parse into a temporary dictionary so a malformed file can trigger backup recovery.
             var candidate = new Dictionary<string, string>();
             using (BinaryReader binaryReader = new BinaryReader(stream, Encoding.UTF8))
             {
                 int settingCount = binaryReader.Read7BitEncodedInt32();
-                const int maximumSettingCount = 65536;
-                if (settingCount < 0 || settingCount > maximumSettingCount)
+                const int MAXIMUM_SETTING_COUNT = 65536;
+                if (settingCount < 0 || settingCount > MAXIMUM_SETTING_COUNT)
+                {
                     throw new InvalidDataException("Setting count is outside the supported range.");
-                // Even two empty strings require at least two length-prefix bytes.
+                }
+                // Even empty keys and values require two length-prefix bytes.
                 if (stream.CanSeek && settingCount > (stream.Length - stream.Position) / 2)
+                {
                     throw new InvalidDataException("Setting count exceeds the remaining file data.");
+                }
                 for (int i = 0; i < settingCount; i++)
+                {
                     candidate.Add(binaryReader.ReadString(), binaryReader.ReadString());
+                }
                 if (binaryReader.BaseStream.ReadByte() != -1)
+                {
                     throw new InvalidDataException("Unexpected trailing data in settings file.");
+                }
             }
             mSettings.Clear();
-            foreach (var setting in candidate) mSettings.Add(setting.Key, setting.Value);
+            foreach (KeyValuePair<string, string> setting in candidate)
+            {
+                mSettings.Add(setting.Key, setting.Value);
+            }
         }
     }
 }

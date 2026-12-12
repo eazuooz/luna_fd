@@ -7,35 +7,41 @@ using UnityEngine.UI;
 
 public class UICharacterInfo : UILuna
 {
-    public enum eState
+    public enum EState
     {
         Basic,
         JoinToParty,
     }
 
-    private eState state;
-    private string clickedType;
-    private GameObject levelUpTab;
-    private GameObject wakeUpTab;
-    private GameObject levelup;
-    private GameObject wakeup;
-    
-    private GameObject prefabObj;
-    private ObjectData objData;
+    private readonly EState mState;
+    private string mClickedType;
+    private GameObject mLevelUpTab;
+    private GameObject mWakeUpTab;
+    private GameObject mLevelup;
+    private GameObject mWakeup;
+
+    private GameObject mPrefabObj;
+    private ObjectData mObjData;
 
 
-    private UICharacterList uiCharacterList;
-    public UICharacterList UICharacterList 
-    { 
-        get { return uiCharacterList; }
-        set { uiCharacterList = value; }
+    private UICharacterList mUiCharacterList;
+    public UICharacterList UICharacterList
+    {
+        get
+        {
+            return mUiCharacterList;
+        }
+        set
+        {
+            mUiCharacterList = value;
+        }
     }
 
 
     public void OnResponse(object obj)
     {
-        UpdateLevelUpInfo();
-        UpdateRankUpButton();
+        updateLevelUpInfo();
+        updateRankUpButton();
         //CharacterStarRankInfoUpdate();
         //StarInfoInit();
     }
@@ -46,46 +52,46 @@ public class UICharacterInfo : UILuna
     protected override void OnOpen(object userData)
     {
         base.OnOpen(userData);
-        
 
-        uiCharacterList = GameObject.FindWithTag("UICharacterList").GetComponent<UICharacterList>();
 
-        if(uiCharacterList.PickedUnitName == null)
+        mUiCharacterList = GameObject.FindWithTag("UICharacterList").GetComponent<UICharacterList>();
+
+        if (mUiCharacterList.PickedUnitName == null)
         {
             LunaUI.Close(type);
             return;
         }
 
-        string[] info = uiCharacterList.PickedUnitName.Split('_');
-        clickedType = info[1];
+        string[] info = mUiCharacterList.PickedUnitName.Split('_');
+        mClickedType = info[1];
 
 
-        prefabObj = GetClickedUIPrefab(info[0]);
-        uiCharacterList.PickedUnitName = "";
+        mPrefabObj = getClickedUIPrefab(info[0]);
+        mUiCharacterList.PickedUnitName = "";
 
-        if (prefabObj == null)
+        if (mPrefabObj == null)
         {
             return;
         }
-        objData = prefabObj.GetComponent<UnitView>().Data;
+        mObjData = mPrefabObj.GetComponent<UnitView>().Data;
 
-        InitTab();
-        ((RectTransform)levelUpTab.transform).anchoredPosition = new Vector2(-103f, 247f);
-        ((RectTransform)wakeUpTab.transform).anchoredPosition = new Vector2(-103f, 139f);
-        InitializeUnitData(levelup);
-        UpdateLevelUpInfo();
-        UpdateRankUpButton();
-
-
-        
+        initTab();
+        ((RectTransform)mLevelUpTab.transform).anchoredPosition = new Vector2(-103f, 247f);
+        ((RectTransform)mWakeUpTab.transform).anchoredPosition = new Vector2(-103f, 139f);
+        initializeUnitData(mLevelup);
+        updateLevelUpInfo();
+        updateRankUpButton();
 
 
-        LunaDataTable.Instance.UnitTable[objData.engName].Changed += OnResponse;
+
+
+
+        LunaDataTable.Instance.UnitTable[mObjData.engName].Changed += OnResponse;
     }
 
-    
 
-    
+
+
 
     protected override void OnUpdate(float elapsed, float realElapsed)
     {
@@ -95,16 +101,18 @@ public class UICharacterInfo : UILuna
 
     }
 
-    
 
-    protected override void OnClose(bool isShutdown, object userData)
+
+    protected override void OnClose(bool bShutdown, object userData)
     {
         try
         {
-        if (objData != null) objData.Changed -= OnResponse;
-    
+            if (mObjData != null)
+            {
+                mObjData.Changed -= OnResponse;
+            }
         }
-        finally { base.OnClose(isShutdown, userData); }
+        finally { base.OnClose(bShutdown, userData); }
     }
 
     public void ReleaseUI()
@@ -116,50 +124,50 @@ public class UICharacterInfo : UILuna
         LunaUI.Close(type);
     }
 
-    private void InitTab()
+    private void initTab()
     {
-        wakeUpTab = LunaUIViews.FindChildObject(gameObject, "wakeUpTab");
-        levelUpTab = LunaUIViews.FindChildObject(gameObject, "levelupTab");
+        mWakeUpTab = LunaUIViews.FindChildObjectOrNull(gameObject, "wakeUpTab");
+        mLevelUpTab = LunaUIViews.FindChildObjectOrNull(gameObject, "levelupTab");
 
-        wakeUpTab.GetComponent<Button>().onClick.AddListener(() => OnTabClick(wakeUpTab.name));
-        levelUpTab.GetComponent<Button>().onClick.AddListener(() => OnTabClick(levelUpTab.name));
+        mWakeUpTab.GetComponent<Button>().onClick.AddListener(() => onTabClick(mWakeUpTab.name));
+        mLevelUpTab.GetComponent<Button>().onClick.AddListener(() => onTabClick(mLevelUpTab.name));
 
-        if (levelup == null)
+        if (mLevelup == null)
         {
-            levelup = LunaUIViews.FindChildObject(gameObject, "bgLevelUp");
+            mLevelup = LunaUIViews.FindChildObjectOrNull(gameObject, "bgLevelUp");
         }
 
-        if (wakeup == null)
+        if (mWakeup == null)
         {
-            wakeup = LunaUIViews.FindChildObject(gameObject, "bgWakeUp");
+            mWakeup = LunaUIViews.FindChildObjectOrNull(gameObject, "bgWakeUp");
         }
 
-        InitializePartyButtons();
+        initializePartyButtons();
 
-        levelup.SetActive(true);
-        wakeup.SetActive(false);
+        mLevelup.SetActive(true);
+        mWakeup.SetActive(false);
     }
 
-    private void OnTabClick(string tabName)
+    private void onTabClick(string tabName)
     {
         switch (tabName)
         {
             case "levelupTab":
                 {
-                    levelup.SetActive(true);
-                    wakeup.SetActive(false);
-                    InitializeUnitData(levelup);
-                    UpdateLevelUpInfo();
+                    mLevelup.SetActive(true);
+                    mWakeup.SetActive(false);
+                    initializeUnitData(mLevelup);
+                    updateLevelUpInfo();
                 }
                 break;
 
             case "wakeUpTab":
                 {
-                    levelup.SetActive(false);
-                    wakeup.SetActive(true);
-                    InitializeUnitData(wakeup);
-                    UpdateWakeUpInfo();
-                    UpdateRankUpButton();
+                    mLevelup.SetActive(false);
+                    mWakeup.SetActive(true);
+                    initializeUnitData(mWakeup);
+                    updateWakeUpInfo();
+                    updateRankUpButton();
                 }
                 break;
 
@@ -172,12 +180,12 @@ public class UICharacterInfo : UILuna
         }
     }
 
-    private GameObject GetClickedUIPrefab(string name)
+    private GameObject getClickedUIPrefab(string name)
     {
         ObjectData objData = LunaDataTable.Instance.UnitTable[name];
 
         GameObject prefab = null;
-        if (objData.UnitType == eUnitType.Hero)
+        if (objData.UnitType == EUnitType.Hero)
         {
             prefab = Resources.Load<GameObject>("Prefabs/01Heroes/" + name);
         }
@@ -188,13 +196,13 @@ public class UICharacterInfo : UILuna
 
         return prefab;
     }
-    
-    private void InitializePartyButtons()
+
+    private void initializePartyButtons()
     {
         List<GameObject> joinButtons = LunaUIViews.FindChildObjects(transform.gameObject, "JoinPartyButton");
         foreach (GameObject go in joinButtons)
         {
-            go.GetComponent<Button>().interactable = LunaUIPresentation.Owned(objData);
+            go.GetComponent<Button>().interactable = LunaUIPresentation.Owned(mObjData);
             go.GetComponent<Button>().onClick.AddListener(OnClickJoinMyDeck);
         }
 
@@ -204,7 +212,7 @@ public class UICharacterInfo : UILuna
             go.GetComponent<Button>().onClick.AddListener(OnClickExitMyDeck);
         }
 
-        switch (clickedType)
+        switch (mClickedType)
         {
             case "Card":
                 {
@@ -213,7 +221,7 @@ public class UICharacterInfo : UILuna
                         go.SetActive(false);
                     }
                 }
-                break ;
+                break;
 
             case "Deck":
                 {
@@ -223,17 +231,19 @@ public class UICharacterInfo : UILuna
                     }
                 }
                 break;
+            default:
+                break;
         }
     }
 
-    private void InitializeUnitData(GameObject infoObj)
+    private void initializeUnitData(GameObject infoObj)
     {
-        CharacterInfo_SetIllustration(infoObj.name, objData.illustPicture);
-        CharacterInfo_SetName(infoObj.name, objData.illustName);
-        CharacterInfo_SetInfoText(infoObj.name);
+        characterInfo_SetIllustration(infoObj.name, mObjData.illustPicture);
+        characterInfo_SetName(infoObj.name, mObjData.illustName);
+        characterInfo_SetInfoText(infoObj.name);
     }
-    
-    private void CharacterInfo_SetIllustration(string tabName, Sprite sprite)
+
+    private void characterInfo_SetIllustration(string tabName, Sprite sprite)
     {
         if (sprite == null)
         {
@@ -248,7 +258,7 @@ public class UICharacterInfo : UILuna
         imageTr.GetComponent<RectTransform>().sizeDelta = new Vector2(250f, 270f);
     }
 
-    private void CharacterInfo_SetName(string tabName, string name)
+    private void characterInfo_SetName(string tabName, string name)
     {
         if (name == "")
         {
@@ -262,20 +272,20 @@ public class UICharacterInfo : UILuna
         nameTextTr.GetComponent<Text>().text = name;
     }
 
-    private void UpdateCharacterInfoText(Text text)
+    private void updateCharacterInfoText(Text text)
     {
-        int star = Mathf.Min(5, (int)objData.ultState);
-        int ultState = Mathf.Max(0, (int)objData.ultState - 5);
+        int star = Mathf.Min(5, (int)mObjData.ultState);
+        int ultState = Mathf.Max(0, (int)mObjData.ultState - 5);
 
-        text.text = (LunaUIPresentation.Owned(objData) ? "" : "미보유 · 소환에서 획득\n") + "-" + objData.Level + (objData.Level < LunaEconomy.UnitMaxLevel ? "<color=lime>(+1)</color>" : " (최대)") + " 레벨\n"
+        text.text = (LunaUIPresentation.Owned(mObjData) ? "" : "미보유 · 소환에서 획득\n") + "-" + mObjData.Level + (mObjData.Level < LunaEconomy.UNIT_MAX_LEVEL ? "<color=lime>(+1)</color>" : " (최대)") + " 레벨\n"
                         + "- " + star.ToString() + "성" + "\n"
                         + "- " + ultState.ToString() + "각성\n"
-                        + "- 강화 카드 " + objData.cardCount + "장\n"
-                        + (objData.ultState >= eUltState.ULT2 ? "최고 등급" : "승급: 카드 " + LunaEconomy.RankCardCost(objData.ultState) +
-                            "장 · 별석 " + LunaEconomy.RankStoneCost(objData.ultState));
+                        + "- 강화 카드 " + mObjData.cardCount + "장\n"
+                        + (mObjData.ultState >= EUltState.ULT2 ? "최고 등급" : "승급: 카드 " + LunaEconomy.RankCardCost(mObjData.ultState) +
+                            "장 · 별석 " + LunaEconomy.RankStoneCost(mObjData.ultState));
     }
 
-    private string CalculateTempString(string frontString)
+    private string calculateTempString(string frontString)
     {
         string binStr = "";
         for (int i = frontString.Length - 1; i < 5; i++)
@@ -286,128 +296,147 @@ public class UICharacterInfo : UILuna
         return binStr;
     }
 
-    private void UpdateLevelUpInfo()
+    private void updateLevelUpInfo()
     {
-        var cost = LunaUIViews.FindChildObject(levelup, "LevelupButton").transform.Find("CostText");
-        cost.GetComponent<Text>().text = objData.Level >= LunaEconomy.UnitMaxLevel ? "최대" : "×" + LunaEconomy.UnitLevelCost(objData.Level);
-        cost.parent.GetComponent<Button>().interactable = LunaUIPresentation.Owned(objData) && objData.Level < LunaEconomy.UnitMaxLevel && LunaDataTable.Instance.playerData.Gold >= LunaEconomy.UnitLevelCost(objData.Level);
+        Transform cost = LunaUIViews.FindChildObjectOrNull(mLevelup, "LevelupButton").transform.Find("CostText");
+        cost.GetComponent<Text>().text = mObjData.Level >= LunaEconomy.UNIT_MAX_LEVEL ? "최대" : "×" + LunaEconomy.UnitLevelCost(mObjData.Level);
+        cost.parent.GetComponent<Button>().interactable = LunaUIPresentation.Owned(mObjData) && mObjData.Level < LunaEconomy.UNIT_MAX_LEVEL && LunaDataTable.Instance.playerData.Gold >= LunaEconomy.UnitLevelCost(mObjData.Level);
         GameObject statObj
-            = LunaUIViews.FindChildObject(levelup, "LevelUpStat");
+            = LunaUIViews.FindChildObjectOrNull(mLevelup, "LevelUpStat");
 
         GameObject subObj = statObj.transform.Find("Text").gameObject;
         Text statText = subObj.GetComponent<Text>();
 
         //공격력 HP
         //방어력 스킬공격력
-        statText.text = "-공격력 " + objData.GetAttackDamage_Value().ToString()
-                        + "<color=lime>(+" + objData.LevelUpAttPoint.ToString() + ")</color>"
-                        + CalculateTempString(objData.LevelUpAttPoint.ToString())
-                        + "-HP " + objData.GetCurrentLevelHP_Value().ToString()
-                        + "<color=lime>(+" + objData.LevelUpHpPoint.ToString() + ")</color>\n"
-                        + "-방어력 " + objData.GetArmour_ValueInt().ToString()
-                        + "<color=lime>(+" + objData.LevelUpArmourPoint.ToString() + ")</color>\n"
-                        + CalculateTempString(objData.LevelUpArmourPoint.ToString())
-                        + "-스킬 공격력 " + objData.GetResultSkillAtt_Value().ToString()
-                        + "<color=lime>(+" + objData.LevelUpSkillDamage.ToString() + ")</color>\n";
+        statText.text = "-공격력 " + mObjData.GetAttackDamage_Value().ToString()
+                        + "<color=lime>(+" + mObjData.LevelUpAttPoint.ToString() + ")</color>"
+                        + calculateTempString(mObjData.LevelUpAttPoint.ToString())
+                        + "-HP " + mObjData.GetCurrentLevelHP_Value().ToString()
+                        + "<color=lime>(+" + mObjData.LevelUpHpPoint.ToString() + ")</color>\n"
+                        + "-방어력 " + mObjData.GetArmour_ValueInt().ToString()
+                        + "<color=lime>(+" + mObjData.LevelUpArmourPoint.ToString() + ")</color>\n"
+                        + calculateTempString(mObjData.LevelUpArmourPoint.ToString())
+                        + "-스킬 공격력 " + mObjData.GetResultSkillAtt_Value().ToString()
+                        + "<color=lime>(+" + mObjData.LevelUpSkillDamage.ToString() + ")</color>\n";
 
         GameObject specialObj
-             = LunaUIViews.FindChildObject(levelup, "SpecialStat");
+             = LunaUIViews.FindChildObjectOrNull(mLevelup, "SpecialStat");
 
         specialObj.GetComponent<Text>().text
-            = objData.skillName.ToString();
+            = mObjData.skillName.ToString();
 
         GameObject subSpecialObj = specialObj.transform.Find("Text").gameObject;
         Text specialText = subSpecialObj.GetComponent<Text>();
-        specialText.text = objData.skillStr;
+        specialText.text = mObjData.skillStr;
 
         subSpecialObj = specialObj.transform.Find("Image").gameObject;
         Image image = subSpecialObj.GetComponent<Image>();
-        image.sprite = objData.skillIcon;
+        image.sprite = mObjData.skillIcon;
         //image.SetNativeSize();
 
     }
 
-    private void UpdateWakeUpInfo()
+    private void updateWakeUpInfo()
     {
         GameObject statObj
-            = LunaUIViews.FindChildObject(wakeup, "WakeUpStat");
+            = LunaUIViews.FindChildObjectOrNull(mWakeup, "WakeUpStat");
 
         GameObject subObj = statObj.transform.Find("Text").gameObject;
         Text statText = subObj.GetComponent<Text>();
 
-        statText.text = "3 성 : " + objData.start3.ToString() + "\n"
-                        + "5 성 : " + objData.start5.ToString() + "\n\n"
-                        + "1각성 : " + objData.ultra1.ToString() + "\n"
-                        + "2각성 : " + objData.ultra2.ToString() + "\n"
+        statText.text = "3 성 : " + mObjData.start3.ToString() + "\n"
+                        + "5 성 : " + mObjData.start5.ToString() + "\n\n"
+                        + "1각성 : " + mObjData.ultra1.ToString() + "\n"
+                        + "2각성 : " + mObjData.ultra2.ToString() + "\n"
                         + "승급마다 전투 배치 체력과 공격력 +5%";
     }
 
-    private void UpdateRankUpButton()
+    private void updateRankUpButton()
     {
-        var button = LunaUIViews.FindChildObject(wakeup, "WakeUpButton");
-        var cost = button.transform.Find("CostText")?.GetComponent<Text>();
+        GameObject button = LunaUIViews.FindChildObjectOrNull(mWakeup, "WakeUpButton");
+        Text cost = button.transform.Find("CostText")?.GetComponent<Text>();
         if (cost != null)
-            cost.text = objData.ultState >= eUltState.ULT2 ? "최대" : "×" + LunaEconomy.RankCardCost(objData.ultState);
-        button.GetComponent<Button>().interactable = objData.ultState < eUltState.ULT2 && objData.cardCount >= LunaEconomy.RankCardCost(objData.ultState) && LunaDataTable.Instance.playerData.StarStone >= LunaEconomy.RankStoneCost(objData.ultState);
-        var stones = button.transform.Find("StarStone");
+        {
+            cost.text = mObjData.ultState >= EUltState.ULT2 ? "최대" : "×" + LunaEconomy.RankCardCost(mObjData.ultState);
+        }
+
+        button.GetComponent<Button>().interactable = mObjData.ultState < EUltState.ULT2 && mObjData.cardCount >= LunaEconomy.RankCardCost(mObjData.ultState) && LunaDataTable.Instance.playerData.StarStone >= LunaEconomy.RankStoneCost(mObjData.ultState);
+        Transform stones = button.transform.Find("StarStone");
         if (stones != null)
         {
-            int amount = LunaEconomy.RankStoneCost(objData.ultState);
-            stones.gameObject.SetActive(objData.ultState < eUltState.ULT2 && amount > 0);
+            int amount = LunaEconomy.RankStoneCost(mObjData.ultState);
+            stones.gameObject.SetActive(mObjData.ultState < EUltState.ULT2 && amount > 0);
             stones.Find("CostText").GetComponent<Text>().text = "×" + amount;
         }
     }
 
-    private void CharacterInfo_SetInfoText(string tabName)
+    private void characterInfo_SetInfoText(string tabName)
     {
         Transform bgTr = gameObject.transform.Find(tabName);
         Transform illustTr = bgTr.Find("Illustration");
         Transform infoTextTr = illustTr.Find("InfoText");
 
         Text tempText = infoTextTr.GetComponent<Text>();
-        UpdateCharacterInfoText(tempText);
+        updateCharacterInfoText(tempText);
     }
 
     public void OnClickCharacterLevelUp(int levelUpPrice)
     {
-        if (!LunaUIPresentation.Owned(objData)) return;
-        if (!LunaEconomy.TryLevelUp(LunaDataTable.Instance.playerData, objData)) return;
+        if (!LunaUIPresentation.Owned(mObjData))
+        {
+            return;
+        }
+
+        if (!LunaEconomy.TryLevelUp(LunaDataTable.Instance.playerData, mObjData))
+        {
+            return;
+        }
+
         LunaRuntimeData.SaveNow();
 
         Text infoText =
-            LunaUIViews.FindComponentByChildObject<Text>(levelup, "InfoText");
+            LunaUIViews.FindComponentByChildObject<Text>(mLevelup, "InfoText");
 
-        UpdateCharacterInfoText(infoText);
-        UpdateLevelUpInfo();
+        updateCharacterInfoText(infoText);
+        updateLevelUpInfo();
 
     }
 
     public void OnClickRankUp()
     {
-        if (!LunaEconomy.TryRankUp(LunaDataTable.Instance.playerData, objData)) return;
+        if (!LunaEconomy.TryRankUp(LunaDataTable.Instance.playerData, mObjData))
+        {
+            return;
+        }
+
         LunaRuntimeData.SaveNow();
 
         Text infoText =
-             LunaUIViews.FindComponentByChildObject<Text>(wakeup, "InfoText");
-        UpdateCharacterInfoText(infoText);
-        UpdateRankUpButton();
+             LunaUIViews.FindComponentByChildObject<Text>(mWakeup, "InfoText");
+        updateCharacterInfoText(infoText);
+        updateRankUpButton();
     }
 
     public void OnClickJoinMyDeck()
     {
-        if (!LunaUIPresentation.Owned(objData)) return;
-        string unitName = objData.engName;
-        uiCharacterList.GetComponent<UICharacterList>().ReadyToJoinMyDeck(unitName);
+        if (!LunaUIPresentation.Owned(mObjData))
+        {
+            return;
+        }
+
+        string unitName = mObjData.engName;
+        mUiCharacterList.GetComponent<UICharacterList>().ReadyToJoinMyDeck(unitName);
 
         ReleaseUI();
     }
 
     public void OnClickExitMyDeck()
     {
-        string unitName = objData.engName;
-        uiCharacterList.GetComponent<UICharacterList>().ExitMyDeck(unitName);
+        string unitName = mObjData.engName;
+        mUiCharacterList.GetComponent<UICharacterList>().ExitMyDeck(unitName);
 
-        
+
 
         ReleaseUI();
     }

@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -15,7 +15,7 @@ namespace UnityGameFramework.Editor
     [CustomEditor(typeof(SettingComponent))]
     internal sealed class SettingComponentInspector : GameFrameworkInspector
     {
-        private HelperInfo<SettingHelperBase> mSettingHelperInfo = new HelperInfo<SettingHelperBase>("Setting");
+        private readonly HelperInfo<SettingHelperBase> mSettingHelperInfo = new HelperInfo<SettingHelperBase>("Setting");
 
         public override void OnInspectorGUI()
         {
@@ -63,17 +63,17 @@ namespace UnityGameFramework.Editor
         {
             base.OnCompileComplete();
 
-            RefreshTypeNames();
+            refreshTypeNames();
         }
 
         private void OnEnable()
         {
             mSettingHelperInfo.Init(serializedObject);
 
-            RefreshTypeNames();
+            refreshTypeNames();
         }
 
-        private void RefreshTypeNames()
+        private void refreshTypeNames()
         {
             mSettingHelperInfo.Refresh();
             serializedObject.ApplyModifiedProperties();

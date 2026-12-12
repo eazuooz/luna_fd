@@ -13,27 +13,27 @@ public static class LunaSkillBalanceExporter
     public static void ExportInitialTable()
     {
         EnsureEditMode();
-        if (File.Exists(LunaSkillBalance.CsvAssetPath))
+        if (File.Exists(LunaSkillBalance.CSV_ASSET_PATH))
             throw new InvalidOperationException("SkillBalance.csv is already the balance authority. Initial export refuses to overwrite it. Use Sync New Skill Sources to add assets without replacing edited balance.");
         var sources = Sources();
-        var records = new List<string[]> { LunaSkillBalanceRow.Header };
+        var records = new List<string[]> { LunaSkillBalanceRow.HEADER };
         int id = 1;
         foreach (var source in sources)
             records.Add(LunaSkillBalanceRow.Capture(id++, source.Key, ResourcePath(source.Value), AssetDatabase.LoadAssetAtPath<SkillData>(source.Value)));
         Write(records);
         ValidateTable();
-        Debug.Log("Exported " + sources.Count + " SkillData assets and " + LunaSkillBalanceRow.BalanceFields.Length + " balance fields to the Game Framework skill CSV.");
+        Debug.Log("Exported " + sources.Count + " SkillData assets and " + LunaSkillBalanceRow.BALANCE_FIELDS.Length + " balance fields to the Game Framework skill CSV.");
     }
 
     [MenuItem("Luna/Data/Sync New Skill Sources and Paths")]
     public static void SyncNewSkillsAndPaths()
     {
         EnsureEditMode();
-        var rows = LunaSkillBalanceRow.ParseDocument(File.ReadAllText(LunaSkillBalance.CsvAssetPath));
-        var records = LunaCsv.Read(File.ReadAllText(LunaSkillBalance.CsvAssetPath));
+        var rows = LunaSkillBalanceRow.ParseDocument(File.ReadAllText(LunaSkillBalance.CSV_ASSET_PATH));
+        var records = LunaCsv.Read(File.ReadAllText(LunaSkillBalance.CSV_ASSET_PATH));
         var sources = Sources();
         var existing = new HashSet<string>(StringComparer.Ordinal);
-        int nextId = rows.Max(row => row.Id) + 1;
+        int nextId = rows.Max(row => row.ID) + 1;
         for (int i = 0; i < rows.Count; i++)
         {
             var row = rows[i];
@@ -53,7 +53,7 @@ public static class LunaSkillBalanceExporter
     [MenuItem("Luna/Data/Validate Skill Balance CSV")]
     public static void ValidateTable()
     {
-        var rows = LunaSkillBalanceRow.ParseDocument(File.ReadAllText(LunaSkillBalance.CsvAssetPath));
+        var rows = LunaSkillBalanceRow.ParseDocument(File.ReadAllText(LunaSkillBalance.CSV_ASSET_PATH));
         var sources = Sources();
         if (rows.Count != sources.Count) throw new InvalidDataException("Skill CSV/source coverage differs: " + rows.Count + " rows / " + sources.Count + " SkillData assets.");
         foreach (var row in rows)
@@ -89,7 +89,7 @@ public static class LunaSkillBalanceExporter
     {
         string text = string.Join("\n", records.Select(LunaCsv.WriteRow)) + "\n";
         LunaSkillBalanceRow.ParseDocument(text); // Verify complete CSV before touching its authoritative copy.
-        string path = Path.GetFullPath(LunaSkillBalance.CsvAssetPath);
+        string path = Path.GetFullPath(LunaSkillBalance.CSV_ASSET_PATH);
         Directory.CreateDirectory(Path.GetDirectoryName(path));
         string temporary = path + ".tmp";
         File.WriteAllText(temporary, text, new UTF8Encoding(false));
@@ -114,11 +114,11 @@ public sealed class LunaSkillDataEditor : Editor
 {
     public override void OnInspectorGUI()
     {
-        bool csvExists = File.Exists(LunaSkillBalance.CsvAssetPath);
+        bool csvExists = File.Exists(LunaSkillBalance.CSV_ASSET_PATH);
         if (csvExists)
         {
             EditorGUILayout.HelpBox("Skill and equipment combat settings are authored in SkillBalance.csv. This asset retains art/text references and the initial skill level; saved levels are applied separately at runtime.", MessageType.Info);
-            if (GUILayout.Button("Open SkillBalance.csv")) AssetDatabase.OpenAsset(AssetDatabase.LoadAssetAtPath<TextAsset>(LunaSkillBalance.CsvAssetPath));
+            if (GUILayout.Button("Open SkillBalance.csv")) AssetDatabase.OpenAsset(AssetDatabase.LoadAssetAtPath<TextAsset>(LunaSkillBalance.CSV_ASSET_PATH));
         }
         serializedObject.Update();
         var property = serializedObject.GetIterator();
@@ -126,7 +126,7 @@ public sealed class LunaSkillDataEditor : Editor
         while (property.NextVisible(enter))
         {
             enter = false;
-            bool locked = property.name == "m_Script" || (csvExists && Array.IndexOf(LunaSkillBalanceRow.BalanceFields, property.name) >= 0);
+            bool locked = property.name == "m_Script" || (csvExists && Array.IndexOf(LunaSkillBalanceRow.BALANCE_FIELDS, property.name) >= 0);
             using (new EditorGUI.DisabledScope(locked)) EditorGUILayout.PropertyField(property, true);
         }
         serializedObject.ApplyModifiedProperties();

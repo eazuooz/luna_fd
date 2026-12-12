@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -23,11 +23,11 @@ namespace UnityGameFramework.Editor
     // 이 에디션은 프레임워크가 Packages 아래에 있어 경로 처리를 다시 쓰고 되살렸다.
     internal static class LogRedirection
     {
-        private static readonly Regex LogRegex = new Regex(@" \(at (.+)\:(\d+)\)\r?\n");
+        private static readonly Regex mLogRegex = new Regex(@" \(at (.+)\:(\d+)\)\r?\n");
 
-        private const string LogHelperMethodName = "UnityGameFramework.Runtime.DefaultLogHelper:Log";
+        private const string LOG_HELPER_METHOD_NAME = "UnityGameFramework.Runtime.DefaultLogHelper:Log";
 
-        private static readonly string[] FrameworkLogFileNames = new string[]
+        private static readonly string[] FRAMEWORK_LOG_FILE_NAMES = new string[]
         {
             "DefaultLogHelper.cs",
             "GameFrameworkLog.cs",
@@ -38,12 +38,12 @@ namespace UnityGameFramework.Editor
         // 맞지 않는 쪽을 쓰면 컴파일은 되지만 에셋을 열 때마다 에디터가 오류를 낸다.
         [OnOpenAsset(0)]
 #if UNITY_6000_3_OR_NEWER
-        private static bool OnOpenAsset(UnityEngine.EntityId entityId, int line)
+        private static bool onOpenAsset(UnityEngine.EntityId entityID, int line)
 #else
-        private static bool OnOpenAsset(int instanceId, int line)
+        private static bool onOpenAsset(int instanceID, int line)
 #endif
         {
-            string selectedStackTrace = GetSelectedStackTrace();
+            string selectedStackTrace = getSelectedStackTraceOrNull();
             if (string.IsNullOrEmpty(selectedStackTrace))
             {
                 return false;
@@ -70,18 +70,18 @@ namespace UnityGameFramework.Editor
             path = null;
             line = 0;
 
-            if (string.IsNullOrEmpty(stackTrace) || !stackTrace.Contains(LogHelperMethodName))
+            if (string.IsNullOrEmpty(stackTrace) || !stackTrace.Contains(LOG_HELPER_METHOD_NAME))
             {
                 return false;
             }
 
-            Match match = LogRegex.Match(stackTrace);
-            if (!match.Success || !IsFrameworkLogFile(match.Groups[1].Value))
+            Match match = mLogRegex.Match(stackTrace);
+            if (!match.Success || !isFrameworkLogFile(match.Groups[1].Value))
             {
                 return false;
             }
 
-            while (match.Success && IsFrameworkLogFile(match.Groups[1].Value))
+            while (match.Success && isFrameworkLogFile(match.Groups[1].Value))
             {
                 match = match.NextMatch();
             }
@@ -100,10 +100,10 @@ namespace UnityGameFramework.Editor
             return int.TryParse(match.Groups[2].Value, out line);
         }
 
-        private static bool IsFrameworkLogFile(string path)
+        private static bool isFrameworkLogFile(string path)
         {
             string fileName = Path.GetFileName(path);
-            foreach (string frameworkLogFileName in FrameworkLogFileNames)
+            foreach (string frameworkLogFileName in FRAMEWORK_LOG_FILE_NAMES)
             {
                 if (fileName == frameworkLogFileName)
                 {
@@ -114,7 +114,7 @@ namespace UnityGameFramework.Editor
             return false;
         }
 
-        private static string GetSelectedStackTrace()
+        private static string getSelectedStackTraceOrNull()
         {
             Assembly editorWindowAssembly = typeof(EditorWindow).Assembly;
             if (editorWindowAssembly == null)

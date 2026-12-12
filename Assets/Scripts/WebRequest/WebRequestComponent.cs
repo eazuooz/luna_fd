@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -18,7 +18,7 @@ namespace UnityGameFramework.Runtime
     [AddComponentMenu("Game Framework/Web Request")]
     public sealed class WebRequestComponent : GameFrameworkComponent
     {
-        private const int DefaultPriority = 0;
+        private const int DEFAULT_PRIORITY = 0;
 
         private IWebRequestManager mWebRequestManager = null;
         private EventComponent mEventComponent = null;
@@ -94,14 +94,14 @@ namespace UnityGameFramework.Runtime
             }
 
             mWebRequestManager.Timeout = mTimeout;
-            mWebRequestManager.WebRequestStart += OnWebRequestStart;
-            mWebRequestManager.WebRequestSuccess += OnWebRequestSuccess;
-            mWebRequestManager.WebRequestFailure += OnWebRequestFailure;
+            mWebRequestManager.WebRequestStart += onWebRequestStart;
+            mWebRequestManager.WebRequestSuccess += onWebRequestSuccess;
+            mWebRequestManager.WebRequestFailure += onWebRequestFailure;
         }
 
         private void Start()
         {
-            mEventComponent = GameEntry.GetComponent<EventComponent>();
+            mEventComponent = GameEntry.GetComponentOrNull<EventComponent>();
             if (mEventComponent == null)
             {
                 Log.Fatal("Event component is invalid.");
@@ -117,158 +117,158 @@ namespace UnityGameFramework.Runtime
 
             for (int i = 0; i < mWebRequestAgentHelperCount; i++)
             {
-                AddWebRequestAgentHelper(i);
+                addWebRequestAgentHelper(i);
             }
         }
 
-        public TaskInfo GetWebRequestInfo(int serialId)
+        public STaskInfo GetWebRequestInfo(int serialID)
         {
-            return mWebRequestManager.GetWebRequestInfo(serialId);
+            return mWebRequestManager.GetWebRequestInfo(serialID);
         }
 
-        public TaskInfo[] GetWebRequestInfos(string tag)
+        public STaskInfo[] GetWebRequestInfos(string tag)
         {
             return mWebRequestManager.GetWebRequestInfos(tag);
         }
 
-        public void GetAllWebRequestInfos(string tag, List<TaskInfo> results)
+        public void GetAllWebRequestInfos(string tag, List<STaskInfo> results)
         {
             mWebRequestManager.GetAllWebRequestInfos(tag, results);
         }
 
-        public TaskInfo[] GetAllWebRequestInfos()
+        public STaskInfo[] GetAllWebRequestInfos()
         {
             return mWebRequestManager.GetAllWebRequestInfos();
         }
 
-        public void GetAllWebRequestInfos(List<TaskInfo> results)
+        public void GetAllWebRequestInfos(List<STaskInfo> results)
         {
             mWebRequestManager.GetAllWebRequestInfos(results);
         }
 
-        public int AddWebRequest(string webRequestUri)
+        public int AddWebRequest(string webRequestURI)
         {
-            return AddWebRequest(webRequestUri, null, null, null, DefaultPriority, null);
+            return addWebRequest(webRequestURI, null, null, null, DEFAULT_PRIORITY, null);
         }
 
-        public int AddWebRequest(string webRequestUri, byte[] postData)
+        public int AddWebRequest(string webRequestURI, byte[] postData)
         {
-            return AddWebRequest(webRequestUri, postData, null, null, DefaultPriority, null);
+            return addWebRequest(webRequestURI, postData, null, null, DEFAULT_PRIORITY, null);
         }
 
-        public int AddWebRequest(string webRequestUri, WWWForm wwwForm)
+        public int AddWebRequest(string webRequestURI, WWWForm wwwForm)
         {
-            return AddWebRequest(webRequestUri, null, wwwForm, null, DefaultPriority, null);
+            return addWebRequest(webRequestURI, null, wwwForm, null, DEFAULT_PRIORITY, null);
         }
 
-        public int AddWebRequest(string webRequestUri, string tag)
+        public int AddWebRequest(string webRequestURI, string tag)
         {
-            return AddWebRequest(webRequestUri, null, null, tag, DefaultPriority, null);
+            return addWebRequest(webRequestURI, null, null, tag, DEFAULT_PRIORITY, null);
         }
 
-        public int AddWebRequest(string webRequestUri, int priority)
+        public int AddWebRequest(string webRequestURI, int priority)
         {
-            return AddWebRequest(webRequestUri, null, null, null, priority, null);
+            return addWebRequest(webRequestURI, null, null, null, priority, null);
         }
 
-        public int AddWebRequest(string webRequestUri, object userData)
+        public int AddWebRequest(string webRequestURI, object userData)
         {
-            return AddWebRequest(webRequestUri, null, null, null, DefaultPriority, userData);
+            return addWebRequest(webRequestURI, null, null, null, DEFAULT_PRIORITY, userData);
         }
 
-        public int AddWebRequest(string webRequestUri, byte[] postData, string tag)
+        public int AddWebRequest(string webRequestURI, byte[] postData, string tag)
         {
-            return AddWebRequest(webRequestUri, postData, null, tag, DefaultPriority, null);
+            return addWebRequest(webRequestURI, postData, null, tag, DEFAULT_PRIORITY, null);
         }
 
-        public int AddWebRequest(string webRequestUri, WWWForm wwwForm, string tag)
+        public int AddWebRequest(string webRequestURI, WWWForm wwwForm, string tag)
         {
-            return AddWebRequest(webRequestUri, null, wwwForm, tag, DefaultPriority, null);
+            return addWebRequest(webRequestURI, null, wwwForm, tag, DEFAULT_PRIORITY, null);
         }
 
-        public int AddWebRequest(string webRequestUri, byte[] postData, int priority)
+        public int AddWebRequest(string webRequestURI, byte[] postData, int priority)
         {
-            return AddWebRequest(webRequestUri, postData, null, null, priority, null);
+            return addWebRequest(webRequestURI, postData, null, null, priority, null);
         }
 
-        public int AddWebRequest(string webRequestUri, WWWForm wwwForm, int priority)
+        public int AddWebRequest(string webRequestURI, WWWForm wwwForm, int priority)
         {
-            return AddWebRequest(webRequestUri, null, wwwForm, null, priority, null);
+            return addWebRequest(webRequestURI, null, wwwForm, null, priority, null);
         }
 
-        public int AddWebRequest(string webRequestUri, byte[] postData, object userData)
+        public int AddWebRequest(string webRequestURI, byte[] postData, object userData)
         {
-            return AddWebRequest(webRequestUri, postData, null, null, DefaultPriority, userData);
+            return addWebRequest(webRequestURI, postData, null, null, DEFAULT_PRIORITY, userData);
         }
 
-        public int AddWebRequest(string webRequestUri, WWWForm wwwForm, object userData)
+        public int AddWebRequest(string webRequestURI, WWWForm wwwForm, object userData)
         {
-            return AddWebRequest(webRequestUri, null, wwwForm, null, DefaultPriority, userData);
+            return addWebRequest(webRequestURI, null, wwwForm, null, DEFAULT_PRIORITY, userData);
         }
 
-        public int AddWebRequest(string webRequestUri, string tag, int priority)
+        public int AddWebRequest(string webRequestURI, string tag, int priority)
         {
-            return AddWebRequest(webRequestUri, null, null, tag, priority, null);
+            return addWebRequest(webRequestURI, null, null, tag, priority, null);
         }
 
-        public int AddWebRequest(string webRequestUri, string tag, object userData)
+        public int AddWebRequest(string webRequestURI, string tag, object userData)
         {
-            return AddWebRequest(webRequestUri, null, null, tag, DefaultPriority, userData);
+            return addWebRequest(webRequestURI, null, null, tag, DEFAULT_PRIORITY, userData);
         }
 
-        public int AddWebRequest(string webRequestUri, int priority, object userData)
+        public int AddWebRequest(string webRequestURI, int priority, object userData)
         {
-            return AddWebRequest(webRequestUri, null, null, null, priority, userData);
+            return addWebRequest(webRequestURI, null, null, null, priority, userData);
         }
 
-        public int AddWebRequest(string webRequestUri, byte[] postData, string tag, int priority)
+        public int AddWebRequest(string webRequestURI, byte[] postData, string tag, int priority)
         {
-            return AddWebRequest(webRequestUri, postData, null, tag, priority, null);
+            return addWebRequest(webRequestURI, postData, null, tag, priority, null);
         }
 
-        public int AddWebRequest(string webRequestUri, WWWForm wwwForm, string tag, int priority)
+        public int AddWebRequest(string webRequestURI, WWWForm wwwForm, string tag, int priority)
         {
-            return AddWebRequest(webRequestUri, null, wwwForm, tag, priority, null);
+            return addWebRequest(webRequestURI, null, wwwForm, tag, priority, null);
         }
 
-        public int AddWebRequest(string webRequestUri, byte[] postData, string tag, object userData)
+        public int AddWebRequest(string webRequestURI, byte[] postData, string tag, object userData)
         {
-            return AddWebRequest(webRequestUri, postData, null, tag, DefaultPriority, userData);
+            return addWebRequest(webRequestURI, postData, null, tag, DEFAULT_PRIORITY, userData);
         }
 
-        public int AddWebRequest(string webRequestUri, WWWForm wwwForm, string tag, object userData)
+        public int AddWebRequest(string webRequestURI, WWWForm wwwForm, string tag, object userData)
         {
-            return AddWebRequest(webRequestUri, null, wwwForm, tag, DefaultPriority, userData);
+            return addWebRequest(webRequestURI, null, wwwForm, tag, DEFAULT_PRIORITY, userData);
         }
 
-        public int AddWebRequest(string webRequestUri, byte[] postData, int priority, object userData)
+        public int AddWebRequest(string webRequestURI, byte[] postData, int priority, object userData)
         {
-            return AddWebRequest(webRequestUri, postData, null, null, priority, userData);
+            return addWebRequest(webRequestURI, postData, null, null, priority, userData);
         }
 
-        public int AddWebRequest(string webRequestUri, WWWForm wwwForm, int priority, object userData)
+        public int AddWebRequest(string webRequestURI, WWWForm wwwForm, int priority, object userData)
         {
-            return AddWebRequest(webRequestUri, null, wwwForm, null, priority, userData);
+            return addWebRequest(webRequestURI, null, wwwForm, null, priority, userData);
         }
 
-        public int AddWebRequest(string webRequestUri, string tag, int priority, object userData)
+        public int AddWebRequest(string webRequestURI, string tag, int priority, object userData)
         {
-            return AddWebRequest(webRequestUri, null, null, tag, priority, userData);
+            return addWebRequest(webRequestURI, null, null, tag, priority, userData);
         }
 
-        public int AddWebRequest(string webRequestUri, byte[] postData, string tag, int priority, object userData)
+        public int AddWebRequest(string webRequestURI, byte[] postData, string tag, int priority, object userData)
         {
-            return AddWebRequest(webRequestUri, postData, null, tag, priority, userData);
+            return addWebRequest(webRequestURI, postData, null, tag, priority, userData);
         }
 
-        public int AddWebRequest(string webRequestUri, WWWForm wwwForm, string tag, int priority, object userData)
+        public int AddWebRequest(string webRequestURI, WWWForm wwwForm, string tag, int priority, object userData)
         {
-            return AddWebRequest(webRequestUri, null, wwwForm, tag, priority, userData);
+            return addWebRequest(webRequestURI, null, wwwForm, tag, priority, userData);
         }
 
-        public bool RemoveWebRequest(int serialId)
+        public bool RemoveWebRequest(int serialID)
         {
-            return mWebRequestManager.RemoveWebRequest(serialId);
+            return mWebRequestManager.RemoveWebRequest(serialID);
         }
 
         public int RemoveWebRequests(string tag)
@@ -281,9 +281,9 @@ namespace UnityGameFramework.Runtime
             return mWebRequestManager.RemoveAllWebRequests();
         }
 
-        private void AddWebRequestAgentHelper(int index)
+        private void addWebRequestAgentHelper(int index)
         {
-            WebRequestAgentHelperBase webRequestAgentHelper = Helper.CreateHelper(mWebRequestAgentHelperTypeName, mCustomWebRequestAgentHelper, index);
+            WebRequestAgentHelperBase webRequestAgentHelper = Helper.CreateHelperOrNull(mWebRequestAgentHelperTypeName, mCustomWebRequestAgentHelper, index);
             if (webRequestAgentHelper == null)
             {
                 Log.Error("Can not create web request agent helper.");
@@ -298,24 +298,24 @@ namespace UnityGameFramework.Runtime
             mWebRequestManager.AddWebRequestAgentHelper(webRequestAgentHelper);
         }
 
-        private int AddWebRequest(string webRequestUri, byte[] postData, WWWForm wwwForm, string tag, int priority, object userData)
+        private int addWebRequest(string webRequestURI, byte[] postData, WWWForm wwwForm, string tag, int priority, object userData)
         {
-            return mWebRequestManager.AddWebRequest(webRequestUri, postData, tag, priority, WWWFormInfo.Create(wwwForm, userData));
+            return mWebRequestManager.AddWebRequest(webRequestURI, postData, tag, priority, WWWFormInfo.Create(wwwForm, userData));
         }
 
-        private void OnWebRequestStart(object sender, GameFramework.WebRequest.WebRequestStartEventArgs e)
+        private void onWebRequestStart(object sender, GameFramework.WebRequest.WebRequestStartEventArgs e)
         {
             mEventComponent.Fire(this, WebRequestStartEventArgs.Create(e));
         }
 
-        private void OnWebRequestSuccess(object sender, GameFramework.WebRequest.WebRequestSuccessEventArgs e)
+        private void onWebRequestSuccess(object sender, GameFramework.WebRequest.WebRequestSuccessEventArgs e)
         {
             mEventComponent.Fire(this, WebRequestSuccessEventArgs.Create(e));
         }
 
-        private void OnWebRequestFailure(object sender, GameFramework.WebRequest.WebRequestFailureEventArgs e)
+        private void onWebRequestFailure(object sender, GameFramework.WebRequest.WebRequestFailureEventArgs e)
         {
-            Log.Warning("Web request failure, web request serial id '{0}', web request uri '{1}', error message '{2}'.", e.SerialId, e.WebRequestUri, e.ErrorMessage);
+            Log.Warning("Web request failure, web request serial id '{0}', web request uri '{1}', error message '{2}'.", e.SerialID, e.WebRequestURI, e.ErrorMessage);
             mEventComponent.Fire(this, WebRequestFailureEventArgs.Create(e));
         }
     }

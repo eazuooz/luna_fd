@@ -5,47 +5,72 @@ namespace Luna.Gameplay
 {
     public partial class UnitLogic
     {
-        private struct EquipmentModifiers
+        private struct SEquipmentModifiers
         {
             public float Attack;
             public float Speed;
         }
 
-        private readonly Dictionary<int, EquipmentModifiers> equipmentModifiers = new Dictionary<int, EquipmentModifiers>();
-        private float equipmentAttackMultiplier = 1f;
-        private float equipmentSpeedMultiplier = 1f;
+        private readonly Dictionary<int, SEquipmentModifiers> mEquipmentModifiers = new Dictionary<int, SEquipmentModifiers>();
+        private float mEquipmentAttackMultiplier = 1f;
+        private float mEquipmentSpeedMultiplier = 1f;
 
         /// <summary>Equipment belongs to the source player's current native identity, independently of timed additive buffs.</summary>
-        public void SetEquipmentModifiers(int sourceOwnerId, float attackFactor, float speedFactor)
+        public void SetEquipmentModifiers(int sourceOwnerID, float attackFactor, float speedFactor)
         {
-            if (sourceOwnerId == 0) throw new ArgumentOutOfRangeException(nameof(sourceOwnerId));
-            if (!float.IsFinite(attackFactor) || attackFactor < 0f) throw new ArgumentOutOfRangeException(nameof(attackFactor));
-            if (!float.IsFinite(speedFactor) || speedFactor < 0f) throw new ArgumentOutOfRangeException(nameof(speedFactor));
-            if (Data == null || IsHiding) return;
-            equipmentModifiers[sourceOwnerId] = new EquipmentModifiers { Attack = attackFactor, Speed = speedFactor };
-            RecalculateEquipmentModifiers();
-        }
-
-        public void RemoveEquipmentModifiers(int sourceOwnerId)
-        {
-            if (equipmentModifiers.Remove(sourceOwnerId)) RecalculateEquipmentModifiers();
-        }
-
-        private void RecalculateEquipmentModifiers()
-        {
-            equipmentAttackMultiplier = equipmentSpeedMultiplier = 1f;
-            foreach (var modifiers in equipmentModifiers.Values)
+            if (sourceOwnerID == 0)
             {
-                equipmentAttackMultiplier *= modifiers.Attack;
-                equipmentSpeedMultiplier *= modifiers.Speed;
+                throw new ArgumentOutOfRangeException(nameof(sourceOwnerID));
             }
-            if (Data != null && !IsHiding) StatusAfterReady();
+
+            if (!float.IsFinite(attackFactor) || attackFactor < 0f)
+            {
+                throw new ArgumentOutOfRangeException(nameof(attackFactor));
+            }
+
+            if (!float.IsFinite(speedFactor) || speedFactor < 0f)
+            {
+                throw new ArgumentOutOfRangeException(nameof(speedFactor));
+            }
+
+            if (Data == null || IsHiding)
+            {
+                return;
+            }
+
+            var modifiers = new SEquipmentModifiers();
+            modifiers.Attack = attackFactor;
+            modifiers.Speed = speedFactor;
+            mEquipmentModifiers[sourceOwnerID] = modifiers;
+            recalculateEquipmentModifiers();
         }
 
-        private void ResetEquipmentModifiers()
+        public void RemoveEquipmentModifiers(int sourceOwnerID)
         {
-            equipmentModifiers.Clear();
-            equipmentAttackMultiplier = equipmentSpeedMultiplier = 1f;
+            if (mEquipmentModifiers.Remove(sourceOwnerID))
+            {
+                recalculateEquipmentModifiers();
+            }
+        }
+
+        private void recalculateEquipmentModifiers()
+        {
+            mEquipmentAttackMultiplier = mEquipmentSpeedMultiplier = 1f;
+            foreach (SEquipmentModifiers modifiers in mEquipmentModifiers.Values)
+            {
+                mEquipmentAttackMultiplier *= modifiers.Attack;
+                mEquipmentSpeedMultiplier *= modifiers.Speed;
+            }
+            if (Data != null && !IsHiding)
+            {
+                StatusAfterReady();
+            }
+        }
+
+        private void resetEquipmentModifiers()
+        {
+            mEquipmentModifiers.Clear();
+            mEquipmentAttackMultiplier = mEquipmentSpeedMultiplier = 1f;
         }
     }
 }

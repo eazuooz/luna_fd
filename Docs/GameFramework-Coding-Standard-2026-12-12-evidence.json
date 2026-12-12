@@ -1,0 +1,384 @@
+{
+  "runId": "fd-gfstyle-20261212-r02",
+  "passes": [
+    {
+      "pass": 1,
+      "fingerprint": "f97bfd4237788f0a6f1e57f2a1deb8e9e80bef60deb4b083a2c3739b48022096",
+      "fileCount": 22394,
+      "elapsedSeconds": 978.101,
+      "receipt": "Logs\\Revival\\FinalReview\\fd-gfstyle-20261212-r02\\pass-01\\20261212-072409-892\\summary.json",
+      "receiptSha256": "ffb3f861649f17f2965aa30a59603d6c4b0c5e92ccc1bea77760bfbb6dcdae1d",
+      "reports": {
+        "audit": {
+          "report": "Logs\\Revival\\FinalReview\\fd-gfstyle-20261212-r02\\pass-01\\20261212-072409-892\\audit.json",
+          "checks": 15,
+          "errors": 0,
+          "warnings": 0,
+          "seconds": 5.159,
+          "sha256": "9fdcb0afffc621f0fad140df95dfd235019ff5a79f5af9da7fb38b78b030ca4c",
+          "sceneCount": 4,
+          "prefabCount": 316,
+          "dataAssetCount": 757
+        },
+        "smoke": {
+          "report": "Logs\\Revival\\FinalReview\\fd-gfstyle-20261212-r02\\pass-01\\20261212-072409-892\\smoke.json",
+          "checks": 8,
+          "errors": 0,
+          "warnings": 4,
+          "seconds": 18.826,
+          "sha256": "8263520ba657b219cac60f4a80bb4861ea3c916ead4ab908b09e23300fc79536"
+        },
+        "content-matrix": {
+          "report": "Logs\\Revival\\FinalReview\\fd-gfstyle-20261212-r02\\pass-01\\20261212-072409-892\\content-matrix.json",
+          "checks": 467,
+          "errors": 0,
+          "warnings": 2,
+          "seconds": 916.058,
+          "sha256": "49f86fb7293634fb1220893ba2f2eca5b484b7d022be1c75eff4afb3eef20309",
+          "actualCaseCount": 467,
+          "caseGroups": {
+            "actors": 58,
+            "boot": 1,
+            "buffs": 9,
+            "combos": 3,
+            "development": 1,
+            "dungeons": 6,
+            "economy": 2,
+            "entity": 1,
+            "feedback": 6,
+            "heroes": 237,
+            "level-design": 5,
+            "lifecycle": 3,
+            "motion": 1,
+            "ownership": 3,
+            "presentation": 8,
+            "projectiles": 16,
+            "rewards": 4,
+            "skill-levels": 22,
+            "skills": 15,
+            "skins": 7,
+            "stages": 30,
+            "ui": 29
+          },
+          "caseReportSha256": "fc384cc6b3444dccbfaad3e23d98bcf9fee9c5fb9f601672f3da324f940a7ccf"
+        }
+      }
+    },
+    {
+      "pass": 2,
+      "fingerprint": "f97bfd4237788f0a6f1e57f2a1deb8e9e80bef60deb4b083a2c3739b48022096",
+      "fileCount": 22394,
+      "elapsedSeconds": 986.381,
+      "receipt": "Logs\\Revival\\FinalReview\\fd-gfstyle-20261212-r02\\pass-02\\20261212-074027-996\\summary.json",
+      "receiptSha256": "c2fae1fe07e08b0517816cdff80ed8fadab5568fd6d5e39193371bd705eee292",
+      "reports": {
+        "audit": {
+          "report": "Logs\\Revival\\FinalReview\\fd-gfstyle-20261212-r02\\pass-02\\20261212-074027-996\\audit.json",
+          "checks": 15,
+          "errors": 0,
+          "warnings": 0,
+          "seconds": 5.972,
+          "sha256": "af1d84148b71cae8c2d94c867e1d33122a71c8f023f64bfc431b950376574264",
+          "sceneCount": 4,
+          "prefabCount": 316,
+          "dataAssetCount": 757
+        },
+        "smoke": {
+          "report": "Logs\\Revival\\FinalReview\\fd-gfstyle-20261212-r02\\pass-02\\20261212-074027-996\\smoke.json",
+          "checks": 8,
+          "errors": 0,
+          "warnings": 4,
+          "seconds": 19.611,
+          "sha256": "8b5ae3b48362ef683afaa4dc0a4b675da86d018c7cbbf1102314fb3d0b0e6c23"
+        },
+        "content-matrix": {
+          "report": "Logs\\Revival\\FinalReview\\fd-gfstyle-20261212-r02\\pass-02\\20261212-074027-996\\content-matrix.json",
+          "checks": 467,
+          "errors": 0,
+          "warnings": 2,
+          "seconds": 921.921,
+          "sha256": "8729e58e52353c649586d6aa2581dfb979aaf5652c2c36d5bae1e7a65196c670",
+          "actualCaseCount": 467,
+          "caseGroups": {
+            "actors": 58,
+            "boot": 1,
+            "buffs": 9,
+            "combos": 3,
+            "development": 1,
+            "dungeons": 6,
+            "economy": 2,
+            "entity": 1,
+            "feedback": 6,
+            "heroes": 237,
+            "level-design": 5,
+            "lifecycle": 3,
+            "motion": 1,
+            "ownership": 3,
+            "presentation": 8,
+            "projectiles": 16,
+            "rewards": 4,
+            "skill-levels": 22,
+            "skills": 15,
+            "skins": 7,
+            "stages": 30,
+            "ui": 29
+          },
+          "caseReportSha256": "24c42c8d26c5781f8bc8cb10938245b16911f99be27869ce5da897d711d8d8b9"
+        }
+      }
+    },
+    {
+      "pass": 3,
+      "fingerprint": "f97bfd4237788f0a6f1e57f2a1deb8e9e80bef60deb4b083a2c3739b48022096",
+      "fileCount": 22394,
+      "elapsedSeconds": 1479.191,
+      "receipt": "Logs\\Revival\\FinalReview\\fd-gfstyle-20261212-r02\\pass-03\\20261212-082703-690\\summary.json",
+      "receiptSha256": "7a1372f99aa4c61149d256d159a109a10597a06ac234f1224b4b618c4734664d",
+      "reports": {
+        "audit": {
+          "report": "Logs\\Revival\\FinalReview\\fd-gfstyle-20261212-r02\\pass-03\\20261212-082703-690\\audit.json",
+          "checks": 15,
+          "errors": 0,
+          "warnings": 0,
+          "seconds": 7.052,
+          "sha256": "02d8849c47a5b8e8e2ff7dac3f007d48aaf07ff47c9c74cdde389ee2fbd0387f",
+          "sceneCount": 4,
+          "prefabCount": 316,
+          "dataAssetCount": 757
+        },
+        "smoke": {
+          "report": "Logs\\Revival\\FinalReview\\fd-gfstyle-20261212-r02\\pass-03\\20261212-082703-690\\smoke.json",
+          "checks": 8,
+          "errors": 0,
+          "warnings": 4,
+          "seconds": 20.452,
+          "sha256": "ccb8b42f1d54a7121b3a27f99c5633422ce07fd9539407856fef7f1462c464d1"
+        },
+        "content-matrix": {
+          "report": "Logs\\Revival\\FinalReview\\fd-gfstyle-20261212-r02\\pass-03\\20261212-082703-690\\content-matrix.json",
+          "checks": 467,
+          "errors": 0,
+          "warnings": 2,
+          "seconds": 917.805,
+          "sha256": "bfc44c43800c2796fad1a524d73ded6eade22a8e60845bb1f5c781d195005a5a",
+          "actualCaseCount": 467,
+          "caseGroups": {
+            "actors": 58,
+            "boot": 1,
+            "buffs": 9,
+            "combos": 3,
+            "development": 1,
+            "dungeons": 6,
+            "economy": 2,
+            "entity": 1,
+            "feedback": 6,
+            "heroes": 237,
+            "level-design": 5,
+            "lifecycle": 3,
+            "motion": 1,
+            "ownership": 3,
+            "presentation": 8,
+            "projectiles": 16,
+            "rewards": 4,
+            "skill-levels": 22,
+            "skills": 15,
+            "skins": 7,
+            "stages": 30,
+            "ui": 29
+          },
+          "caseReportSha256": "3964e7cbdb1b41884a8324c9f45763a0ded57261c0f62629aca7692ff18e406a"
+        },
+        "build-windows": {
+          "report": "Logs\\Revival\\FinalReview\\fd-gfstyle-20261212-r02\\pass-03\\20261212-082703-690\\build-windows.json",
+          "checks": 1,
+          "errors": 0,
+          "warnings": 0,
+          "seconds": 87.593,
+          "sha256": "544919de144195240ab64c40f7822d6663e05b7fefb87ecbb0afc8d884bbec63"
+        }
+      }
+    }
+  ],
+  "native": [
+    {
+      "mode": "seed",
+      "report": "Logs\\Revival\\FinalReview\\fd-gfstyle-20261212-r02\\pass-03\\20261212-082703-690\\PlayerValidation\\player-seed.json",
+      "checks": 4,
+      "errors": 0,
+      "warnings": 0,
+      "seconds": 3.197,
+      "sha256": "876cf1bab603c995816b8ce468224a0db8b3db01ad485d82cc142b06cae7cdab",
+      "cases": [
+        {
+          "group": "boot",
+          "name": "loading-to-lobby",
+          "seconds": 2.896179437637329,
+          "success": true
+        },
+        {
+          "group": "persistence",
+          "name": "write-first-process",
+          "seconds": 0.030142784118652344,
+          "success": true
+        },
+        {
+          "group": "development",
+          "name": "active-cheats-shutdown-save-protection",
+          "seconds": 0.017341136932373047,
+          "success": true
+        },
+        {
+          "group": "shutdown",
+          "name": "owned-assets-and-native-release",
+          "seconds": 0.2397599220275879,
+          "success": true
+        }
+      ],
+      "shutdownChecks": [
+        "development/active-cheats-shutdown-save-protection: This process exits with developer cheats active; the next process must recover the original normal progress and disabled cheats.",
+        "shutdown/owned-assets-and-native-release: The actual coordinated shutdown destroyed the captured owner-created SO/Sprite objects, released native consumers and resource handles, and remained idempotent; no claim is made about unrelated engine UTP shutdown aggregates."
+      ],
+      "soakTail": []
+    },
+    {
+      "mode": "verify",
+      "report": "Logs\\Revival\\FinalReview\\fd-gfstyle-20261212-r02\\pass-03\\20261212-082703-690\\PlayerValidation\\player-verify.json",
+      "checks": 10,
+      "errors": 0,
+      "warnings": 0,
+      "seconds": 327.469,
+      "sha256": "8847be46581647c44882cc99140c6c593455d50c962fee645e9d9ab8b5544ea7",
+      "cases": [
+        {
+          "group": "boot",
+          "name": "loading-to-lobby",
+          "seconds": 2.712832450866699,
+          "success": true
+        },
+        {
+          "group": "persistence",
+          "name": "read-second-process",
+          "seconds": 0.0012373924255371094,
+          "success": true
+        },
+        {
+          "group": "audio",
+          "name": "actual-lobby-track",
+          "seconds": 2.2302000522613525,
+          "success": true
+        },
+        {
+          "group": "audio",
+          "name": "listener-pcm-rms-on-off-on",
+          "seconds": 6.831901550292969,
+          "success": true
+        },
+        {
+          "group": "input",
+          "name": "normal-handler-held-and-release",
+          "seconds": 1.0115909576416016,
+          "success": true
+        },
+        {
+          "group": "render",
+          "name": "offscreen-1280x720",
+          "seconds": 2.3076419830322266,
+          "success": true
+        },
+        {
+          "group": "render",
+          "name": "offscreen-1920x1080",
+          "seconds": 2.1650829315185547,
+          "success": true
+        },
+        {
+          "group": "render",
+          "name": "offscreen-1024x768",
+          "seconds": 2.0662193298339844,
+          "success": true
+        },
+        {
+          "group": "soak",
+          "name": "300-seconds-scene-combat-cycles",
+          "seconds": 302.7170104980469,
+          "success": true
+        },
+        {
+          "group": "shutdown",
+          "name": "owned-assets-and-native-release",
+          "seconds": 0.089996337890625,
+          "success": true
+        }
+      ],
+      "shutdownChecks": [
+        "shutdown/owned-assets-and-native-release: The actual coordinated shutdown destroyed the captured owner-created SO/Sprite objects, released native consumers and resource handles, and remained idempotent; no claim is made about unrelated engine UTP shutdown aggregates."
+      ],
+      "soakTail": [
+        [
+          "cycles=11; actualSeconds=302.710358; initialAllocatedBytes=251950007; peakAllocatedBytes=251950007; finalAllocatedBytes=252336046; finalNativeEntities=17"
+        ]
+      ]
+    }
+  ],
+  "sourceAfterFinalAssetCheck": "f97bfd4237788f0a6f1e57f2a1deb8e9e80bef60deb4b083a2c3739b48022096",
+  "build": {
+    "relativeDirectory": "Builds/Revival/Windows-fd-gfstyle-20261212-r02-retry1",
+    "sha256": {
+      "LunaDefense.exe": "718444F6A718FA668DA96EB0A58445B009673310E6129152A63DBF7A92B8DE00",
+      "UnityPlayer.dll": "48C3863E83C8615567FD62ED6A22FA9852C80B058BB97179721EC30454680345",
+      "LunaDefense_Data/Managed/Assembly-CSharp.dll": "9615A4EC7A23678243B7561B8CEB9354938131AB632188E84E674F836725575A",
+      "LunaDefense_Data/Managed/GameFramework.dll": "6866901B1B18C89546B61F2D74B0A242FE2B8081B72532E92F4CE80261F7FB01"
+    },
+    "originalDefaultBuildRestored": true,
+    "authoredFilesByteRestored": 108,
+    "beforeSourceSha256": "f97bfd4237788f0a6f1e57f2a1deb8e9e80bef60deb4b083a2c3739b48022096",
+    "afterUnitySerializationSha256": "d60d0630e9c83adbe1f6d35439dd9b06cd5385e1bd586c5b20c82d7d40eb44fb"
+  },
+  "preservation": {
+    "userDataUnchanged": true,
+    "localFileHashesRestored": 4
+  },
+  "serializedValues": {
+    "authoredBooleanChecks": 47,
+    "inverseAliasChecks": 5,
+    "reportSha256": "916c4b89f8305dade11d2b7045894a6b270ff3393eb73c3c4d9285e1ce80d07b"
+  },
+  "audio": {
+    "firstProcessMuteUtc": "2026-12-12T08:46:10.8939535Z",
+    "firstPcmCaseUtc": "2026-12-12T08:46:14.1344346Z"
+  },
+  "captures": [
+    {
+      "path": "Logs/Revival/PlayerValidation/fd-gfstyle-20261212-r02-pass03-20261212-082703-690/render-offscreen-1024x768.png",
+      "sha256": "1a553c8cb8fcd5c2bd2b28146b73f93f1a1db386bf5d6802b702250e73ef68e7"
+    },
+    {
+      "path": "Logs/Revival/PlayerValidation/fd-gfstyle-20261212-r02-pass03-20261212-082703-690/render-offscreen-1280x720.png",
+      "sha256": "63bbc0a94be2b4019978a44f136b3bf80dd5baff510dcd9cbe3120b02fe5ad76"
+    },
+    {
+      "path": "Logs/Revival/PlayerValidation/fd-gfstyle-20261212-r02-pass03-20261212-082703-690/render-offscreen-1920x1080.png",
+      "sha256": "f997edf4d6b3f47bb40d8bc22d72d1bde65ab4576c38b8ffc7969a53031d0a1e"
+    }
+  ],
+  "additionalChecks": {
+    "old-save": {
+      "path": "Logs/Revival/PlayerValidation/fd-gfstyle-20261212-r02-retry1-old-save/player-verify.json",
+      "checks": 3,
+      "sha256": "4509b7c6a12efc0a27e98b3b4cab30412899c7a5eeaa4c37478fbcde687cbba1"
+    },
+    "early": {
+      "path": "Logs/Revival/PlayerValidation/fd-gfstyle-20261212-r02-retry1-early/player-early.json",
+      "checks": 1,
+      "sha256": "02bb4f5fe6dd086aef6bbd0b052f389b3c615b2af4f2dcc9b171e3ebe7bc713b"
+    }
+  },
+  "utpPlayerReportedBytes": {
+    "seed": [
+      40224
+    ],
+    "verify": [
+      45599
+    ]
+  }
+}

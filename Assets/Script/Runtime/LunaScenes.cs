@@ -12,24 +12,44 @@ namespace Luna.Gameplay
     {
         internal static string RequestedScene;
         public static string CurrentScene { get; internal set; } = "Loading";
-        public static bool IsTransitioning { get; internal set; }
-        public static string LastError { get; internal set; }
+        public static bool IsTransitioning
+        {
+            get; internal set;
+        }
+        public static string LastError
+        {
+            get; internal set;
+        }
         public static LunaGame CurrentGame
         {
             get
             {
-                var procedures = GameEntry.GetComponent<ProcedureComponent>();
+                ProcedureComponent procedures = GameEntry.GetComponentOrNull<ProcedureComponent>();
                 return procedures != null && procedures.HasProcedure<LunaBattleProcedure>()
                     ? ((LunaBattleProcedure)procedures.GetProcedure<LunaBattleProcedure>()).Game : null;
             }
         }
         public static LunaLobbyGame CurrentLobbyGame =>
-            (GameEntry.GetComponent<ProcedureComponent>()?.CurrentProcedure as LunaLobbyProcedure)?.Game;
-        internal static void Initialize() { RequestedScene = null; CurrentScene = "Loading"; IsTransitioning = false; LastError = null; }
+            (GameEntry.GetComponentOrNull<ProcedureComponent>()?.CurrentProcedure as LunaLobbyProcedure)?.Game;
+        internal static void Initialize()
+        {
+            RequestedScene = null;
+            CurrentScene = "Loading";
+            IsTransitioning = false;
+            LastError = null;
+        }
         public static void Load(string sceneName)
         {
-            if (sceneName != "Lobby" && sceneName != "Game" && sceneName != "Dungeon") throw new ArgumentException("Unknown game scene: " + sceneName);
-            if (IsTransitioning || RequestedScene != null) return;
+            if (sceneName != "Lobby" && sceneName != "Game" && sceneName != "Dungeon")
+            {
+                throw new ArgumentException("Unknown game scene: " + sceneName);
+            }
+
+            if (IsTransitioning || RequestedScene != null)
+            {
+                return;
+            }
+
             RequestedScene = sceneName;
         }
         public static bool IsScenes(params string[] names) => Array.IndexOf(names, CurrentScene) >= 0;
@@ -38,7 +58,7 @@ namespace Luna.Gameplay
     }
     public abstract class LunaProcedure : ProcedureBase
     {
-        private EventComponent events;
+        private EventComponent mEvents;
         protected override void OnUpdate(ProcedureOwner owner, float elapsed, float realElapsed)
         {
             base.OnUpdate(owner, elapsed, realElapsed);
@@ -47,19 +67,23 @@ namespace Luna.Gameplay
         protected override void OnEnter(ProcedureOwner owner)
         {
             base.OnEnter(owner);
-            events = GameEntry.GetComponent<EventComponent>();
-            events.Subscribe(OpenUIFormFailureEventArgs.EventId, OnUIFailure);
+            mEvents = GameEntry.GetComponentOrNull<EventComponent>();
+            mEvents.Subscribe(OpenUIFormFailureEventArgs.EVENT_ID, onUIFailure);
         }
-        private void OnUIFailure(object sender, GameEventArgs args)
+        private void onUIFailure(object sender, GameEventArgs args)
         {
             var failure = (OpenUIFormFailureEventArgs)args;
             Debug.LogError("Luna UI could not open " + failure.UIFormAssetName + ": " + failure.ErrorMessage);
         }
-        protected override void OnLeave(ProcedureOwner owner, bool isShutdown)
+        protected override void OnLeave(ProcedureOwner owner, bool bShutdown)
         {
-            if (events != null) events.Unsubscribe(OpenUIFormFailureEventArgs.EventId, OnUIFailure);
-            events = null;
-            base.OnLeave(owner, isShutdown);
+            if (mEvents != null)
+            {
+                mEvents.Unsubscribe(OpenUIFormFailureEventArgs.EVENT_ID, onUIFailure);
+            }
+
+            mEvents = null;
+            base.OnLeave(owner, bShutdown);
         }
     }
     public sealed class LunaLaunchProcedure : LunaProcedure
@@ -67,272 +91,464 @@ namespace Luna.Gameplay
         protected override void OnEnter(ProcedureOwner owner)
         {
             base.OnEnter(owner);
-            var bootstrap = GameEntry.GetComponent<LunaBootstrap>();
-            if (bootstrap == null) throw new InvalidOperationException("Luna presentation component is missing.");
+            LunaBootstrap bootstrap = GameEntry.GetComponentOrNull<LunaBootstrap>();
+            if (bootstrap == null)
+            {
+                throw new InvalidOperationException("Luna presentation component is missing.");
+            }
+
             bootstrap.InitializeGame();
         }
         protected override void OnUpdate(ProcedureOwner owner, float elapsed, float realElapsed)
         {
             base.OnUpdate(owner, elapsed, realElapsed);
-            if (LunaBootstrap.IsReady) ChangeState<LunaLoadingProcedure>(owner);
+            if (LunaBootstrap.IsReady)
+            {
+                ChangeState<LunaLoadingProcedure>(owner);
+            }
         }
     }
     public sealed class LunaLoadingProcedure : LunaProcedure
     {
         protected override void OnEnter(ProcedureOwner owner)
         {
-            base.OnEnter(owner); LunaUI.Open(UI_TYPE.LOADING); LunaScenes.FadeOut(0.5f);
+            base.OnEnter(owner);
+            LunaUI.Open(EUI_TYPE.LOADING);
+            LunaScenes.FadeOut(0.5f);
         }
         protected override void OnUpdate(ProcedureOwner owner, float elapsed, float realElapsed)
         {
             base.OnUpdate(owner, elapsed, realElapsed);
-            if (LunaScenes.RequestedScene != null) ChangeState<LunaTransitionProcedure>(owner);
+            if (LunaScenes.RequestedScene != null)
+            {
+                ChangeState<LunaTransitionProcedure>(owner);
+            }
         }
-        protected override void OnLeave(ProcedureOwner owner, bool isShutdown)
+        protected override void OnLeave(ProcedureOwner owner, bool bShutdown)
         {
-            LunaUI.Close(UI_TYPE.LOADING); base.OnLeave(owner, isShutdown);
+            LunaUI.Close(EUI_TYPE.LOADING);
+            base.OnLeave(owner, bShutdown);
         }
     }
     public sealed class LunaTransitionProcedure : LunaProcedure
     {
-        private string target, assetName;
-        private bool loading, loaded, failed;
-        private SceneComponent scenes;
-        private EventComponent events;
+        private string mTarget;
+        private string mAssetName;
+        private bool mbLoading;
+        private bool mbLoaded;
+        private bool mbFailed;
+        private SceneComponent mScenes;
+        private EventComponent mEvents;
         protected override void OnEnter(ProcedureOwner owner)
         {
             base.OnEnter(owner);
-            target = LunaScenes.RequestedScene ?? throw new InvalidOperationException("Scene transition has no destination.");
-            LunaScenes.RequestedScene = null; LunaScenes.IsTransitioning = true; LunaScenes.LastError = null;
-            loading = loaded = failed = false; assetName = "Assets/Scenes/" + target + ".unity";
-            scenes = GameEntry.GetComponent<SceneComponent>(); events = GameEntry.GetComponent<EventComponent>();
-            events.Subscribe(LoadSceneSuccessEventArgs.EventId, OnLoaded);
-            events.Subscribe(LoadSceneFailureEventArgs.EventId, OnLoadFailed);
-            events.Subscribe(UnloadSceneFailureEventArgs.EventId, OnUnloadFailed);
+            mTarget = (((LunaScenes.RequestedScene) is { } coalescedValue1) ? (string)coalescedValue1 : throw new InvalidOperationException("Scene transition has no destination."));
+            LunaScenes.RequestedScene = null;
+            LunaScenes.IsTransitioning = true;
+            LunaScenes.LastError = null;
+            mbLoading = mbLoaded = mbFailed = false;
+            mAssetName = "Assets/Scenes/" + mTarget + ".unity";
+            mScenes = GameEntry.GetComponentOrNull<SceneComponent>();
+            mEvents = GameEntry.GetComponentOrNull<EventComponent>();
+            mEvents.Subscribe(LoadSceneSuccessEventArgs.EVENT_ID, onLoaded);
+            mEvents.Subscribe(LoadSceneFailureEventArgs.EVENT_ID, onLoadFailed);
+            mEvents.Subscribe(UnloadSceneFailureEventArgs.EVENT_ID, onUnloadFailed);
             // The leaving procedure has already shut down its round before any scene is unloaded.
-            LunaUI.CloseSceneForms(); LunaSpawn.CancelRound(0); Time.timeScale = 1f;
-            foreach (string oldScene in scenes.GetLoadedSceneAssetNames()) scenes.UnloadScene(oldScene, this);
+            LunaUI.CloseSceneForms();
+            LunaSpawn.CancelRound(0);
+            Time.timeScale = 1f;
+            foreach (string oldScene in mScenes.GetLoadedSceneAssetNames())
+            {
+                mScenes.UnloadScene(oldScene, this);
+            }
         }
         protected override void OnUpdate(ProcedureOwner owner, float elapsed, float realElapsed)
         {
             base.OnUpdate(owner, elapsed, realElapsed);
-            if (failed)
+            if (mbFailed)
             {
-                LunaScenes.CurrentScene = "Loading"; LunaScenes.IsTransitioning = false;
-                ChangeState<LunaLoadingProcedure>(owner); return;
+                LunaScenes.CurrentScene = "Loading";
+                LunaScenes.IsTransitioning = false;
+                ChangeState<LunaLoadingProcedure>(owner);
+                return;
             }
-            if (!loading && scenes.GetUnloadingSceneAssetNames().Length == 0)
-            { loading = true; scenes.LoadScene(assetName, this); }
-            if (!loaded) return;
-            LunaScenes.CurrentScene = target; LunaScenes.IsTransitioning = false;
-            if (target == "Lobby") ChangeState<LunaLobbyProcedure>(owner);
-            else ChangeState<LunaBattleProcedure>(owner);
+            if (!mbLoading && mScenes.GetUnloadingSceneAssetNames().Length == 0)
+            {
+                mbLoading = true;
+                mScenes.LoadScene(mAssetName, this);
+            }
+            if (!mbLoaded)
+            {
+                return;
+            }
+
+            LunaScenes.CurrentScene = mTarget;
+            LunaScenes.IsTransitioning = false;
+            if (mTarget == "Lobby")
+            {
+                ChangeState<LunaLobbyProcedure>(owner);
+            }
+            else
+            {
+                ChangeState<LunaBattleProcedure>(owner);
+            }
         }
-        private void OnLoaded(object sender, GameEventArgs args)
+        private void onLoaded(object sender, GameEventArgs args)
         {
             var result = (LoadSceneSuccessEventArgs)args;
-            if (result.SceneAssetName == assetName && ReferenceEquals(result.UserData, this)) loaded = true;
+            if (result.SceneAssetName == mAssetName && ReferenceEquals(result.UserData, this))
+            {
+                mbLoaded = true;
+            }
         }
-        private void OnLoadFailed(object sender, GameEventArgs args)
+        private void onLoadFailed(object sender, GameEventArgs args)
         {
             var failure = (LoadSceneFailureEventArgs)args;
-            if (failure.SceneAssetName != assetName || !ReferenceEquals(failure.UserData, this)) return;
-            Fail("Scene load failed: " + failure.ErrorMessage);
+            if (failure.SceneAssetName != mAssetName || !ReferenceEquals(failure.UserData, this))
+            {
+                return;
+            }
+
+            fail("Scene load failed: " + failure.ErrorMessage);
         }
-        private void OnUnloadFailed(object sender, GameEventArgs args)
+        private void onUnloadFailed(object sender, GameEventArgs args)
         {
             var failure = (UnloadSceneFailureEventArgs)args;
-            if (ReferenceEquals(failure.UserData, this)) Fail("Scene unload failed: " + failure.SceneAssetName);
-        }
-        private void Fail(string message) { failed = true; LunaScenes.LastError = message; Debug.LogError(message); }
-        protected override void OnLeave(ProcedureOwner owner, bool isShutdown)
-        {
-            if (events != null)
+            if (ReferenceEquals(failure.UserData, this))
             {
-                events.Unsubscribe(LoadSceneSuccessEventArgs.EventId, OnLoaded);
-                events.Unsubscribe(LoadSceneFailureEventArgs.EventId, OnLoadFailed);
-                events.Unsubscribe(UnloadSceneFailureEventArgs.EventId, OnUnloadFailed);
+                fail("Scene unload failed: " + failure.SceneAssetName);
             }
-            events = null; scenes = null;
-            base.OnLeave(owner, isShutdown);
+        }
+        private void fail(string message)
+        {
+            mbFailed = true;
+            LunaScenes.LastError = message;
+            Debug.LogError(message);
+        }
+        protected override void OnLeave(ProcedureOwner owner, bool bShutdown)
+        {
+            if (mEvents != null)
+            {
+                mEvents.Unsubscribe(LoadSceneSuccessEventArgs.EVENT_ID, onLoaded);
+                mEvents.Unsubscribe(LoadSceneFailureEventArgs.EVENT_ID, onLoadFailed);
+                mEvents.Unsubscribe(UnloadSceneFailureEventArgs.EVENT_ID, onUnloadFailed);
+            }
+            mEvents = null;
+            mScenes = null;
+            base.OnLeave(owner, bShutdown);
         }
     }
     public sealed class LunaLobbyGame
     {
-        private bool active;
-        private int backdropId;
-        private int musicSerial;
-        private LunaSession session;
-        private readonly GameObject[] rosterPrefabs = new GameObject[7];
-        private readonly int[] rosterIds = new int[7];
-        private readonly int[] rosterVersions = new int[7];
-        private readonly string[] rosterStates = new string[7];
-        private bool interactionEnabled;
-        public LunaStageBackdropLogic Backdrop => LunaSpawn.Find<LunaStageBackdropLogic>(backdropId);
+        private bool mbActive;
+        private int mBackdropID;
+        private int mMusicSerial;
+        private LunaSession mSession;
+        private readonly GameObject[] mRosterPrefabs = new GameObject[7];
+        private readonly int[] mRosterIds = new int[7];
+        private readonly int[] mRosterVersions = new int[7];
+        private readonly string[] mRosterStates = new string[7];
+        private bool mbInteractionEnabled;
+        public LunaStageBackdropLogic Backdrop => LunaSpawn.FindOrNull<LunaStageBackdropLogic>(mBackdropID);
         public void Initialize()
         {
-            active = true;
-            session = LunaSession.Current;
-            var music = GameFramework.Sound.PlaySoundParams.Create();
-            music.Loop = true; music.SpatialBlend = 0f;
-            musicSerial = GameEntry.GetComponent<SoundComponent>().PlaySound("Luna/Audio/Lobby", "LunaMusic", music);
+            mbActive = true;
+            mSession = LunaSession.Current;
+            GameFramework.Sound.PlaySoundParams music = GameFramework.Sound.PlaySoundParams.Create();
+            music.IsLoop = true;
+            music.SpatialBlend = 0f;
+            mMusicSerial = GameEntry.GetComponentOrNull<SoundComponent>().PlaySound("Luna/Audio/Lobby", "LunaMusic", music);
             RefreshRoster();
-            var camera = LunaBootstrap.GameplayCamera.transform;
+            Transform camera = LunaBootstrap.GameplayCamera.transform;
             camera.position = new Vector3(0f, 1.865f, camera.position.z);
-            var prefab = Resources.Load<GameObject>("Prefabs/08StageBackground/Background_Lobby");
-            var data = LunaEntityData.Create<LunaStageEntityData>();
+            GameObject prefab = Resources.Load<GameObject>("Prefabs/08StageBackground/Background_Lobby");
+            LunaStageEntityData data = LunaEntityData.Create<LunaStageEntityData>();
             data.Position = new Vector3(-3f, -0.61f, 0f);
-            backdropId = LunaSpawn.Show<LunaStageBackdropLogic>(prefab, data, actor =>
+            mBackdropID = LunaSpawn.Show<LunaStageBackdropLogic>(prefab, data, actor =>
             {
-                if (!active || LunaScenes.CurrentScene != "Lobby") { actor.SafeHide(); return; }
-                LunaUI.Open(UI_TYPE.LOBBY); LunaUI.Open(UI_TYPE.GOODS); LunaUI.Open(UI_TYPE.GAMEOPTION);
+                if (!mbActive || LunaScenes.CurrentScene != "Lobby")
+                {
+                    actor.SafeHide();
+                    return;
+                }
+                LunaUI.Open(EUI_TYPE.LOBBY);
+                LunaUI.Open(EUI_TYPE.GOODS);
+                LunaUI.Open(EUI_TYPE.GAMEOPTION);
                 LunaScenes.FadeOut(0.5f);
-            }, error => { if (active) Debug.LogError("Lobby scenery could not load: " + error); });
+            }, error => { if (mbActive) { Debug.LogError("Lobby scenery could not load: " + error); } });
         }
         public void RefreshRoster()
         {
-            if (!active || session == null || !ReferenceEquals(session, LunaSession.Current)) return;
-            session.RefreshDeckPrefabs();
+            if (!mbActive || mSession == null || !ReferenceEquals(mSession, LunaSession.Current))
+            {
+                return;
+            }
+
+            mSession.RefreshDeckPrefabs();
             LunaDataTable.Instance.playerData.SetCurPlayer();
-            for (int i = 0; i < rosterIds.Length; i++)
+            for (int i = 0; i < mRosterIds.Length; i++)
             {
                 GameObject prefab = i == 6 ? LunaDataTable.Instance.playerData.CurPlayer() :
-                    i < 4 ? session.HeroePrefabs[i] : session.SoldierPrefabs[i - 4];
-                string state = RosterState(prefab, i == 6);
+                    i < 4 ? mSession.HeroePrefabs[i] : mSession.SoldierPrefabs[i - 4];
+                string state = rosterStateOrNull(prefab, i == 6);
                 // Reopening presentation or saving the same selection must not replace native lives.
-                if (rosterPrefabs[i] == prefab && rosterStates[i] == state) continue;
-                int index = i, version = ++rosterVersions[i];
-                LunaSpawn.Cancel(rosterIds[i]);
-                rosterIds[i] = 0; rosterPrefabs[i] = prefab; rosterStates[i] = state;
-                if (i == 6 && session.LunaPlayer == session.lobbyUnits[i]) session.LunaPlayer = null;
-                session.lobbyUnits[i] = null;
-                if (prefab == null) continue;
+                if (mRosterPrefabs[i] == prefab && mRosterStates[i] == state)
+                {
+                    continue;
+                }
+
+                int index = i;
+                int version = ++mRosterVersions[i];
+                LunaSpawn.Cancel(mRosterIds[i]);
+                mRosterIds[i] = 0;
+                mRosterPrefabs[i] = prefab;
+                mRosterStates[i] = state;
+                if (i == 6 && mSession.LunaPlayer == mSession.lobbyUnits[i])
+                {
+                    mSession.LunaPlayer = null;
+                }
+
+                mSession.lobbyUnits[i] = null;
+                if (prefab == null)
+                {
+                    continue;
+                }
+
                 var position = new Vector3(i == 6 ? 1.5f : i - 5f, 0.1f, 0f);
-                var data = UnitData.CreateFrom(prefab.GetComponent<UnitView>(), position);
-                data.InitialMode = UnitSpawnMode.Lobby;
-                rosterIds[i] = data.Id;
+                UnitData data = UnitData.CreateFrom(prefab.GetComponent<UnitView>(), position);
+                data.InitialMode = EUnitSpawnMode.Lobby;
+                mRosterIds[i] = data.ID;
                 LunaSpawn.Show<UnitLogic>(prefab, data, actor =>
                 {
-                    if (!active || version != rosterVersions[index] || !ReferenceEquals(session, LunaSession.Current) ||
+                    if (!mbActive || version != mRosterVersions[index] || !ReferenceEquals(mSession, LunaSession.Current) ||
                         LunaScenes.CurrentLobbyGame != this || LunaScenes.CurrentScene != "Lobby")
-                    { actor.SafeHide(); return; }
-                    session.lobbyUnits[index] = actor.gameObject;
-                    if (index == 6) session.LunaPlayer = actor.gameObject;
-                    if (actor.TryGetComponent<Collider2D>(out var collider)) collider.enabled = LunaUI.AllowsLobbyInteraction();
+                    {
+                        actor.SafeHide();
+                        return;
+                    }
+                    mSession.lobbyUnits[index] = actor.gameObject;
+                    if (index == 6)
+                    {
+                        mSession.LunaPlayer = actor.gameObject;
+                    }
+
+                    Collider2D collider;
+                    if (actor.TryGetComponent<Collider2D>(out collider))
+                    {
+                        collider.enabled = LunaUI.AllowsLobbyInteraction();
+                    }
                 }, error =>
                 {
-                    if (!active || version != rosterVersions[index]) return;
-                    rosterIds[index] = 0; rosterPrefabs[index] = null; rosterStates[index] = null;
+                    if (!mbActive || version != mRosterVersions[index])
+                    {
+                        return;
+                    }
+
+                    mRosterIds[index] = 0;
+                    mRosterPrefabs[index] = null;
+                    mRosterStates[index] = null;
                     Debug.LogError("Lobby unit could not load: " + error);
                 });
             }
         }
-        private static string RosterState(GameObject prefab, bool player)
+        private static string rosterStateOrNull(GameObject prefab, bool bPlayer)
         {
-            if (prefab == null) return null;
-            var table = LunaDataTable.Instance;
-            var progress = table.playerData;
+            if (prefab == null)
+            {
+                return null;
+            }
+
+            LunaDataTable table = LunaDataTable.Instance;
+            PlayerData progress = table.playerData;
             var parts = new System.Collections.Generic.List<string>
             {
                 JsonUtility.ToJson(prefab.GetComponent<UnitView>().Data),
                 progress.UnitMoveSpeedLevel.ToString(System.Globalization.CultureInfo.InvariantCulture)
             };
-            if (player)
+            if (bPlayer)
             {
                 parts.Add(string.Join(",", progress.LunaLevel, progress.LunaMoveSpeedLevel, progress.GoldSpeedLevel,
                     progress.TowerHPLevel, progress.AuroraLevel, progress.LunaReviveTimeLevel));
-                foreach (string key in progress.equippedSkill) { parts.Add(key); parts.Add(JsonUtility.ToJson(table.skiiTable[key])); }
-                var design = table.GetCurrentEquipDesignItemData();
+                foreach (string key in progress.equippedSkill)
+                {
+                    parts.Add(key);
+                    parts.Add(JsonUtility.ToJson(table.skiiTable[key]));
+                }
+                EquipDesignItemData design = table.GetCurrentEquipDesignItemData();
                 if (design != null)
-                    foreach (var skill in design.equipSkills)
-                        if (skill != null) { parts.Add(skill.name); parts.Add(JsonUtility.ToJson(table.skiiTable[skill.name])); }
+                {
+                    foreach (SkillData skill in design.equipSkills)
+                    {
+                        if (skill != null)
+                        {
+                            parts.Add(skill.name);
+                            parts.Add(JsonUtility.ToJson(table.skiiTable[skill.name]));
+                        }
+                    }
+                }
             }
             return string.Join("|", parts);
         }
         public void RefreshInteraction()
         {
-            if (!active || session == null) return;
-            if (session.ShowPartyOnLobby && LunaSpawn.PendingCount == 0 &&
-                GameEntry.GetComponent<UIComponent>().GetUIForm("Luna/UI/LOBBY")?.Logic is UILobby lobby && lobby.ProfileReady)
-            { session.ShowPartyOnLobby = false; LunaUI.Open(UI_TYPE.CHARACTERLIST); }
+            if (!mbActive || mSession == null)
+            {
+                return;
+            }
+
+            if (mSession.bShowPartyOnLobby && LunaSpawn.PendingCount == 0 &&
+                GameEntry.GetComponentOrNull<UIComponent>().GetUIFormOrNull("Luna/UI/LOBBY")?.Logic is UILobby lobby && lobby.IsProfileReady)
+            {
+                mSession.bShowPartyOnLobby = false;
+                LunaUI.Open(EUI_TYPE.CHARACTERLIST);
+            }
             bool value = LunaUI.AllowsLobbyInteraction();
-            if (value == interactionEnabled) return;
-            interactionEnabled = value;
+            if (value == mbInteractionEnabled)
+            {
+                return;
+            }
+
+            mbInteractionEnabled = value;
             // Returning from an upgrade screen snapshots changed stats/loadout even when its prefab stayed the same.
-            if (value) RefreshRoster();
-            foreach (var unit in session.lobbyUnits)
-                if (unit != null && unit.TryGetComponent<Collider2D>(out var collider)) collider.enabled = value;
+            if (value)
+            {
+                RefreshRoster();
+            }
+
+            foreach (GameObject unit in mSession.lobbyUnits)
+            {
+                Collider2D collider;
+                if (unit != null && unit.TryGetComponent<Collider2D>(out collider))
+                {
+                    collider.enabled = value;
+                }
+            }
         }
         public void OpenDoor() => Backdrop?.OpenDoor();
         public void Shutdown()
         {
-            active = false;
-            if (musicSerial != 0) GameEntry.GetComponent<SoundComponent>()?.StopSound(musicSerial);
-            musicSerial = 0;
-            LunaSpawn.Cancel(backdropId);
-            LunaUI.CloseSceneForms();
-            for (int i = 0; i < rosterIds.Length; i++)
+            mbActive = false;
+            if (mMusicSerial != 0)
             {
-                rosterVersions[i]++;
-                LunaSpawn.Cancel(rosterIds[i]); rosterIds[i] = 0; rosterPrefabs[i] = null; rosterStates[i] = null;
-                if (session != null)
+                GameEntry.GetComponentOrNull<SoundComponent>()?.StopSound(mMusicSerial);
+            }
+
+            mMusicSerial = 0;
+            LunaSpawn.Cancel(mBackdropID);
+            LunaUI.CloseSceneForms();
+            for (int i = 0; i < mRosterIds.Length; i++)
+            {
+                mRosterVersions[i]++;
+                LunaSpawn.Cancel(mRosterIds[i]);
+                mRosterIds[i] = 0;
+                mRosterPrefabs[i] = null;
+                mRosterStates[i] = null;
+                if (mSession != null)
                 {
-                    if (i == 6 && session.LunaPlayer == session.lobbyUnits[i]) session.LunaPlayer = null;
-                    session.lobbyUnits[i] = null;
+                    if (i == 6 && mSession.LunaPlayer == mSession.lobbyUnits[i])
+                    {
+                        mSession.LunaPlayer = null;
+                    }
+
+                    mSession.lobbyUnits[i] = null;
                 }
             }
             LunaSpawn.CancelRound(0);
-            session = null;
+            mSession = null;
         }
     }
     public sealed class LunaLobbyProcedure : LunaProcedure
     {
-        public LunaLobbyGame Game { get; private set; }
-        protected override void OnEnter(ProcedureOwner owner) { base.OnEnter(owner); Game = new LunaLobbyGame(); Game.Initialize(); }
+        public LunaLobbyGame Game
+        {
+            get; private set;
+        }
+        protected override void OnEnter(ProcedureOwner owner)
+        {
+            base.OnEnter(owner);
+            Game = new LunaLobbyGame();
+            Game.Initialize();
+        }
         protected override void OnUpdate(ProcedureOwner owner, float elapsed, float realElapsed)
         {
             base.OnUpdate(owner, elapsed, realElapsed);
             Game?.RefreshInteraction();
-            if (LunaScenes.RequestedScene != null) ChangeState<LunaTransitionProcedure>(owner);
+            if (LunaScenes.RequestedScene != null)
+            {
+                ChangeState<LunaTransitionProcedure>(owner);
+            }
         }
-        protected override void OnLeave(ProcedureOwner owner, bool isShutdown)
+        protected override void OnLeave(ProcedureOwner owner, bool bShutdown)
         {
-            Game?.Shutdown(); Game = null; base.OnLeave(owner, isShutdown);
+            Game?.Shutdown();
+            Game = null;
+            base.OnLeave(owner, bShutdown);
         }
     }
     public sealed class LunaBattleProcedure : LunaProcedure
     {
-        public LunaGame Game { get; private set; }
+        public LunaGame Game
+        {
+            get; private set;
+        }
         protected override void OnEnter(ProcedureOwner owner)
         {
             base.OnEnter(owner);
-            var session = LunaSession.Current;
-            var prefab = LunaScenes.CurrentScene == "Game" ? session.SelectStagePrefab : session.selectDungeon;
-            if (prefab == null) throw new InvalidOperationException("No stage selected for " + LunaScenes.CurrentScene);
-            var source = prefab.GetComponent<LunaStageDefinition>();
-            if (source == null) throw new InvalidOperationException("Stage has no authored definition: " + prefab.name);
+            LunaSession session = LunaSession.Current;
+            GameObject prefab = LunaScenes.CurrentScene == "Game" ? session.SelectStagePrefab : session.selectDungeon;
+            if (prefab == null)
+            {
+                throw new InvalidOperationException("No stage selected for " + LunaScenes.CurrentScene);
+            }
+
+            LunaStageDefinition source = prefab.GetComponent<LunaStageDefinition>();
+            if (source == null)
+            {
+                throw new InvalidOperationException("Stage has no authored definition: " + prefab.name);
+            }
+
             switch (source.Kind)
             {
-                case LunaStageKind.Basic: Game = new BasicDungeon(); break;
-                case LunaStageKind.Boss: Game = new BossDungeon(); break;
-                case LunaStageKind.Endless: Game = new EndlessDungeon(); break;
-                default: throw new InvalidOperationException("Unsupported Luna stage kind.");
+                case ELunaStageKind.Basic:
+                    Game = new BasicDungeon();
+                    break;
+                case ELunaStageKind.Boss:
+                    Game = new BossDungeon();
+                    break;
+                case ELunaStageKind.Endless:
+                    Game = new EndlessDungeon();
+                    break;
+                default:
+                    throw new InvalidOperationException("Unsupported Luna stage kind.");
             }
-            session.doNotSummonMode = source.Row.Key == "Dungeon04";
-            Game.Initialize(source); LunaScenes.FadeOut(0.5f);
+            session.bDoNotSummonMode = source.Row.Key == "Dungeon04";
+            Game.Initialize(source);
+            LunaScenes.FadeOut(0.5f);
         }
         protected override void OnUpdate(ProcedureOwner owner, float elapsed, float realElapsed)
         {
             base.OnUpdate(owner, elapsed, realElapsed);
-            if (LunaScenes.RequestedScene == null) Game?.Update(elapsed, realElapsed);
-            if (Game != null && Game.FailureMessage != null && LunaScenes.RequestedScene == null) LunaScenes.Load("Lobby");
-            if (LunaScenes.RequestedScene != null) ChangeState<LunaTransitionProcedure>(owner);
+            if (LunaScenes.RequestedScene == null)
+            {
+                Game?.Update(elapsed, realElapsed);
+            }
+
+            if (Game != null && Game.FailureMessage != null && LunaScenes.RequestedScene == null)
+            {
+                LunaScenes.Load("Lobby");
+            }
+
+            if (LunaScenes.RequestedScene != null)
+            {
+                ChangeState<LunaTransitionProcedure>(owner);
+            }
         }
-        protected override void OnLeave(ProcedureOwner owner, bool isShutdown)
+        protected override void OnLeave(ProcedureOwner owner, bool bShutdown)
         {
             LunaUI.CloseSceneForms();
-            Game?.Shutdown(); Game = null;
-            base.OnLeave(owner, isShutdown);
+            Game?.Shutdown();
+            Game = null;
+            base.OnLeave(owner, bShutdown);
         }
     }
 }

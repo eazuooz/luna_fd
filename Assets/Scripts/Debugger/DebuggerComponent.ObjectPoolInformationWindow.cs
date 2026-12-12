@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -21,7 +21,7 @@ namespace UnityGameFramework.Runtime
 
             public override void Initialize(params object[] args)
             {
-                mObjectPoolComponent = GameEntry.GetComponent<ObjectPoolComponent>();
+                mObjectPoolComponent = GameEntry.GetComponentOrNull<ObjectPoolComponent>();
                 if (mObjectPoolComponent == null)
                 {
                     Log.Fatal("Object pool component is invalid.");
@@ -40,11 +40,11 @@ namespace UnityGameFramework.Runtime
                 ObjectPoolBase[] objectPools = mObjectPoolComponent.GetAllObjectPools(true);
                 for (int i = 0; i < objectPools.Length; i++)
                 {
-                    DrawObjectPool(objectPools[i]);
+                    drawObjectPool(objectPools[i]);
                 }
             }
 
-            private void DrawObjectPool(ObjectPoolBase objectPool)
+            private void drawObjectPool(ObjectPoolBase objectPool)
             {
                 GUILayout.Label(Utility.Text.Format("<b>Object Pool: {0}</b>", objectPool.FullName));
                 GUILayout.BeginVertical("box");
@@ -57,12 +57,12 @@ namespace UnityGameFramework.Runtime
                     DrawItem("Can Release Count", objectPool.CanReleaseCount.ToString());
                     DrawItem("Expire Time", objectPool.ExpireTime.ToString());
                     DrawItem("Priority", objectPool.Priority.ToString());
-                    ObjectInfo[] objectInfos = objectPool.GetAllObjectInfos();
+                    SObjectInfo[] objectInfos = objectPool.GetAllObjectInfos();
                     GUILayout.BeginHorizontal();
                     {
                         GUILayout.Label("<b>Name</b>");
                         GUILayout.Label("<b>Locked</b>", GUILayout.Width(60f));
-                        GUILayout.Label(objectPool.AllowMultiSpawn ? "<b>Count</b>" : "<b>In Use</b>", GUILayout.Width(60f));
+                        GUILayout.Label(objectPool.IsMultiSpawnAllowed ? "<b>Count</b>" : "<b>In Use</b>", GUILayout.Width(60f));
                         GUILayout.Label("<b>Flag</b>", GUILayout.Width(60f));
                         GUILayout.Label("<b>Priority</b>", GUILayout.Width(60f));
                         GUILayout.Label("<b>Last Use Time</b>", GUILayout.Width(120f));
@@ -76,9 +76,9 @@ namespace UnityGameFramework.Runtime
                             GUILayout.BeginHorizontal();
                             {
                                 GUILayout.Label(string.IsNullOrEmpty(objectInfos[i].Name) ? "<None>" : objectInfos[i].Name);
-                                GUILayout.Label(objectInfos[i].Locked.ToString(), GUILayout.Width(60f));
-                                GUILayout.Label(objectPool.AllowMultiSpawn ? objectInfos[i].SpawnCount.ToString() : objectInfos[i].IsInUse.ToString(), GUILayout.Width(60f));
-                                GUILayout.Label(objectInfos[i].CustomCanReleaseFlag.ToString(), GUILayout.Width(60f));
+                                GUILayout.Label(objectInfos[i].IsLocked.ToString(), GUILayout.Width(60f));
+                                GUILayout.Label(objectPool.IsMultiSpawnAllowed ? objectInfos[i].SpawnCount.ToString() : objectInfos[i].IsInUse.ToString(), GUILayout.Width(60f));
+                                GUILayout.Label(objectInfos[i].CanCustomRelease.ToString(), GUILayout.Width(60f));
                                 GUILayout.Label(objectInfos[i].Priority.ToString(), GUILayout.Width(60f));
                                 GUILayout.Label(objectInfos[i].LastUseTime.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss"), GUILayout.Width(120f));
                             }

@@ -6,7 +6,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "SKillData", menuName = "Scriptable Object Asset/SKillData")]
 public class SkillData : ScriptableObject
 {
-    public enum SkillType
+    public enum ESkillType
     {
         Passive,
         Active,
@@ -16,7 +16,7 @@ public class SkillData : ScriptableObject
     public GameObject effectPrefab;
     public Sprite skillImage;
 
-    public SkillType type = SkillType.None;
+    public ESkillType type = ESkillType.None;
     public bool isMultiple = false;
     public int level = 1;
     public int mana = 0;
@@ -35,12 +35,12 @@ public class SkillData : ScriptableObject
     public float levelUpPoint = 1.0f;
     public int maxSummonCount = 1;
     public bool ableSkill = true;
-    
-    
 
-    [Header("ÀÌ¸§")]
+
+
+    [Header("ï¿½Ì¸ï¿½")]
     public string skillName;
-    [Header("¼³¸í")] 
+    [Header("ï¿½ï¿½ï¿½ï¿½")]
     [Multiline] public string skillDiscription;
     [Multiline] public string skillLevelDiscription;
 }

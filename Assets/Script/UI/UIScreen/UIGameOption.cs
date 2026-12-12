@@ -9,54 +9,61 @@ public class UIGameOption : UILuna
 {
 
     public Sprite soundX;
-    private bool soundOnOff;
-    private Image soundButtonImage;
-    private Sprite soundOnSprite;
+    private bool mbSoundOnOff;
+    private Image mSoundButtonImage;
+    private Sprite mSoundOnSprite;
 
     protected override void OnOpen(object userData)
     {
         base.OnOpen(userData);
-        if (soundButtonImage == null)
+        if (mSoundButtonImage == null)
         {
-            soundButtonImage = transform.Find("ButtonSound").GetComponent<Image>();
-            soundOnSprite = soundButtonImage.sprite;
+            mSoundButtonImage = transform.Find("ButtonSound").GetComponent<Image>();
+            mSoundOnSprite = mSoundButtonImage.sprite;
         }
-        soundOnOff = GameFrameworkEntry.GetModule<ISettingManager>().GetBool("Luna.Sound.Enabled", true);
-        ApplySoundState();
+        mbSoundOnOff = GameFrameworkEntry.GetModule<ISettingManager>().GetBool("Luna.Sound.Enabled", true);
+        applySoundState();
     }
 
-    
-    
+
+
     protected override void OnUpdate(float elapsed, float realElapsed)
     {
-        base.OnUpdate(elapsed, realElapsed); }
-    
-    protected override void OnClose(bool isShutdown, object userData)
+        base.OnUpdate(elapsed, realElapsed);
+    }
+
+    protected override void OnClose(bool bShutdown, object userData)
     {
         try
-        { 
+        {
         }
-        finally { base.OnClose(isShutdown, userData); }
+        finally { base.OnClose(bShutdown, userData); }
     }
 
     public void OnClickGameOption()
     {
-        var scene = SceneManager.GetActiveScene().name;
-        if (scene == "Lobby") LunaUI.Open(UI_TYPE.QUITPOPUP);
-        else if (scene == "Game" || scene == "Dungeon") LunaUI.Open(UI_TYPE.SELECTPOPUP);
+        string scene = SceneManager.GetActiveScene().name;
+        if (scene == "Lobby")
+        {
+            LunaUI.Open(EUI_TYPE.QUITPOPUP);
+        }
+        else if (scene == "Game" || scene == "Dungeon")
+        {
+            LunaUI.Open(EUI_TYPE.SELECTPOPUP);
+        }
     }
 
     public void OnClickSoundOnOff()
     {
-        soundOnOff = !soundOnOff;
-        ApplySoundState();
-        GameFrameworkEntry.GetModule<ISettingManager>().SetBool("Luna.Sound.Enabled", soundOnOff);
+        mbSoundOnOff = !mbSoundOnOff;
+        applySoundState();
+        GameFrameworkEntry.GetModule<ISettingManager>().SetBool("Luna.Sound.Enabled", mbSoundOnOff);
         LunaRuntimeData.SaveNow();
     }
 
-    private void ApplySoundState()
+    private void applySoundState()
     {
-        AudioListener.volume = soundOnOff ? 1f : 0f;
-        soundButtonImage.sprite = soundOnOff ? soundOnSprite : soundX;
+        AudioListener.volume = mbSoundOnOff ? 1f : 0f;
+        mSoundButtonImage.sprite = mbSoundOnOff ? mSoundOnSprite : soundX;
     }
 }

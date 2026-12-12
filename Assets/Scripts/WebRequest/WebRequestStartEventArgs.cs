@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -14,30 +14,30 @@ namespace UnityGameFramework.Runtime
 {
     public sealed class WebRequestStartEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(WebRequestStartEventArgs).GetHashCode();
+        public static readonly int EVENT_ID = typeof(WebRequestStartEventArgs).GetHashCode();
 
         public WebRequestStartEventArgs()
         {
-            SerialId = 0;
-            WebRequestUri = null;
+            SerialID = 0;
+            WebRequestURI = null;
             UserData = null;
         }
 
-        public override int Id
+        public override int ID
         {
             get
             {
-                return EventId;
+                return EVENT_ID;
             }
         }
 
-        public int SerialId
+        public int SerialID
         {
             get;
             private set;
         }
 
-        public string WebRequestUri
+        public string WebRequestURI
         {
             get;
             private set;
@@ -53,16 +53,16 @@ namespace UnityGameFramework.Runtime
         {
             WWWFormInfo wwwFormInfo = (WWWFormInfo)e.UserData;
             WebRequestStartEventArgs webRequestStartEventArgs = ReferencePool.Acquire<WebRequestStartEventArgs>();
-            webRequestStartEventArgs.SerialId = e.SerialId;
-            webRequestStartEventArgs.WebRequestUri = e.WebRequestUri;
+            webRequestStartEventArgs.SerialID = e.SerialID;
+            webRequestStartEventArgs.WebRequestURI = e.WebRequestURI;
             webRequestStartEventArgs.UserData = wwwFormInfo.UserData;
             return webRequestStartEventArgs;
         }
 
         public override void Clear()
         {
-            SerialId = 0;
-            WebRequestUri = null;
+            SerialID = 0;
+            WebRequestURI = null;
             UserData = null;
         }
     }

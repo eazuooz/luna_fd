@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -78,9 +78,9 @@ namespace UnityGameFramework.Runtime
             return PlayerPrefs.GetInt(settingName) != 0;
         }
 
-        public override bool GetBool(string settingName, bool defaultValue)
+        public override bool GetBool(string settingName, bool bDefaultValue)
         {
-            return PlayerPrefs.GetInt(settingName, defaultValue ? 1 : 0) != 0;
+            return PlayerPrefs.GetInt(settingName, bDefaultValue ? 1 : 0) != 0;
         }
 
         public override void SetBool(string settingName, bool value)

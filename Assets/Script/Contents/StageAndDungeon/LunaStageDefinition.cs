@@ -9,10 +9,10 @@ namespace Luna.Gameplay
         public string TableKey;
         public DungeonTable dungeonTable;
         public LunaStageRow Row => LunaStageTables.Get(string.IsNullOrEmpty(TableKey) ? name : TableKey);
-        public LunaStageKind Kind => Row.Kind;
+        public ELunaStageKind Kind => Row.Kind;
         public string stageName => Row.DisplayName;
         public string DungeonName => Row.DisplayName;
-        public bool isBossStage => Row.IsBossStage;
+        public bool IsBossStage => Row.bIsBossStage;
         public GameObject backgroundImage => LunaStageTables.RequireAsset<GameObject>(Row.Background);
         public GameObject bossMonster => LunaStageTables.RequireAsset<GameObject>(Row.Boss);
         public List<GameObject> Monsters
@@ -20,12 +20,15 @@ namespace Luna.Gameplay
             get
             {
                 var result = new List<GameObject>();
-                foreach (var row in LunaStageTables.GetWaves(Row.Id, Kind == LunaStageKind.Endless ? "Endless" : "Timed"))
+                foreach (LunaStageWaveRow row in LunaStageTables.GetWaves(Row.ID, Kind == ELunaStageKind.Endless ? "Endless" : "Timed"))
+                {
                     result.Add(LunaStageTables.RequireAsset<GameObject>(row.Prefab));
+                }
+
                 return result;
             }
         }
-        public List<LunaStageRewardRow> ItemDropTable => LunaStageTables.GetRewards(Row.Id, "Victory");
-        public List<LunaStageRewardRow> MonterDropTable => LunaStageTables.GetRewards(Row.Id, "Monster");
+        public List<LunaStageRewardRow> ItemDropTable => LunaStageTables.GetRewards(Row.ID, "Victory");
+        public List<LunaStageRewardRow> MonterDropTable => LunaStageTables.GetRewards(Row.ID, "Monster");
     }
 }

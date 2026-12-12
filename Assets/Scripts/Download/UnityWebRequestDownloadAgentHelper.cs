@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -21,11 +21,11 @@ namespace UnityGameFramework.Runtime
 {
     public partial class UnityWebRequestDownloadAgentHelper : DownloadAgentHelperBase, IDisposable
     {
-        private const int CachedBytesLength = 0x1000;
-        private readonly byte[] mCachedBytes = new byte[CachedBytesLength];
+        private const int CACHED_BYTES_LENGTH = 0x1000;
+        private readonly byte[] mCachedBytes = new byte[CACHED_BYTES_LENGTH];
 
         private UnityWebRequest mUnityWebRequest = null;
-        private bool mDisposed = false;
+        private bool mbDisposed = false;
 
         private EventHandler<DownloadAgentHelperUpdateBytesEventArgs> mDownloadAgentHelperUpdateBytesEventHandler = null;
         private EventHandler<DownloadAgentHelperUpdateLengthEventArgs> mDownloadAgentHelperUpdateLengthEventHandler = null;
@@ -80,7 +80,7 @@ namespace UnityGameFramework.Runtime
             }
         }
 
-        public override void Download(string downloadUri, object userData)
+        public override void Download(string downloadURI, object userData)
         {
             if (mDownloadAgentHelperUpdateBytesEventHandler == null || mDownloadAgentHelperUpdateLengthEventHandler == null || mDownloadAgentHelperCompleteEventHandler == null || mDownloadAgentHelperErrorEventHandler == null)
             {
@@ -88,7 +88,7 @@ namespace UnityGameFramework.Runtime
                 return;
             }
 
-            mUnityWebRequest = new UnityWebRequest(downloadUri);
+            mUnityWebRequest = new UnityWebRequest(downloadURI);
             mUnityWebRequest.downloadHandler = new DownloadHandler(this);
 #if UNITY_2017_2_OR_NEWER
             mUnityWebRequest.SendWebRequest();
@@ -97,7 +97,7 @@ namespace UnityGameFramework.Runtime
 #endif
         }
 
-        public override void Download(string downloadUri, long fromPosition, object userData)
+        public override void Download(string downloadURI, long fromPosition, object userData)
         {
             if (mDownloadAgentHelperUpdateBytesEventHandler == null || mDownloadAgentHelperUpdateLengthEventHandler == null || mDownloadAgentHelperCompleteEventHandler == null || mDownloadAgentHelperErrorEventHandler == null)
             {
@@ -105,7 +105,7 @@ namespace UnityGameFramework.Runtime
                 return;
             }
 
-            mUnityWebRequest = new UnityWebRequest(downloadUri);
+            mUnityWebRequest = new UnityWebRequest(downloadURI);
             mUnityWebRequest.SetRequestHeader("Range", Utility.Text.Format("bytes={0}-", fromPosition));
             mUnityWebRequest.downloadHandler = new DownloadHandler(this);
 #if UNITY_2017_2_OR_NEWER
@@ -115,7 +115,7 @@ namespace UnityGameFramework.Runtime
 #endif
         }
 
-        public override void Download(string downloadUri, long fromPosition, long toPosition, object userData)
+        public override void Download(string downloadURI, long fromPosition, long toPosition, object userData)
         {
             if (mDownloadAgentHelperUpdateBytesEventHandler == null || mDownloadAgentHelperUpdateLengthEventHandler == null || mDownloadAgentHelperCompleteEventHandler == null || mDownloadAgentHelperErrorEventHandler == null)
             {
@@ -123,7 +123,7 @@ namespace UnityGameFramework.Runtime
                 return;
             }
 
-            mUnityWebRequest = new UnityWebRequest(downloadUri);
+            mUnityWebRequest = new UnityWebRequest(downloadURI);
             mUnityWebRequest.SetRequestHeader("Range", Utility.Text.Format("bytes={0}-{1}", fromPosition, toPosition));
             mUnityWebRequest.downloadHandler = new DownloadHandler(this);
 #if UNITY_2017_2_OR_NEWER
@@ -142,7 +142,7 @@ namespace UnityGameFramework.Runtime
                 mUnityWebRequest = null;
             }
 
-            Array.Clear(mCachedBytes, 0, CachedBytesLength);
+            Array.Clear(mCachedBytes, 0, CACHED_BYTES_LENGTH);
         }
 
         public void Dispose()
@@ -151,14 +151,14 @@ namespace UnityGameFramework.Runtime
             GC.SuppressFinalize(this);
         }
 
-        protected virtual void Dispose(bool disposing)
+        protected virtual void Dispose(bool bDisposing)
         {
-            if (mDisposed)
+            if (mbDisposed)
             {
                 return;
             }
 
-            if (disposing)
+            if (bDisposing)
             {
                 if (mUnityWebRequest != null)
                 {
@@ -167,7 +167,7 @@ namespace UnityGameFramework.Runtime
                 }
             }
 
-            mDisposed = true;
+            mbDisposed = true;
         }
 
         private void Update()
@@ -182,17 +182,17 @@ namespace UnityGameFramework.Runtime
                 return;
             }
 
-            bool isError = false;
+            bool bError = false;
 #if UNITY_2020_2_OR_NEWER
-            isError = mUnityWebRequest.result != UnityWebRequest.Result.Success;
+            bError = mUnityWebRequest.result != UnityWebRequest.Result.Success;
 #elif UNITY_2017_1_OR_NEWER
-            isError = mUnityWebRequest.isNetworkError || mUnityWebRequest.isHttpError;
+            bError = mUnityWebRequest.isNetworkError || mUnityWebRequest.isHttpError;
 #else
-            isError = mUnityWebRequest.isError;
+            bError = mUnityWebRequest.bError;
 #endif
-            if (isError)
+            if (bError)
             {
-                DownloadAgentHelperErrorEventArgs downloadAgentHelperErrorEventArgs = DownloadAgentHelperErrorEventArgs.Create(mUnityWebRequest.responseCode == RangeNotSatisfiableErrorCode, mUnityWebRequest.error);
+                DownloadAgentHelperErrorEventArgs downloadAgentHelperErrorEventArgs = DownloadAgentHelperErrorEventArgs.Create(mUnityWebRequest.responseCode == RANGE_NOT_SATISFIABLE_ERROR_CODE, mUnityWebRequest.error);
                 mDownloadAgentHelperErrorEventHandler(this, downloadAgentHelperErrorEventArgs);
                 ReferencePool.Release(downloadAgentHelperErrorEventArgs);
             }

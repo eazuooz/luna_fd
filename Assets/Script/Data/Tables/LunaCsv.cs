@@ -8,47 +8,97 @@ public static class LunaCsv
 {
     public static List<string[]> Read(string text)
     {
-        if (text == null) throw new ArgumentNullException(nameof(text));
+        if (text == null)
+        {
+            throw new ArgumentNullException(nameof(text));
+        }
+
         var rows = new List<string[]>();
         var cells = new List<string>();
         var cell = new StringBuilder();
-        bool quoted = false, closedQuote = false, rowStarted = false;
+        bool bQuoted = false;
+        bool bClosedQuote = false;
+        bool bRowStarted = false;
         int start = text.Length > 0 && text[0] == '\uFEFF' ? 1 : 0;
         for (int i = start; i < text.Length; i++)
         {
             char character = text[i];
-            if (quoted)
+            if (bQuoted)
             {
                 if (character == '"')
                 {
-                    if (i + 1 < text.Length && text[i + 1] == '"') { cell.Append('"'); i++; }
-                    else { quoted = false; closedQuote = true; }
+                    if (i + 1 < text.Length && text[i + 1] == '"')
+                    {
+                        cell.Append('"');
+                        i++;
+                    }
+                    else
+                    {
+                        bQuoted = false;
+                        bClosedQuote = true;
+                    }
                 }
-                else cell.Append(character);
+                else
+                {
+                    cell.Append(character);
+                }
+
                 continue;
             }
             if (character == ',' || character == '\r' || character == '\n')
             {
-                cells.Add(cell.ToString()); cell.Clear(); closedQuote = false;
-                if (character == ',') { rowStarted = true; continue; }
-                if (character == '\r' && i + 1 < text.Length && text[i + 1] == '\n') i++;
-                if (rowStarted || cells.Count > 1 || cells[0].Length > 0) rows.Add(cells.ToArray());
-                cells.Clear(); rowStarted = false;
+                cells.Add(cell.ToString());
+                cell.Clear();
+                bClosedQuote = false;
+                if (character == ',')
+                {
+                    bRowStarted = true;
+                    continue;
+                }
+                if (character == '\r' && i + 1 < text.Length && text[i + 1] == '\n')
+                {
+                    i++;
+                }
+
+                if (bRowStarted || cells.Count > 1 || cells[0].Length > 0)
+                {
+                    rows.Add(cells.ToArray());
+                }
+
+                cells.Clear();
+                bRowStarted = false;
                 continue;
             }
-            if (closedQuote) throw new InvalidDataException("Unexpected text after a closing CSV quote at character " + i + ".");
+            if (bClosedQuote)
+            {
+                throw new InvalidDataException("Unexpected text after a closing CSV quote at character " + i + ".");
+            }
+
             if (character == '"')
             {
-                if (cell.Length != 0) throw new InvalidDataException("Quote inside an unquoted CSV field at character " + i + ".");
-                quoted = true;
+                if (cell.Length != 0)
+                {
+                    throw new InvalidDataException("Quote inside an unquoted CSV field at character " + i + ".");
+                }
+
+                bQuoted = true;
             }
-            else cell.Append(character);
-            rowStarted = true;
+            else
+            {
+                cell.Append(character);
+            }
+
+            bRowStarted = true;
         }
-        if (quoted) throw new InvalidDataException("Unterminated quoted CSV field.");
-        if (rowStarted || cells.Count > 0 || cell.Length > 0 || closedQuote)
+        if (bQuoted)
         {
-            cells.Add(cell.ToString()); rows.Add(cells.ToArray());
+            throw new InvalidDataException("Unterminated quoted CSV field.");
+        }
+
+        if (bRowStarted || cells.Count > 0 || cell.Length > 0 || bClosedQuote)
+        {
+            cells.Add(cell.ToString());
+            rows.Add(cells.ToArray());
         }
         return rows;
     }
@@ -56,15 +106,24 @@ public static class LunaCsv
     public static string WriteRow(IEnumerable<string> cells)
     {
         var result = new StringBuilder();
-        bool first = true;
+        bool bFirst = true;
         foreach (string cellValue in cells)
         {
-            if (!first) result.Append(',');
-            first = false;
-            string cell = cellValue ?? string.Empty;
+            if (!bFirst)
+            {
+                result.Append(',');
+            }
+
+            bFirst = false;
+            string cell = (((cellValue) is { } coalescedValue1) ? (string)coalescedValue1 : (string)(string.Empty));
             if (cell.IndexOfAny(new[] { ',', '"', '\r', '\n' }) >= 0)
+            {
                 result.Append('"').Append(cell.Replace("\"", "\"\"")).Append('"');
-            else result.Append(cell);
+            }
+            else
+            {
+                result.Append(cell);
+            }
         }
         return result.ToString();
     }

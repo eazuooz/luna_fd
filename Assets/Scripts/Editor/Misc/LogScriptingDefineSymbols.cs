@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -12,47 +12,47 @@ namespace UnityGameFramework.Editor
 {
     public static class LogScriptingDefineSymbols
     {
-        private const string EnableLogScriptingDefineSymbol = "ENABLE_LOG";
-        private const string EnableDebugAndAboveLogScriptingDefineSymbol = "ENABLE_DEBUG_AND_ABOVE_LOG";
-        private const string EnableInfoAndAboveLogScriptingDefineSymbol = "ENABLE_INFO_AND_ABOVE_LOG";
-        private const string EnableWarningAndAboveLogScriptingDefineSymbol = "ENABLE_WARNING_AND_ABOVE_LOG";
-        private const string EnableErrorAndAboveLogScriptingDefineSymbol = "ENABLE_ERROR_AND_ABOVE_LOG";
-        private const string EnableFatalAndAboveLogScriptingDefineSymbol = "ENABLE_FATAL_AND_ABOVE_LOG";
-        private const string EnableDebugLogScriptingDefineSymbol = "ENABLE_DEBUG_LOG";
-        private const string EnableInfoLogScriptingDefineSymbol = "ENABLE_INFO_LOG";
-        private const string EnableWarningLogScriptingDefineSymbol = "ENABLE_WARNING_LOG";
-        private const string EnableErrorLogScriptingDefineSymbol = "ENABLE_ERROR_LOG";
-        private const string EnableFatalLogScriptingDefineSymbol = "ENABLE_FATAL_LOG";
+        private const string ENABLE_LOG_SCRIPTING_DEFINE_SYMBOL = "ENABLE_LOG";
+        private const string ENABLE_DEBUG_AND_ABOVE_LOG_SCRIPTING_DEFINE_SYMBOL = "ENABLE_DEBUG_AND_ABOVE_LOG";
+        private const string ENABLE_INFO_AND_ABOVE_LOG_SCRIPTING_DEFINE_SYMBOL = "ENABLE_INFO_AND_ABOVE_LOG";
+        private const string ENABLE_WARNING_AND_ABOVE_LOG_SCRIPTING_DEFINE_SYMBOL = "ENABLE_WARNING_AND_ABOVE_LOG";
+        private const string ENABLE_ERROR_AND_ABOVE_LOG_SCRIPTING_DEFINE_SYMBOL = "ENABLE_ERROR_AND_ABOVE_LOG";
+        private const string ENABLE_FATAL_AND_ABOVE_LOG_SCRIPTING_DEFINE_SYMBOL = "ENABLE_FATAL_AND_ABOVE_LOG";
+        private const string ENABLE_DEBUG_LOG_SCRIPTING_DEFINE_SYMBOL = "ENABLE_DEBUG_LOG";
+        private const string ENABLE_INFO_LOG_SCRIPTING_DEFINE_SYMBOL = "ENABLE_INFO_LOG";
+        private const string ENABLE_WARNING_LOG_SCRIPTING_DEFINE_SYMBOL = "ENABLE_WARNING_LOG";
+        private const string ENABLE_ERROR_LOG_SCRIPTING_DEFINE_SYMBOL = "ENABLE_ERROR_LOG";
+        private const string ENABLE_FATAL_LOG_SCRIPTING_DEFINE_SYMBOL = "ENABLE_FATAL_LOG";
 
-        private static readonly string[] AboveLogScriptingDefineSymbols = new string[]
+        private static readonly string[] ABOVE_LOG_SCRIPTING_DEFINE_SYMBOLS = new string[]
         {
-            EnableDebugAndAboveLogScriptingDefineSymbol,
-            EnableInfoAndAboveLogScriptingDefineSymbol,
-            EnableWarningAndAboveLogScriptingDefineSymbol,
-            EnableErrorAndAboveLogScriptingDefineSymbol,
-            EnableFatalAndAboveLogScriptingDefineSymbol
+            ENABLE_DEBUG_AND_ABOVE_LOG_SCRIPTING_DEFINE_SYMBOL,
+            ENABLE_INFO_AND_ABOVE_LOG_SCRIPTING_DEFINE_SYMBOL,
+            ENABLE_WARNING_AND_ABOVE_LOG_SCRIPTING_DEFINE_SYMBOL,
+            ENABLE_ERROR_AND_ABOVE_LOG_SCRIPTING_DEFINE_SYMBOL,
+            ENABLE_FATAL_AND_ABOVE_LOG_SCRIPTING_DEFINE_SYMBOL
         };
 
-        private static readonly string[] SpecifyLogScriptingDefineSymbols = new string[]
+        private static readonly string[] SPECIFY_LOG_SCRIPTING_DEFINE_SYMBOLS = new string[]
         {
-            EnableDebugLogScriptingDefineSymbol,
-            EnableInfoLogScriptingDefineSymbol,
-            EnableWarningLogScriptingDefineSymbol,
-            EnableErrorLogScriptingDefineSymbol,
-            EnableFatalLogScriptingDefineSymbol
+            ENABLE_DEBUG_LOG_SCRIPTING_DEFINE_SYMBOL,
+            ENABLE_INFO_LOG_SCRIPTING_DEFINE_SYMBOL,
+            ENABLE_WARNING_LOG_SCRIPTING_DEFINE_SYMBOL,
+            ENABLE_ERROR_LOG_SCRIPTING_DEFINE_SYMBOL,
+            ENABLE_FATAL_LOG_SCRIPTING_DEFINE_SYMBOL
         };
 
         [MenuItem("Game Framework/Log Scripting Define Symbols/Disable All Logs", false, 30)]
         public static void DisableAllLogs()
         {
-            ScriptingDefineSymbols.RemoveScriptingDefineSymbol(EnableLogScriptingDefineSymbol);
+            ScriptingDefineSymbols.RemoveScriptingDefineSymbol(ENABLE_LOG_SCRIPTING_DEFINE_SYMBOL);
 
-            foreach (string specifyLogScriptingDefineSymbol in SpecifyLogScriptingDefineSymbols)
+            foreach (string specifyLogScriptingDefineSymbol in SPECIFY_LOG_SCRIPTING_DEFINE_SYMBOLS)
             {
                 ScriptingDefineSymbols.RemoveScriptingDefineSymbol(specifyLogScriptingDefineSymbol);
             }
 
-            foreach (string aboveLogScriptingDefineSymbol in AboveLogScriptingDefineSymbols)
+            foreach (string aboveLogScriptingDefineSymbol in ABOVE_LOG_SCRIPTING_DEFINE_SYMBOLS)
             {
                 ScriptingDefineSymbols.RemoveScriptingDefineSymbol(aboveLogScriptingDefineSymbol);
             }
@@ -62,37 +62,37 @@ namespace UnityGameFramework.Editor
         public static void EnableAllLogs()
         {
             DisableAllLogs();
-            ScriptingDefineSymbols.AddScriptingDefineSymbol(EnableLogScriptingDefineSymbol);
+            ScriptingDefineSymbols.AddScriptingDefineSymbol(ENABLE_LOG_SCRIPTING_DEFINE_SYMBOL);
         }
 
         [MenuItem("Game Framework/Log Scripting Define Symbols/Enable Debug And Above Logs", false, 32)]
         public static void EnableDebugAndAboveLogs()
         {
-            SetAboveLogScriptingDefineSymbol(EnableDebugAndAboveLogScriptingDefineSymbol);
+            SetAboveLogScriptingDefineSymbol(ENABLE_DEBUG_AND_ABOVE_LOG_SCRIPTING_DEFINE_SYMBOL);
         }
 
         [MenuItem("Game Framework/Log Scripting Define Symbols/Enable Info And Above Logs", false, 33)]
         public static void EnableInfoAndAboveLogs()
         {
-            SetAboveLogScriptingDefineSymbol(EnableInfoAndAboveLogScriptingDefineSymbol);
+            SetAboveLogScriptingDefineSymbol(ENABLE_INFO_AND_ABOVE_LOG_SCRIPTING_DEFINE_SYMBOL);
         }
 
         [MenuItem("Game Framework/Log Scripting Define Symbols/Enable Warning And Above Logs", false, 34)]
         public static void EnableWarningAndAboveLogs()
         {
-            SetAboveLogScriptingDefineSymbol(EnableWarningAndAboveLogScriptingDefineSymbol);
+            SetAboveLogScriptingDefineSymbol(ENABLE_WARNING_AND_ABOVE_LOG_SCRIPTING_DEFINE_SYMBOL);
         }
 
         [MenuItem("Game Framework/Log Scripting Define Symbols/Enable Error And Above Logs", false, 35)]
         public static void EnableErrorAndAboveLogs()
         {
-            SetAboveLogScriptingDefineSymbol(EnableErrorAndAboveLogScriptingDefineSymbol);
+            SetAboveLogScriptingDefineSymbol(ENABLE_ERROR_AND_ABOVE_LOG_SCRIPTING_DEFINE_SYMBOL);
         }
 
         [MenuItem("Game Framework/Log Scripting Define Symbols/Enable Fatal And Above Logs", false, 36)]
         public static void EnableFatalAndAboveLogs()
         {
-            SetAboveLogScriptingDefineSymbol(EnableFatalAndAboveLogScriptingDefineSymbol);
+            SetAboveLogScriptingDefineSymbol(ENABLE_FATAL_AND_ABOVE_LOG_SCRIPTING_DEFINE_SYMBOL);
         }
 
         public static void SetAboveLogScriptingDefineSymbol(string aboveLogScriptingDefineSymbol)
@@ -102,7 +102,7 @@ namespace UnityGameFramework.Editor
                 return;
             }
 
-            foreach (string i in AboveLogScriptingDefineSymbols)
+            foreach (string i in ABOVE_LOG_SCRIPTING_DEFINE_SYMBOLS)
             {
                 if (i == aboveLogScriptingDefineSymbol)
                 {
@@ -120,7 +120,7 @@ namespace UnityGameFramework.Editor
                 return;
             }
 
-            bool removed = false;
+            bool bRemoved = false;
             foreach (string specifyLogScriptingDefineSymbol in specifyLogScriptingDefineSymbols)
             {
                 if (string.IsNullOrEmpty(specifyLogScriptingDefineSymbol))
@@ -128,13 +128,13 @@ namespace UnityGameFramework.Editor
                     continue;
                 }
 
-                foreach (string i in SpecifyLogScriptingDefineSymbols)
+                foreach (string i in SPECIFY_LOG_SCRIPTING_DEFINE_SYMBOLS)
                 {
                     if (i == specifyLogScriptingDefineSymbol)
                     {
-                        if (!removed)
+                        if (!bRemoved)
                         {
-                            removed = true;
+                            bRemoved = true;
                             DisableAllLogs();
                         }
 

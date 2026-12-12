@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -40,16 +40,16 @@ namespace UnityGameFramework.Runtime
                 return;
             }
 
-            mNetworkManager.NetworkConnected += OnNetworkConnected;
-            mNetworkManager.NetworkClosed += OnNetworkClosed;
-            mNetworkManager.NetworkMissHeartBeat += OnNetworkMissHeartBeat;
-            mNetworkManager.NetworkError += OnNetworkError;
-            mNetworkManager.NetworkCustomError += OnNetworkCustomError;
+            mNetworkManager.NetworkConnected += onNetworkConnected;
+            mNetworkManager.NetworkClosed += onNetworkClosed;
+            mNetworkManager.NetworkMissHeartBeat += onNetworkMissHeartBeat;
+            mNetworkManager.NetworkError += onNetworkError;
+            mNetworkManager.NetworkCustomError += onNetworkCustomError;
         }
 
         private void Start()
         {
-            mEventComponent = GameEntry.GetComponent<EventComponent>();
+            mEventComponent = GameEntry.GetComponentOrNull<EventComponent>();
             if (mEventComponent == null)
             {
                 Log.Fatal("Event component is invalid.");
@@ -62,9 +62,9 @@ namespace UnityGameFramework.Runtime
             return mNetworkManager.HasNetworkChannel(name);
         }
 
-        public INetworkChannel GetNetworkChannel(string name)
+        public INetworkChannel GetNetworkChannelOrNull(string name)
         {
-            return mNetworkManager.GetNetworkChannel(name);
+            return mNetworkManager.GetNetworkChannelOrNull(name);
         }
 
         public INetworkChannel[] GetAllNetworkChannels()
@@ -77,7 +77,7 @@ namespace UnityGameFramework.Runtime
             mNetworkManager.GetAllNetworkChannels(results);
         }
 
-        public INetworkChannel CreateNetworkChannel(string name, ServiceType serviceType, INetworkChannelHelper networkChannelHelper)
+        public INetworkChannel CreateNetworkChannel(string name, EServiceType serviceType, INetworkChannelHelper networkChannelHelper)
         {
             return mNetworkManager.CreateNetworkChannel(name, serviceType, networkChannelHelper);
         }
@@ -87,27 +87,27 @@ namespace UnityGameFramework.Runtime
             return mNetworkManager.DestroyNetworkChannel(name);
         }
 
-        private void OnNetworkConnected(object sender, GameFramework.Network.NetworkConnectedEventArgs e)
+        private void onNetworkConnected(object sender, GameFramework.Network.NetworkConnectedEventArgs e)
         {
             mEventComponent.Fire(this, NetworkConnectedEventArgs.Create(e));
         }
 
-        private void OnNetworkClosed(object sender, GameFramework.Network.NetworkClosedEventArgs e)
+        private void onNetworkClosed(object sender, GameFramework.Network.NetworkClosedEventArgs e)
         {
             mEventComponent.Fire(this, NetworkClosedEventArgs.Create(e));
         }
 
-        private void OnNetworkMissHeartBeat(object sender, GameFramework.Network.NetworkMissHeartBeatEventArgs e)
+        private void onNetworkMissHeartBeat(object sender, GameFramework.Network.NetworkMissHeartBeatEventArgs e)
         {
             mEventComponent.Fire(this, NetworkMissHeartBeatEventArgs.Create(e));
         }
 
-        private void OnNetworkError(object sender, GameFramework.Network.NetworkErrorEventArgs e)
+        private void onNetworkError(object sender, GameFramework.Network.NetworkErrorEventArgs e)
         {
             mEventComponent.Fire(this, NetworkErrorEventArgs.Create(e));
         }
 
-        private void OnNetworkCustomError(object sender, GameFramework.Network.NetworkCustomErrorEventArgs e)
+        private void onNetworkCustomError(object sender, GameFramework.Network.NetworkCustomErrorEventArgs e)
         {
             mEventComponent.Fire(this, NetworkCustomErrorEventArgs.Create(e));
         }

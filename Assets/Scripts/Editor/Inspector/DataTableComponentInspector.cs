@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -20,7 +20,7 @@ namespace UnityGameFramework.Editor
         private SerializedProperty mEnableLoadDataTableDependencyAssetEvent = null;
         private SerializedProperty mCachedBytesSize = null;
 
-        private HelperInfo<DataTableHelperBase> mDataTableHelperInfo = new HelperInfo<DataTableHelperBase>("DataTable");
+        private readonly HelperInfo<DataTableHelperBase> mDataTableHelperInfo = new HelperInfo<DataTableHelperBase>("DataTable");
 
         public override void OnInspectorGUI()
         {
@@ -47,7 +47,7 @@ namespace UnityGameFramework.Editor
                 DataTableBase[] dataTables = t.GetAllDataTables();
                 foreach (DataTableBase dataTable in dataTables)
                 {
-                    DrawDataTable(dataTable);
+                    drawDataTable(dataTable);
                 }
             }
 
@@ -60,26 +60,26 @@ namespace UnityGameFramework.Editor
         {
             base.OnCompileComplete();
 
-            RefreshTypeNames();
+            refreshTypeNames();
         }
 
         private void OnEnable()
         {
-            mEnableLoadDataTableUpdateEvent = serializedObject.FindProperty("mEnableLoadDataTableUpdateEvent");
-            mEnableLoadDataTableDependencyAssetEvent = serializedObject.FindProperty("mEnableLoadDataTableDependencyAssetEvent");
+            mEnableLoadDataTableUpdateEvent = serializedObject.FindProperty("mbEnableLoadDataTableUpdateEvent");
+            mEnableLoadDataTableDependencyAssetEvent = serializedObject.FindProperty("mbEnableLoadDataTableDependencyAssetEvent");
             mCachedBytesSize = serializedObject.FindProperty("mCachedBytesSize");
 
             mDataTableHelperInfo.Init(serializedObject);
 
-            RefreshTypeNames();
+            refreshTypeNames();
         }
 
-        private void DrawDataTable(DataTableBase dataTable)
+        private void drawDataTable(DataTableBase dataTable)
         {
             EditorGUILayout.LabelField(dataTable.FullName, Utility.Text.Format("{0} Rows", dataTable.Count));
         }
 
-        private void RefreshTypeNames()
+        private void refreshTypeNames()
         {
             mDataTableHelperInfo.Refresh();
             serializedObject.ApplyModifiedProperties();

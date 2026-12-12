@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -17,17 +17,18 @@ namespace UnityGameFramework.Editor
 {
     internal static class BuildSettings
     {
-        private static readonly string s_ConfigurationPath = null;
-        private static readonly List<string> s_DefaultSceneNames = new List<string>();
-        private static readonly List<string> s_SearchScenePaths = new List<string>();
+        private static readonly string CONFIGURATION_PATH = null;
+        private static readonly List<string> mDefaultSceneNames = new List<string>();
+        private static readonly List<string> mSearchScenePaths = new List<string>();
 
         static BuildSettings()
         {
-            s_ConfigurationPath = Type.GetConfigurationPath<BuildSettingsConfigPathAttribute>() ?? Utility.Path.GetRegularPath(Path.Combine(Application.dataPath, "GameFramework/Configs/BuildSettings.xml"));
-            s_DefaultSceneNames.Clear();
-            s_SearchScenePaths.Clear();
+            string configurationPath = Type.GetConfigurationPathOrNull<BuildSettingsConfigPathAttribute>();
+            CONFIGURATION_PATH = configurationPath != null ? configurationPath : Utility.Path.GetRegularPathOrNull(Path.Combine(Application.dataPath, "GameFramework/Configs/BuildSettings.xml"));
+            mDefaultSceneNames.Clear();
+            mSearchScenePaths.Clear();
 
-            if (!File.Exists(s_ConfigurationPath))
+            if (!File.Exists(CONFIGURATION_PATH))
             {
                 return;
             }
@@ -35,7 +36,7 @@ namespace UnityGameFramework.Editor
             try
             {
                 XmlDocument xmlDocument = new XmlDocument();
-                xmlDocument.Load(s_ConfigurationPath);
+                xmlDocument.Load(CONFIGURATION_PATH);
                 XmlNode xmlRoot = xmlDocument.SelectSingleNode("UnityGameFramework");
                 XmlNode xmlBuildSettings = xmlRoot.SelectSingleNode("BuildSettings");
                 XmlNode xmlDefaultScenes = xmlBuildSettings.SelectSingleNode("DefaultScenes");
@@ -54,7 +55,7 @@ namespace UnityGameFramework.Editor
                     }
 
                     string defaultSceneName = xmlNode.Attributes.GetNamedItem("Name").Value;
-                    s_DefaultSceneNames.Add(defaultSceneName);
+                    mDefaultSceneNames.Add(defaultSceneName);
                 }
 
                 xmlNodeList = xmlSearchScenePaths.ChildNodes;
@@ -67,7 +68,7 @@ namespace UnityGameFramework.Editor
                     }
 
                     string searchScenePath = xmlNode.Attributes.GetNamedItem("Path").Value;
-                    s_SearchScenePaths.Add(searchScenePath);
+                    mSearchScenePaths.Add(searchScenePath);
                 }
             }
             catch
@@ -79,7 +80,7 @@ namespace UnityGameFramework.Editor
         public static void DefaultScenes()
         {
             HashSet<string> sceneNames = new HashSet<string>();
-            foreach (string sceneName in s_DefaultSceneNames)
+            foreach (string sceneName in mDefaultSceneNames)
             {
                 sceneNames.Add(sceneName);
             }
@@ -99,12 +100,12 @@ namespace UnityGameFramework.Editor
         public static void AllScenes()
         {
             HashSet<string> sceneNames = new HashSet<string>();
-            foreach (string sceneName in s_DefaultSceneNames)
+            foreach (string sceneName in mDefaultSceneNames)
             {
                 sceneNames.Add(sceneName);
             }
 
-            string[] sceneGuids = AssetDatabase.FindAssets("t:Scene", s_SearchScenePaths.ToArray());
+            string[] sceneGuids = AssetDatabase.FindAssets("t:Scene", mSearchScenePaths.ToArray());
             foreach (string sceneGuid in sceneGuids)
             {
                 string sceneName = AssetDatabase.GUIDToAssetPath(sceneGuid);

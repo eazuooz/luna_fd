@@ -9,30 +9,31 @@ using UnityEngine.SceneManagement;
 public class UISelectPopup : UILuna
 {
 
-    private GameObject mainTextObj;
-    private string mainText;
+    private readonly GameObject mMainTextObj;
+    private readonly string mMainText;
     protected override void OnOpen(object userData)
     {
         base.OnOpen(userData);
-        
+
     }
 
-    
 
-    
+
+
 
     protected override void OnUpdate(float elapsed, float realElapsed)
     {
-        base.OnUpdate(elapsed, realElapsed); }
+        base.OnUpdate(elapsed, realElapsed);
+    }
 
-    
 
-    protected override void OnClose(bool isShutdown, object userData)
+
+    protected override void OnClose(bool bShutdown, object userData)
     {
         try
-        { 
+        {
         }
-        finally { base.OnClose(isShutdown, userData); }
+        finally { base.OnClose(bShutdown, userData); }
     }
 
     public void PushPopupUI()
@@ -48,14 +49,14 @@ public class UISelectPopup : UILuna
     public void OnClickEscape()
     {
         LunaUI.Close(type);
-        LunaUI.Close(UI_TYPE.SKILL);
-        LunaUI.Close(UI_TYPE.PLAYER);
-        LunaUI.Close(UI_TYPE.PROGRESSBAR);
+        LunaUI.Close(EUI_TYPE.SKILL);
+        LunaUI.Close(EUI_TYPE.PLAYER);
+        LunaUI.Close(EUI_TYPE.PROGRESSBAR);
 
         IdentifyFunc.PickingUnits((unit) =>
         {
-            unit.GetComponent<UnitLogic>().unitState.IsLobbyMove = true;
-            unit.GetComponent<UnitLogic>().unitState.IsLobbyBackMove = true;
+            unit.GetComponent<UnitLogic>().unitState.bIsLobbyMove = true;
+            unit.GetComponent<UnitLogic>().unitState.bIsLobbyBackMove = true;
         }, IdentifyFunc.IsAlly, IdentifyFunc.IsNotTower);
 
         LunaScenes.FadeIn(1.5f, () =>

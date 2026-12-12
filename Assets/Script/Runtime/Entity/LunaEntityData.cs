@@ -6,30 +6,30 @@ namespace Luna.Gameplay
 {
     public class LunaEntityData : IReference
     {
-        private static int serial;
-        public int Id;
-        public int TypeId;
-        public int RoundId;
-        public int OwnerId;
+        private static int mSerial;
+        public int ID;
+        public int TypeID;
+        public int RoundID;
+        public int OwnerID;
         public Vector3 Position;
         public Quaternion Rotation = Quaternion.identity;
         public Transform Parent;
-        internal bool OwnedByEntity;
+        internal bool bOwnedByEntity;
 
         public static T Create<T>() where T : LunaEntityData, new()
         {
             T data = ReferencePool.Acquire<T>();
-            data.Id = Interlocked.Increment(ref serial);
+            data.ID = Interlocked.Increment(ref mSerial);
             return data;
         }
 
         public virtual void Clear()
         {
-            Id = TypeId = RoundId = OwnerId = 0;
+            ID = TypeID = RoundID = OwnerID = 0;
             Position = Vector3.zero;
             Rotation = Quaternion.identity;
             Parent = null;
-            OwnedByEntity = false;
+            bOwnedByEntity = false;
         }
     }
 }

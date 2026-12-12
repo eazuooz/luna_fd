@@ -1,6 +1,7 @@
 //------------------------------------------------------------
-// Game Framework (YamYamCoding Edition) - MIT License
+// Game Framework (YamYamCoding Edition)
 // Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -28,20 +29,20 @@ namespace UnityGameFramework.Editor
     // 사용자가 메뉴를 고르고 확인 창에서 동의했을 때만 받는다. 임포트만으로는 아무것도 받지 않는다.
     public static class CoreSourceDownloader
     {
-        private const string RepositoryUrl = "https://github.com/eazuooz/GameFramework.git";
-        private const string ArchiveUrl = "https://github.com/eazuooz/GameFramework/archive/refs/heads/master.zip";
+        private const string REPOSITORY_URL = "https://github.com/eazuooz/GameFramework.git";
+        private const string ARCHIVE_URL = "https://github.com/eazuooz/GameFramework/archive/refs/heads/master.zip";
 
-        private const string ExternalFolderName = "External";
-        private const string CoreFolderName = "GameFramework";
-        private const string SolutionFileName = "GameFramework.sln";
+        private const string EXTERNAL_FOLDER_NAME = "External";
+        private const string CORE_FOLDER_NAME = "GameFramework";
+        private const string SOLUTION_FILE_NAME = "GameFramework.sln";
 
         /// <summary>
         /// ZIP 을 받아 푸는 임시 폴더의 접두어. 옮길 때 같은 드라이브여야 해서 External 아래에 만든다.
         /// 이름을 짧게 둔다 — 아카이브 안의 경로가 길어서, 프로젝트 경로가 깊으면 Windows 의 260자 제한에 걸린다.
         /// </summary>
-        private const string DownloadFolderPrefix = ".dl-";
+        private const string DOWNLOAD_FOLDER_PREFIX = ".dl-";
 
-        private const string DialogTitle = "Game Framework Core Source";
+        private const string DIALOG_TITLE = "Game Framework Core Source";
 
         [MenuItem("Game Framework/Download Core Source", false, 85)]
         public static void DownloadCoreSource()
@@ -50,17 +51,17 @@ namespace UnityGameFramework.Editor
 
             if (Directory.Exists(targetDirectory))
             {
-                if (IsCoreSource(targetDirectory))
+                if (isCoreSource(targetDirectory))
                 {
-                    ShowAlreadyDownloaded(targetDirectory);
+                    showAlreadyDownloaded(targetDirectory);
                     return;
                 }
 
-                if (!IsEmptyDirectory(targetDirectory))
+                if (!isEmptyDirectory(targetDirectory))
                 {
-                    UnityEngine.Debug.LogWarning("Download core source skipped: the folder exists but has no " + SolutionFileName + " → " + targetDirectory);
-                    EditorUtility.DisplayDialog(DialogTitle,
-                        "This folder already exists but is not the core source (" + SolutionFileName + " is missing):\n" + targetDirectory
+                    UnityEngine.Debug.LogWarning("Download core source skipped: the folder exists but has no " + SOLUTION_FILE_NAME + " → " + targetDirectory);
+                    EditorUtility.DisplayDialog(DIALOG_TITLE,
+                        "This folder already exists but is not the core source (" + SOLUTION_FILE_NAME + " is missing):\n" + targetDirectory
                         + "\n\nMove or delete it, then choose Download Core Source again.",
                         "Close");
                     return;
@@ -70,22 +71,22 @@ namespace UnityGameFramework.Editor
                 Directory.Delete(targetDirectory);
             }
 
-            bool agreed = EditorUtility.DisplayDialog(DialogTitle,
-                "This will download the Game Framework core source:\n\n  git clone " + RepositoryUrl + "\n\ninto:\n" + targetDirectory
+            bool bAgreed = EditorUtility.DisplayDialog(DIALOG_TITLE,
+                "This will download the Game Framework core source:\n\n  git clone " + REPOSITORY_URL + "\n\ninto:\n" + targetDirectory
                 + "\n\nIf git is not installed, the source is downloaded as a ZIP archive instead. It needs an internet connection."
                 + " The framework already works without it (Assets/Plugins/GameFramework.dll); download it only if you want to debug or modify the core.",
                 "Download", "Cancel");
-            if (!agreed)
+            if (!bAgreed)
             {
                 return;
             }
 
             string method = null;
             string message = null;
-            bool succeeded = false;
+            bool bSucceeded = false;
             try
             {
-                succeeded = Download(targetDirectory, out method, out message);
+                bSucceeded = Download(targetDirectory, out method, out message);
             }
             catch (Exception exception)
             {
@@ -96,11 +97,11 @@ namespace UnityGameFramework.Editor
                 EditorUtility.ClearProgressBar();
             }
 
-            if (!succeeded)
+            if (!bSucceeded)
             {
                 UnityEngine.Debug.LogError("Download core source failure: " + message);
-                EditorUtility.DisplayDialog(DialogTitle,
-                    "Download failed.\n\n" + message + "\n\nYou can download it yourself:\n  git clone " + RepositoryUrl + " \"" + targetDirectory + "\"\nor\n  " + ArchiveUrl,
+                EditorUtility.DisplayDialog(DIALOG_TITLE,
+                    "Download failed.\n\n" + message + "\n\nYou can download it yourself:\n  git clone " + REPOSITORY_URL + " \"" + targetDirectory + "\"\nor\n  " + ARCHIVE_URL,
                     "Close");
                 return;
             }
@@ -110,14 +111,14 @@ namespace UnityGameFramework.Editor
             string note = method == "git"
                 ? string.Empty
                 : "\n\ngit was not available, so the source was downloaded as a ZIP archive (no git history). To update it later, delete the folder and download again.";
-            bool show = EditorUtility.DisplayDialog(DialogTitle,
+            bool bShow = EditorUtility.DisplayDialog(DIALOG_TITLE,
                 "Downloaded to:\n" + targetDirectory + note
-                + "\n\nThe folder is outside Assets, so it does not appear in the Project window. Open " + SolutionFileName
+                + "\n\nThe folder is outside Assets, so it does not appear in the Project window. Open " + SOLUTION_FILE_NAME
                 + " and build it. The build copies GameFramework.dll to Assets/Plugins, and Unity picks it up.",
                 "Show Folder", "Close");
-            if (show)
+            if (bShow)
             {
-                EditorUtility.RevealInFinder(Path.Combine(targetDirectory, SolutionFileName));
+                EditorUtility.RevealInFinder(Path.Combine(targetDirectory, SOLUTION_FILE_NAME));
             }
         }
 
@@ -125,7 +126,7 @@ namespace UnityGameFramework.Editor
         {
             string projectRoot = Directory.GetParent(Application.dataPath).FullName;
 
-            return Path.Combine(projectRoot, ExternalFolderName, CoreFolderName);
+            return Path.Combine(projectRoot, EXTERNAL_FOLDER_NAME, CORE_FOLDER_NAME);
         }
 
         /// <summary>
@@ -134,8 +135,9 @@ namespace UnityGameFramework.Editor
         /// </summary>
         internal static bool Download(string targetDirectory, out string method, out string message)
         {
-            EditorUtility.DisplayProgressBar(DialogTitle, "Cloning " + RepositoryUrl + " ...", 0.3f);
-            if (Clone(targetDirectory, out string gitMessage))
+            EditorUtility.DisplayProgressBar(DIALOG_TITLE, "Cloning " + REPOSITORY_URL + " ...", 0.3f);
+            string gitMessage;
+            if (Clone(targetDirectory, out gitMessage))
             {
                 method = "git";
                 message = null;
@@ -147,7 +149,8 @@ namespace UnityGameFramework.Editor
             // 실패한 클론이 폴더를 남겼을 수 있다. 받기 전에는 없던 폴더이므로 지워도 된다.
             DeleteDirectory(targetDirectory);
 
-            if (DownloadArchive(targetDirectory, out string archiveMessage))
+            string archiveMessage;
+            if (DownloadArchive(targetDirectory, out archiveMessage))
             {
                 method = "zip";
                 message = null;
@@ -168,14 +171,14 @@ namespace UnityGameFramework.Editor
                 return false;
             }
 
-            if (!RunGit("clone " + RepositoryUrl + " \"" + targetDirectory + "\"", out message))
+            if (!runGit("clone " + REPOSITORY_URL + " \"" + targetDirectory + "\"", out message))
             {
                 return false;
             }
 
-            if (!IsCoreSource(targetDirectory))
+            if (!isCoreSource(targetDirectory))
             {
-                message = "The clone finished but " + SolutionFileName + " is missing: " + targetDirectory;
+                message = "The clone finished but " + SOLUTION_FILE_NAME + " is missing: " + targetDirectory;
                 return false;
             }
 
@@ -189,7 +192,7 @@ namespace UnityGameFramework.Editor
         internal static bool DownloadArchive(string targetDirectory, out string message)
         {
             string externalDirectory = Path.GetDirectoryName(targetDirectory);
-            string workDirectory = Path.Combine(externalDirectory, DownloadFolderPrefix + Guid.NewGuid().ToString("N").Substring(0, 8));
+            string workDirectory = Path.Combine(externalDirectory, DOWNLOAD_FOLDER_PREFIX + Guid.NewGuid().ToString("N").Substring(0, 8));
             string archivePath = Path.Combine(workDirectory, "s.zip");
             string extractDirectory = Path.Combine(workDirectory, "x");
 
@@ -197,13 +200,13 @@ namespace UnityGameFramework.Editor
             {
                 Directory.CreateDirectory(workDirectory);
 
-                using (UnityWebRequest request = UnityWebRequest.Get(ArchiveUrl))
+                using (UnityWebRequest request = UnityWebRequest.Get(ARCHIVE_URL))
                 {
                     request.downloadHandler = new DownloadHandlerFile(archivePath);
                     UnityWebRequestAsyncOperation operation = request.SendWebRequest();
                     while (!operation.isDone)
                     {
-                        if (EditorUtility.DisplayCancelableProgressBar(DialogTitle, "Downloading " + ArchiveUrl + " ...", request.downloadProgress))
+                        if (EditorUtility.DisplayCancelableProgressBar(DIALOG_TITLE, "Downloading " + ARCHIVE_URL + " ...", request.downloadProgress))
                         {
                             request.Abort();
                             message = "Canceled.";
@@ -220,13 +223,13 @@ namespace UnityGameFramework.Editor
                     }
                 }
 
-                EditorUtility.DisplayProgressBar(DialogTitle, "Extracting ...", 0.9f);
+                EditorUtility.DisplayProgressBar(DIALOG_TITLE, "Extracting ...", 0.9f);
                 ZipUtility.UncompressFromZip(archivePath, null, extractDirectory);
 
                 string[] roots = Directory.GetDirectories(extractDirectory);
-                if (roots.Length != 1 || !IsCoreSource(roots[0]))
+                if (roots.Length != 1 || !isCoreSource(roots[0]))
                 {
-                    message = "The archive does not contain " + SolutionFileName + " at the expected place.";
+                    message = "The archive does not contain " + SOLUTION_FILE_NAME + " at the expected place.";
                     return false;
                 }
 
@@ -246,7 +249,7 @@ namespace UnityGameFramework.Editor
             return true;
         }
 
-        private static void ShowAlreadyDownloaded(string targetDirectory)
+        private static void showAlreadyDownloaded(string targetDirectory)
         {
             UnityEngine.Debug.Log("Download core source skipped: already downloaded → " + targetDirectory);
 
@@ -255,19 +258,19 @@ namespace UnityGameFramework.Editor
 
             if (!Directory.Exists(Path.Combine(targetDirectory, ".git")))
             {
-                if (EditorUtility.DisplayDialog(DialogTitle, text + "\n\nTo update it, delete the folder and download again.", "Show Folder", "Close"))
+                if (EditorUtility.DisplayDialog(DIALOG_TITLE, text + "\n\nTo update it, delete the folder and download again.", "Show Folder", "Close"))
                 {
-                    EditorUtility.RevealInFinder(Path.Combine(targetDirectory, SolutionFileName));
+                    EditorUtility.RevealInFinder(Path.Combine(targetDirectory, SOLUTION_FILE_NAME));
                 }
 
                 return;
             }
 
             // 0: Show Folder, 1: Close, 2: Update
-            int choice = EditorUtility.DisplayDialogComplex(DialogTitle, text, "Show Folder", "Close", "Update (git pull)");
+            int choice = EditorUtility.DisplayDialogComplex(DIALOG_TITLE, text, "Show Folder", "Close", "Update (git pull)");
             if (choice == 0)
             {
-                EditorUtility.RevealInFinder(Path.Combine(targetDirectory, SolutionFileName));
+                EditorUtility.RevealInFinder(Path.Combine(targetDirectory, SOLUTION_FILE_NAME));
                 return;
             }
 
@@ -276,27 +279,27 @@ namespace UnityGameFramework.Editor
                 return;
             }
 
-            bool updated;
+            bool bUpdated;
             string message;
             try
             {
-                EditorUtility.DisplayProgressBar(DialogTitle, "git pull ...", 0.5f);
-                updated = RunGit("-C \"" + targetDirectory + "\" pull --ff-only", out message);
+                EditorUtility.DisplayProgressBar(DIALOG_TITLE, "git pull ...", 0.5f);
+                bUpdated = runGit("-C \"" + targetDirectory + "\" pull --ff-only", out message);
             }
             finally
             {
                 EditorUtility.ClearProgressBar();
             }
 
-            if (!updated)
+            if (!bUpdated)
             {
                 UnityEngine.Debug.LogError("Update core source failure: " + message);
-                EditorUtility.DisplayDialog(DialogTitle, "Update failed.\n\n" + message, "Close");
+                EditorUtility.DisplayDialog(DIALOG_TITLE, "Update failed.\n\n" + message, "Close");
                 return;
             }
 
             UnityEngine.Debug.Log("Update core source complete: " + targetDirectory);
-            EditorUtility.DisplayDialog(DialogTitle, "Updated. Build " + SolutionFileName + " again to refresh Assets/Plugins/GameFramework.dll.", "Close");
+            EditorUtility.DisplayDialog(DIALOG_TITLE, "Updated. Build " + SOLUTION_FILE_NAME + " again to refresh Assets/Plugins/GameFramework.dll.", "Close");
         }
 
         /// <summary>
@@ -304,7 +307,10 @@ namespace UnityGameFramework.Editor
         /// </summary>
         internal static void DeleteDirectory(string directory)
         {
-            if (!Directory.Exists(directory)) return;
+            if (!Directory.Exists(directory))
+            {
+                return;
+            }
 
             foreach (string file in Directory.GetFiles(directory, "*", SearchOption.AllDirectories))
             {
@@ -314,24 +320,22 @@ namespace UnityGameFramework.Editor
             Directory.Delete(directory, true);
         }
 
-        private static bool IsCoreSource(string directory)
+        private static bool isCoreSource(string directory)
         {
-            return File.Exists(Path.Combine(directory, SolutionFileName));
+            return File.Exists(Path.Combine(directory, SOLUTION_FILE_NAME));
         }
 
-        private static bool IsEmptyDirectory(string directory)
+        private static bool isEmptyDirectory(string directory)
         {
             return Directory.GetFileSystemEntries(directory).Length == 0;
         }
 
-        private static bool RunGit(string arguments, out string message)
+        private static bool runGit(string arguments, out string message)
         {
-            ProcessStartInfo startInfo = new ProcessStartInfo("git", arguments)
-            {
-                UseShellExecute = false,
-                RedirectStandardError = true,
-                CreateNoWindow = true
-            };
+            ProcessStartInfo startInfo = new ProcessStartInfo("git", arguments);
+            startInfo.UseShellExecute = false;
+            startInfo.RedirectStandardError = true;
+            startInfo.CreateNoWindow = true;
 
             // 자격 증명 창이나 터미널 입력을 기다리며 에디터가 멈추지 않게 한다. 공개 저장소라 필요 없다.
             startInfo.EnvironmentVariables["GIT_TERMINAL_PROMPT"] = "0";

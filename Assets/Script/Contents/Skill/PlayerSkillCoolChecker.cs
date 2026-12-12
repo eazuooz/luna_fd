@@ -4,20 +4,26 @@ using UnityEngine.UI;
 /// <summary>Cooldown label binding; the owning UI form supplies its current value.</summary>
 public sealed class PlayerSkillCoolChecker : MonoBehaviour
 {
-    private Text label;
-    private int remaining;
+    private Text mLabel;
+    private int mRemaining;
     public int skillCooltime
     {
-        get => remaining;
+        get => mRemaining;
         set
         {
-            remaining = Mathf.Max(0, value);
-            if (label == null)
+            mRemaining = Mathf.Max(0, value);
+            if (mLabel == null)
             {
                 Transform child = transform.Find("SkillCool");
-                if (child != null) label = child.GetComponent<Text>();
+                if (child != null)
+                {
+                    mLabel = child.GetComponent<Text>();
+                }
             }
-            if (label != null) label.text = remaining == 0 ? string.Empty : remaining.ToString();
+            if (mLabel != null)
+            {
+                mLabel.text = mRemaining == 0 ? string.Empty : mRemaining.ToString();
+            }
         }
     }
 }

@@ -14,42 +14,64 @@ namespace Luna.Gameplay
         public Camera gameplayCamera;
         public SpriteRenderer fadeRenderer;
         public GameObject[] playerPrefabs;
-        private Coroutine fade;
-        private bool ready;
-        private bool shutdownStarted, shutdownCompleted, modulesStopped, quitRequested, allowQuit;
-        private bool shutdownFaulted;
-        private int quitExitCode;
-        private static LunaBootstrap presentation;
-        private static LunaBootstrap Presentation => presentation != null ? presentation : GameEntry.GetComponent<LunaBootstrap>();
-        public static bool IsReady => Presentation != null && Presentation.ready;
-        public static bool IsShuttingDown => Presentation != null && Presentation.shutdownStarted;
-        public static bool IsShutdownComplete => Presentation != null && Presentation.shutdownCompleted;
+        private Coroutine mFade;
+        private bool mbReady;
+        private bool mbShutdownStarted;
+        private bool mbShutdownCompleted;
+        private bool mbModulesStopped;
+        private bool mbQuitRequested;
+        private bool mbAllowQuit;
+        private bool mbShutdownFaulted;
+        private int mQuitExitCode;
+        private static LunaBootstrap mPresentation;
+        private static LunaBootstrap Presentation => mPresentation != null ? mPresentation : GameEntry.GetComponentOrNull<LunaBootstrap>();
+        public static bool IsReady => Presentation != null && Presentation.mbReady;
+        public static bool IsShuttingDown => Presentation != null && Presentation.mbShutdownStarted;
+        public static bool IsShutdownComplete => Presentation != null && Presentation.mbShutdownCompleted;
         public static Canvas RootCanvas => Presentation != null ? Presentation.rootCanvas : null;
         public static Camera GameplayCamera => Presentation != null ? Presentation.gameplayCamera : null;
 
         protected override void Awake()
         {
-            var existing = Presentation;
-            if (existing != null && existing != this) { Destroy(gameObject); return; }
+            LunaBootstrap existing = Presentation;
+            if (existing != null && existing != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
             base.Awake();
-            presentation = this;
-            Application.wantsToQuit += OnWantsToQuit;
+            mPresentation = this;
+            Application.wantsToQuit += onWantsToQuit;
             DontDestroyOnLoad(gameObject);
-            var prefab = Resources.Load<GameObject>("Luna/GameFramework");
-            if (prefab == null) throw new InvalidOperationException("Missing supplied GameFramework prefab.");
-            var framework = Instantiate(prefab, transform);
+            GameObject prefab = Resources.Load<GameObject>("Luna/GameFramework");
+            if (prefab == null)
+            {
+                throw new InvalidOperationException("Missing supplied GameFramework prefab.");
+            }
+
+            GameObject framework = Instantiate(prefab, transform);
             framework.name = "GameFramework";
             framework.GetComponentInChildren<BaseComponent>().FrameRate = 60;
-            var listener = framework.GetComponentInChildren<SoundComponent>().GetComponent<AudioListener>();
-            if (listener != null) listener.enabled = false;
+            AudioListener listener = framework.GetComponentInChildren<SoundComponent>().GetComponent<AudioListener>();
+            if (listener != null)
+            {
+                listener.enabled = false;
+            }
         }
 
         // Called by LunaLaunchProcedure after the native components have completed Start.
         internal void InitializeGame()
         {
-            if (ready || shutdownStarted) return;
+            if (mbReady || mbShutdownStarted)
+            {
+                return;
+            }
+
             if (rootCanvas == null || gameplayCamera == null)
+            {
                 throw new InvalidOperationException("Luna presentation references are missing.");
+            }
+
             LunaSpawn.Initialize();
             LunaSession.Initialize(playerPrefabs);
             LunaRuntimeData.Initialize();
@@ -59,80 +81,119 @@ namespace Luna.Gameplay
             LunaUI.Initialize();
             LunaScenes.Initialize();
             LunaDeveloperMode.Initialize();
-            var sound = GameEntry.GetComponent<SoundComponent>();
-            if (!sound.HasSoundGroup("LunaMusic")) sound.AddSoundGroup("LunaMusic", false, false, 0.5f, 1);
-            ready = true;
+            SoundComponent sound = GameEntry.GetComponentOrNull<SoundComponent>();
+            if (!sound.HasSoundGroup("LunaMusic"))
+            {
+                sound.AddSoundGroup("LunaMusic", false, false, 0.5f, 1);
+            }
+
+            mbReady = true;
         }
 
         internal static void Fade(float target, float seconds, Action completed)
         {
-            var presentation = Presentation;
-            if (presentation == null) { completed?.Invoke(); return; }
-            if (presentation.fade != null) presentation.StopCoroutine(presentation.fade);
-            presentation.fade = presentation.StartCoroutine(presentation.FadeRoutine(target, seconds, completed));
+            LunaBootstrap presentation = Presentation;
+            if (presentation == null)
+            {
+                completed?.Invoke();
+                return;
+            }
+            if (presentation.mFade != null)
+            {
+                presentation.StopCoroutine(presentation.mFade);
+            }
+
+            presentation.mFade = presentation.StartCoroutine(presentation.fadeRoutine(target, seconds, completed));
         }
-        private IEnumerator FadeRoutine(float target, float seconds, Action completed)
+        private IEnumerator fadeRoutine(float target, float seconds, Action completed)
         {
             if (fadeRenderer != null)
             {
                 float start = fadeRenderer.color.a;
                 for (float elapsed = 0f; elapsed < seconds; elapsed += Time.unscaledDeltaTime)
                 {
-                    var color = fadeRenderer.color;
+                    Color color = fadeRenderer.color;
                     color.a = Mathf.Lerp(start, target, elapsed / seconds);
                     fadeRenderer.color = color;
                     yield return null;
                 }
-                var final = fadeRenderer.color; final.a = target; fadeRenderer.color = final;
+                Color final = fadeRenderer.color;
+                final.a = target;
+                fadeRenderer.color = final;
             }
-            fade = null;
+            mFade = null;
             completed?.Invoke();
         }
         /// <summary>Stops native consumers before destroying their owned runtime assets.</summary>
         public static IEnumerator Shutdown()
         {
-            var owner = Presentation;
-            if (owner == null) yield break;
-            if (owner.shutdownStarted)
+            LunaBootstrap owner = Presentation;
+            if (owner == null)
             {
-                while (!owner.shutdownCompleted) yield return null;
                 yield break;
             }
-            owner.shutdownStarted = true;
-            owner.Quiesce();
+
+            if (owner.mbShutdownStarted)
+            {
+                while (!owner.mbShutdownCompleted)
+                {
+                    yield return null;
+                }
+
+                yield break;
+            }
+            owner.mbShutdownStarted = true;
+            owner.quiesce();
             // Sound helpers reset stopped agents in Update, returning their AudioClip handles.
             yield return null;
-            var resources = GameEntry.GetComponent<ResourceComponent>()?.ResourceManager as UnityGameFramework.Runtime.ResourceManager;
+            var resources = GameEntry.GetComponentOrNull<ResourceComponent>()?.ResourceManager as UnityGameFramework.Runtime.ResourceManager;
             float deadline = Time.realtimeSinceStartup + 5f;
             while (resources != null && resources.PendingLoadCount > 0 && Time.realtimeSinceStartup < deadline)
+            {
                 yield return null;
-            owner.StopNativeModules(resources);
+            }
+
+            owner.stopNativeModules(resources);
             // Addressables scene unloads are asynchronous even after all consumers stop.
             // Keep helpers alive until accepted operations have returned their final leases.
             deadline = Time.realtimeSinceStartup + 10f;
             while (resources != null && (resources.PendingLoadCount > 0 || resources.PendingUnloadCount > 0) && Time.realtimeSinceStartup < deadline)
+            {
                 yield return null;
+            }
+
             if (resources != null && (resources.LoadedHandleCount != 0 || resources.PendingLoadCount != 0 || resources.PendingUnloadCount != 0))
+            {
                 Debug.LogError("Luna shutdown did not drain native resource leases within 10 seconds.");
+            }
+
             LunaResourcesProvider.Unregister();
-            GameEntry.Shutdown(ShutdownType.None);
-            owner.ReleaseOwnedAssets(false);
+            GameEntry.Shutdown(EShutdownType.None);
+            owner.releaseOwnedAssets(false);
             // Destroy is deferred. Keep the player alive until the native objects are actually gone.
             yield return null;
             yield return Resources.UnloadUnusedAssets();
-            owner.shutdownCompleted = true;
+            owner.mbShutdownCompleted = true;
         }
 
         public static void Quit(int exitCode = 0)
         {
-            var owner = Presentation;
-            if (owner == null) { Application.Quit(exitCode); return; }
-            owner.quitExitCode = exitCode;
-            if (owner.quitRequested) return;
-            owner.quitRequested = true;
-            owner.StartCoroutine(owner.QuitRoutine());
+            LunaBootstrap owner = Presentation;
+            if (owner == null)
+            {
+                Application.Quit(exitCode);
+                return;
+            }
+            owner.mQuitExitCode = exitCode;
+            if (owner.mbQuitRequested)
+            {
+                return;
+            }
+
+            owner.mbQuitRequested = true;
+            owner.StartCoroutine(owner.quitRoutine());
         }
-        private IEnumerator QuitRoutine()
+        private IEnumerator quitRoutine()
         {
             // Drive this bounded shutdown explicitly: an exception in a nested Unity
             // coroutine must not leave wantsToQuit vetoing every subsequent close.
@@ -148,58 +209,97 @@ namespace Luna.Gameplay
                         failure = new TimeoutException("Luna coordinated shutdown exceeded 20 seconds.");
                         break;
                     }
-                    bool advanced;
+                    bool bAdvanced;
                     object step = null;
                     try
                     {
-                        advanced = shutdown.MoveNext();
-                        if (advanced) step = shutdown.Current;
+                        bAdvanced = shutdown.MoveNext();
+                        if (bAdvanced)
+                        {
+                            step = shutdown.Current;
+                        }
                     }
                     catch (Exception error) { failure = error; break; }
-                    if (!advanced) break;
+                    if (!bAdvanced)
+                    {
+                        break;
+                    }
+
                     if (step is AsyncOperation operation)
                     {
-                        while (!operation.isDone && Time.realtimeSinceStartup < deadline) yield return null;
+                        while (!operation.isDone && Time.realtimeSinceStartup < deadline)
+                        {
+                            yield return null;
+                        }
                     }
-                    else yield return step;
+                    else
+                    {
+                        yield return step;
+                    }
                 }
             }
             finally
             {
-                try { (shutdown as IDisposable)?.Dispose(); }
-                catch (Exception error) { failure = failure ?? error; }
+                try
+                {
+                    (shutdown as IDisposable)?.Dispose();
+                }
+                catch (Exception error) { failure = (((failure) is { } coalescedValue1) ? (Exception)coalescedValue1 : (Exception)(error)); }
             }
-            if (failure == null && !shutdownCompleted)
+            if (failure == null && !mbShutdownCompleted)
+            {
                 failure = new InvalidOperationException("Luna shutdown returned without reaching its terminal state.");
+            }
+
             if (failure != null)
             {
                 // Do not claim clean shutdown or destroy data with potentially live
                 // consumers. Preserve the failure and let the process terminate.
-                shutdownFaulted = true;
-                if (quitExitCode == 0) quitExitCode = 1;
-                Debug.LogError("Luna shutdown failed; exiting with code " + quitExitCode + ": " + failure);
+                mbShutdownFaulted = true;
+                if (mQuitExitCode == 0)
+                {
+                    mQuitExitCode = 1;
+                }
+
+                Debug.LogError("Luna shutdown failed; exiting with code " + mQuitExitCode + ": " + failure);
             }
-            allowQuit = true;
+            mbAllowQuit = true;
 #if UNITY_EDITOR
-            if (Application.isEditor) { UnityEditor.EditorApplication.isPlaying = false; yield break; }
+            if (Application.isEditor)
+            {
+                UnityEditor.EditorApplication.isPlaying = false;
+                yield break;
+            }
 #endif
-            Application.Quit(quitExitCode);
+            Application.Quit(mQuitExitCode);
         }
-        private bool OnWantsToQuit()
+        private bool onWantsToQuit()
         {
             // Editor stop cannot be postponed; its synchronous fallback is below.
-            if (Application.isEditor || allowQuit) return true;
-            Quit(quitExitCode);
+            if (Application.isEditor || mbAllowQuit)
+            {
+                return true;
+            }
+
+            Quit(mQuitExitCode);
             return false;
         }
-        private void Quiesce()
+        private void quiesce()
         {
-            bool wasReady = ready;
-            ready = false;
-            if (fade != null) { StopCoroutine(fade); fade = null; }
-            var nativeBase = GameEntry.GetComponent<BaseComponent>();
-            if (nativeBase != null) nativeBase.enabled = false;
-            var procedures = GameEntry.GetComponent<ProcedureComponent>();
+            bool bWasReady = mbReady;
+            mbReady = false;
+            if (mFade != null)
+            {
+                StopCoroutine(mFade);
+                mFade = null;
+            }
+            BaseComponent nativeBase = GameEntry.GetComponentOrNull<BaseComponent>();
+            if (nativeBase != null)
+            {
+                nativeBase.enabled = false;
+            }
+
+            ProcedureComponent procedures = GameEntry.GetComponentOrNull<ProcedureComponent>();
             if (procedures != null)
             {
                 procedures.enabled = false;
@@ -209,63 +309,95 @@ namespace Luna.Gameplay
             // another round. Accepted loads are cancelled/drained without dispatching gameplay.
             // CurrentProcedure/HasProcedure throw until Procedure.Start initializes
             // its FSM. Before game setup completes there cannot be an active round.
-            if (wasReady)
+            if (bWasReady)
             {
                 LunaScenes.CurrentGame?.Shutdown();
                 LunaScenes.CurrentLobbyGame?.Shutdown();
             }
             LunaUI.CloseSceneForms();
             LunaSpawn.BeginShutdown();
-            var sound = GameEntry.GetComponent<SoundComponent>();
-            if (sound != null) { sound.StopAllLoadingSounds(); sound.StopAllLoadedSounds(0f); }
+            SoundComponent sound = GameEntry.GetComponentOrNull<SoundComponent>();
+            if (sound != null)
+            {
+                sound.StopAllLoadingSounds();
+                sound.StopAllLoadedSounds(0f);
+            }
             LunaRuntimeData.SaveNow();
-            (GameEntry.GetComponent<ResourceComponent>()?.ResourceManager as UnityGameFramework.Runtime.ResourceManager)?.BeginShutdown();
+            (GameEntry.GetComponentOrNull<ResourceComponent>()?.ResourceManager as UnityGameFramework.Runtime.ResourceManager)?.BeginShutdown();
         }
-        private void StopNativeModules(UnityGameFramework.Runtime.ResourceManager resources)
+        private void stopNativeModules(UnityGameFramework.Runtime.ResourceManager resources)
         {
-            if (modulesStopped) return;
+            if (mbModulesStopped)
+            {
+                return;
+            }
             // Unlike GameEntry.Shutdown(None), this keeps the component registry and all
             // release helpers alive until ObjectPool, Sound, Entity and UI finish releasing.
             // Return unclaimed requests before Core clears ReferencePool. Claimed data
             // stays with its entity and is returned by the native OnHide below.
             LunaSpawn.FinishShutdown();
             GameFrameworkEntry.Shutdown();
-            modulesStopped = true;
+            mbModulesStopped = true;
             resources?.Shutdown();
         }
-        private void ReleaseOwnedAssets(bool immediate)
+        private void releaseOwnedAssets(bool bImmediate)
         {
-            if (!modulesStopped) throw new InvalidOperationException("Runtime assets still have active native consumers.");
+            if (!mbModulesStopped)
+            {
+                throw new InvalidOperationException("Runtime assets still have active native consumers.");
+            }
+
             LunaUI.Shutdown();
-            LunaUIViews.ReleaseRuntimeSprites(immediate);
-            LunaRuntimeData.Shutdown(immediate);
+            LunaUIViews.ReleaseRuntimeSprites(bImmediate);
+            LunaRuntimeData.Shutdown(bImmediate);
             LunaSession.Shutdown();
         }
         private void OnApplicationQuit()
         {
-            if (shutdownCompleted || shutdownFaulted) return;
+            if (mbShutdownCompleted || mbShutdownFaulted)
+            {
+                return;
+            }
             // Some platforms/editor stop cannot defer quitting. Only owner-created
             // DontSave objects are destroyed immediately, after native consumers stop.
-            if (!Application.isEditor && shutdownStarted && !allowQuit) return;
-            ShutdownImmediate();
+            if (!Application.isEditor && mbShutdownStarted && !mbAllowQuit)
+            {
+                return;
+            }
+
+            shutdownImmediate();
         }
-        private void ShutdownImmediate()
+        private void shutdownImmediate()
         {
-            if (shutdownCompleted || presentation != this) return;
-            shutdownStarted = true;
-            Quiesce();
-            StopNativeModules(GameEntry.GetComponent<ResourceComponent>()?.ResourceManager as UnityGameFramework.Runtime.ResourceManager);
+            if (mbShutdownCompleted || mPresentation != this)
+            {
+                return;
+            }
+
+            mbShutdownStarted = true;
+            quiesce();
+            stopNativeModules(GameEntry.GetComponentOrNull<ResourceComponent>()?.ResourceManager as UnityGameFramework.Runtime.ResourceManager);
             LunaResourcesProvider.Unregister();
-            ReleaseOwnedAssets(true);
-            GameEntry.Shutdown(ShutdownType.None);
-            shutdownCompleted = true;
+            releaseOwnedAssets(true);
+            GameEntry.Shutdown(EShutdownType.None);
+            mbShutdownCompleted = true;
         }
         private void OnDestroy()
         {
-            Application.wantsToQuit -= OnWantsToQuit;
-            if (presentation != this) return;
-            try { if (!shutdownFaulted) ShutdownImmediate(); }
-            finally { ready = false; presentation = null; }
+            Application.wantsToQuit -= onWantsToQuit;
+            if (mPresentation != this)
+            {
+                return;
+            }
+
+            try
+            {
+                if (!mbShutdownFaulted)
+                {
+                    shutdownImmediate();
+                }
+            }
+            finally { mbReady = false; mPresentation = null; }
         }
     }
 }

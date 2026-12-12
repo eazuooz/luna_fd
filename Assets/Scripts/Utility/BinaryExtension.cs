@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -13,7 +13,7 @@ using System.IO;
 
 public static class BinaryExtension
 {
-    private static readonly byte[] s_CachedBytes = new byte[byte.MaxValue + 1];
+    private static readonly byte[] CACHED_BYTES = new byte[byte.MaxValue + 1];
 
     public static int Read7BitEncodedInt32(this BinaryReader binaryReader)
     {
@@ -99,7 +99,7 @@ public static class BinaryExtension
         Write7BitEncodedInt64(binaryWriter, (long)value);
     }
 
-    public static string ReadEncryptedString(this BinaryReader binaryReader, byte[] encryptBytes)
+    public static string ReadEncryptedStringOrNull(this BinaryReader binaryReader, byte[] encryptBytes)
     {
         byte length = binaryReader.ReadByte();
         if (length <= 0)
@@ -114,12 +114,12 @@ public static class BinaryExtension
 
         for (byte i = 0; i < length; i++)
         {
-            s_CachedBytes[i] = binaryReader.ReadByte();
+            CACHED_BYTES[i] = binaryReader.ReadByte();
         }
 
-        Utility.Encryption.GetSelfXorBytes(s_CachedBytes, 0, length, encryptBytes);
-        string value = Utility.Converter.GetString(s_CachedBytes, 0, length);
-        Array.Clear(s_CachedBytes, 0, length);
+        Utility.Encryption.GetSelfXorBytes(CACHED_BYTES, 0, length, encryptBytes);
+        string value = Utility.Converter.GetString(CACHED_BYTES, 0, length);
+        Array.Clear(CACHED_BYTES, 0, length);
         return value;
     }
 
@@ -131,14 +131,14 @@ public static class BinaryExtension
             return;
         }
 
-        int length = Utility.Converter.GetBytes(value, s_CachedBytes);
+        int length = Utility.Converter.GetBytes(value, CACHED_BYTES);
         if (length > byte.MaxValue)
         {
             throw new GameFrameworkException(Utility.Text.Format("String '{0}' is too long.", value));
         }
 
-        Utility.Encryption.GetSelfXorBytes(s_CachedBytes, encryptBytes);
+        Utility.Encryption.GetSelfXorBytes(CACHED_BYTES, encryptBytes);
         binaryWriter.Write((byte)length);
-        binaryWriter.Write(s_CachedBytes, 0, length);
+        binaryWriter.Write(CACHED_BYTES, 0, length);
     }
 }

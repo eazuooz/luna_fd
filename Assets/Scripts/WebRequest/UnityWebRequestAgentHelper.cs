@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -22,7 +22,7 @@ namespace UnityGameFramework.Runtime
     public class UnityWebRequestAgentHelper : WebRequestAgentHelperBase, IDisposable
     {
         private UnityWebRequest mUnityWebRequest = null;
-        private bool mDisposed = false;
+        private bool mbDisposed = false;
 
         private EventHandler<WebRequestAgentHelperCompleteEventArgs> mWebRequestAgentHelperCompleteEventHandler = null;
         private EventHandler<WebRequestAgentHelperErrorEventArgs> mWebRequestAgentHelperErrorEventHandler = null;
@@ -51,7 +51,7 @@ namespace UnityGameFramework.Runtime
             }
         }
 
-        public override void Request(string webRequestUri, object userData)
+        public override void Request(string webRequestURI, object userData)
         {
             if (mWebRequestAgentHelperCompleteEventHandler == null || mWebRequestAgentHelperErrorEventHandler == null)
             {
@@ -62,11 +62,11 @@ namespace UnityGameFramework.Runtime
             WWWFormInfo wwwFormInfo = (WWWFormInfo)userData;
             if (wwwFormInfo.WWWForm == null)
             {
-                mUnityWebRequest = UnityWebRequest.Get(webRequestUri);
+                mUnityWebRequest = UnityWebRequest.Get(webRequestURI);
             }
             else
             {
-                mUnityWebRequest = UnityWebRequest.Post(webRequestUri, wwwFormInfo.WWWForm);
+                mUnityWebRequest = UnityWebRequest.Post(webRequestURI, wwwFormInfo.WWWForm);
             }
 
 #if UNITY_2017_2_OR_NEWER
@@ -76,7 +76,7 @@ namespace UnityGameFramework.Runtime
 #endif
         }
 
-        public override void Request(string webRequestUri, byte[] postData, object userData)
+        public override void Request(string webRequestURI, byte[] postData, object userData)
         {
             if (mWebRequestAgentHelperCompleteEventHandler == null || mWebRequestAgentHelperErrorEventHandler == null)
             {
@@ -84,7 +84,7 @@ namespace UnityGameFramework.Runtime
                 return;
             }
 
-            mUnityWebRequest = UnityWebRequest.PostWwwForm(webRequestUri, Utility.Converter.GetString(postData));
+            mUnityWebRequest = UnityWebRequest.PostWwwForm(webRequestURI, Utility.Converter.GetString(postData));
 #if UNITY_2017_2_OR_NEWER
             mUnityWebRequest.SendWebRequest();
 #else
@@ -107,14 +107,14 @@ namespace UnityGameFramework.Runtime
             GC.SuppressFinalize(this);
         }
 
-        protected virtual void Dispose(bool disposing)
+        protected virtual void Dispose(bool bDisposing)
         {
-            if (mDisposed)
+            if (mbDisposed)
             {
                 return;
             }
 
-            if (disposing)
+            if (bDisposing)
             {
                 if (mUnityWebRequest != null)
                 {
@@ -123,7 +123,7 @@ namespace UnityGameFramework.Runtime
                 }
             }
 
-            mDisposed = true;
+            mbDisposed = true;
         }
 
         private void Update()
@@ -133,15 +133,15 @@ namespace UnityGameFramework.Runtime
                 return;
             }
 
-            bool isError = false;
+            bool bError = false;
 #if UNITY_2020_2_OR_NEWER
-            isError = mUnityWebRequest.result != UnityWebRequest.Result.Success;
+            bError = mUnityWebRequest.result != UnityWebRequest.Result.Success;
 #elif UNITY_2017_1_OR_NEWER
-            isError = mUnityWebRequest.isNetworkError || mUnityWebRequest.isHttpError;
+            bError = mUnityWebRequest.isNetworkError || mUnityWebRequest.isHttpError;
 #else
-            isError = mUnityWebRequest.isError;
+            bError = mUnityWebRequest.bError;
 #endif
-            if (isError)
+            if (bError)
             {
                 WebRequestAgentHelperErrorEventArgs webRequestAgentHelperErrorEventArgs = WebRequestAgentHelperErrorEventArgs.Create(mUnityWebRequest.error);
                 mWebRequestAgentHelperErrorEventHandler(this, webRequestAgentHelperErrorEventArgs);

@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -22,7 +22,7 @@ namespace UnityGameFramework.Runtime
         private sealed partial class RuntimeMemorySummaryWindow : ScrollableDebuggerWindowBase
         {
             private readonly List<Record> mRecords = new List<Record>();
-            private readonly Comparison<Record> mRecordComparer = RecordComparer;
+            private readonly Comparison<Record> mRecordComparer = recordComparer;
             private DateTime mSampleTime = DateTime.MinValue;
             private int mSampleCount = 0;
             private long mSampleSize = 0L;
@@ -34,7 +34,7 @@ namespace UnityGameFramework.Runtime
                 {
                     if (GUILayout.Button("Take Sample", GUILayout.Height(30f)))
                     {
-                        TakeSample();
+                        takeSample();
                     }
 
                     if (mSampleTime <= DateTime.MinValue)
@@ -68,7 +68,7 @@ namespace UnityGameFramework.Runtime
                 GUILayout.EndVertical();
             }
 
-            private void TakeSample()
+            private void takeSample()
             {
                 mRecords.Clear();
                 mSampleTime = DateTime.UtcNow;
@@ -111,7 +111,7 @@ namespace UnityGameFramework.Runtime
                 mRecords.Sort(mRecordComparer);
             }
 
-            private static int RecordComparer(Record a, Record b)
+            private static int recordComparer(Record a, Record b)
             {
                 int result = b.Size.CompareTo(a.Size);
                 if (result != 0)

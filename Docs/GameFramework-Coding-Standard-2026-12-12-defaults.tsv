@@ -1,0 +1,63 @@
+파일	줄	기존 선언	기본 인수 유지 사유
+Assets/Script/Contents/Data/UnitLogic.Combat.cs	66	public void SetAnimation(string name, bool bLoop = false)	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Contents/Data/UnitLogic.cs	444	public void AttackRecursive(GameObject striker, float damage, bool bCritical = false, bool bSkill = false, EDamageType damageType = EDamageType.NORMAL)	복수 선택 인수 또는 중간 인수를 생략하는 호출의 조합 유지
+Assets/Script/Contents/Data/UnitLogic.cs	615	public void TakePochiBarrier(float duration, float reflectFraction = 0f)	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Contents/Data/UnitLogic.cs	626	public void TakePochiBarrier_ForPlayer(float duration, float reduction = 0.5f)	외부 호출·인터페이스·Unity 리플렉션 진입점의 호출 계약
+Assets/Script/Contents/Data/UnitLogic.cs	700	public void TakeBerserkMode(float duration, float extraStatBonus = 0f)	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Contents/Data/UnitLogic.cs	764	public void TakeBeleifWaveMode(float duration, float attackBonus = 0.15f)	외부 호출·인터페이스·Unity 리플렉션 진입점의 호출 계약
+Assets/Script/Contents/Data/UnitLogic.cs	802	public void TakeSerenBlessingMode(float duration, float avoidanceBonus = 25f)	외부 호출·인터페이스·Unity 리플렉션 진입점의 호출 계약
+Assets/Script/Contents/Data/UnitLogic.cs	844	public void TakeLoneBlessingMode(float duration, float armourBonus = 1f)	외부 호출·인터페이스·Unity 리플렉션 진입점의 호출 계약
+Assets/Script/Contents/Defined.cs	75	public static int EffectCreate(GameObject prefab, GameObject target,	복수 선택 인수 또는 중간 인수를 생략하는 호출의 조합 유지
+Assets/Script/Contents/Object/ProjectileData.cs	28	public static ProjectileData Create(GameObject prefab, int attackerID, int targetID, Vector3 position,	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Contents/Player/PlayerAbilityController.cs	116	public bool TryUse(SkillData data, Vector3? targetPosition = null) => TryUse(data != null ? equipped(data.name) : null, targetPosition);	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Contents/Player/PlayerAbilityController.cs	128	public bool TryUse(PlayerSkillSnapshot data, Vector3? targetPosition = null)	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Contents/Player/PlayerAbilityController.cs	229	private UnitLogic[] allies(bool bTowers = false) => UnitLogic.ActiveUnits.Where(unit => living(unit) && unit.Data.RoundID == mOwner.Data.RoundID &&	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Contents/Player/PlayerAbilityController.cs	231	private UnitLogic[] enemies(bool bTowers = false) => UnitLogic.ActiveUnits.Where(unit => LunaCombat.IsInCombat(unit) && unit.Data.RoundID == mOwner.Data.RoundID &&	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Contents/Player/PlayerAbilityController.cs	334	private bool summon(PlayerSkillSnapshot skill, int count, float lifetime = 0f, bool bClone = false)	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Contents/Player/PlayerLoadoutSnapshot.cs	38	internal PlayerSkillSnapshot(SkillData source, int equipmentAttackBonusPoints = 0)	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Contents/Skill/HeroUnitLogic.cs	112	protected int SpawnSummon(GameObject prefab, Vector3 position, Action<UnitData> configure = null, GameObject effect = null)	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Contents/StageAndDungeon/LunaGame.cs	229	protected int Show<T>(GameObject prefab, LunaEntityData data, Action<T> shown = null) where T : EntityLogicBase	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Contents/StageAndDungeon/LunaGame.cs	271	public int SpawnUnit(GameObject prefab, Vector3 position, EUnitSpawnMode mode = EUnitSpawnMode.Battle, int level = 0,	복수 선택 인수 또는 중간 인수를 생략하는 호출의 조합 유지
+Assets/Script/Contents/StageAndDungeon/LunaGame.cs	289	protected void SpawnFormation(LunaStageWaveRow wave, Vector3 anchor, EUnitSpawnMode mode, int levelBonus = 0,	복수 선택 인수 또는 중간 인수를 생략하는 호출의 조합 유지
+Assets/Script/Contents/StageAndDungeon/LunaGame.cs	320	protected int SpawnBackdrop(GameObject prefab, Vector3 position, Action<LunaStageBackdropLogic> shown = null)	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Contents/StageAndDungeon/LunaGame.cs	327	"protected int SpawnEffect(string resource, Vector3 position, float lifetime, string animation = ""normal"", bool bLoop = false)"	복수 선택 인수 또는 중간 인수를 생략하는 호출의 조합 유지
+Assets/Script/Contents/StageAndDungeon/LunaGame.cs	381	protected void Finish(bool bWon, EEndReason reason = EEndReason.PlayerDefeated)	제네릭·확장 메서드·특성 또는 특수한 바인딩이 있는 메서드
+Assets/Script/Contents/StageAndDungeon/LunaGame.cs	710	protected void SpawnReward(LunaStageRewardRow reward, Vector3 position, bool bScatter = true, int count = 1)	복수 선택 인수 또는 중간 인수를 생략하는 호출의 조합 유지
+Assets/Script/Data/ObjectData.cs	116	public int GetCurrentLevelHP_Value(float coefficient = 1.0f)	제네릭·확장 메서드·특성 또는 특수한 바인딩이 있는 메서드
+Assets/Script/Data/ObjectData.cs	120	public int GetCurrentLevelMP_Value(float coefficient = 1.0f)	외부 호출·인터페이스·Unity 리플렉션 진입점의 호출 계약
+Assets/Script/Data/ObjectData.cs	124	public int GetCurrentLevelStamina_Value(float coefficient = 1.0f)	외부 호출·인터페이스·Unity 리플렉션 진입점의 호출 계약
+Assets/Script/Data/ObjectData.cs	128	public float GetAttackOnceBySecond_Value(float coefficient = 1.0f)	외부 호출·인터페이스·Unity 리플렉션 진입점의 호출 계약
+Assets/Script/Data/ObjectData.cs	132	public float GetMoveSpeed_Value(float coefficient = 1.0f)	외부 호출·인터페이스·Unity 리플렉션 진입점의 호출 계약
+Assets/Script/Data/ObjectData.cs	153	public float GetArmour_Value(float coefficient = 1.0f)	외부 호출·인터페이스·Unity 리플렉션 진입점의 호출 계약
+Assets/Script/Data/ObjectData.cs	157	public int GetArmour_ValueInt(float coefficient = 1.0f)	외부 호출·인터페이스·Unity 리플렉션 진입점의 호출 계약
+Assets/Script/Data/ObjectData.cs	161	public int GetAttackDamage_Value(float coefficient = 1.0f)	외부 호출·인터페이스·Unity 리플렉션 진입점의 호출 계약
+Assets/Script/Data/ObjectData.cs	165	public float GetSkillResistance_Value(float coefficient = 1.0f)	외부 호출·인터페이스·Unity 리플렉션 진입점의 호출 계약
+Assets/Script/Data/ObjectData.cs	169	public float GetSkillDamage_Value(float coefficient = 1.0f)	외부 호출·인터페이스·Unity 리플렉션 진입점의 호출 계약
+Assets/Script/Data/ObjectData.cs	173	public float GetAttackRange_Value(float coefficient = 1.0f)	외부 호출·인터페이스·Unity 리플렉션 진입점의 호출 계약
+Assets/Script/Data/ObjectData.cs	177	public int GetResultSkillAtt_Value(float coefficient = 1.0f)	외부 호출·인터페이스·Unity 리플렉션 진입점의 호출 계약
+Assets/Script/Data/ObjectData.cs	182	public float GetResultMoveSpeed_Value(float coefficient = 1.0f)	외부 호출·인터페이스·Unity 리플렉션 진입점의 호출 계약
+Assets/Script/Data/ObjectData.cs	187	public float GetAddedMoveSpeed(float coefficient = 1.0f)	외부 호출·인터페이스·Unity 리플렉션 진입점의 호출 계약
+Assets/Script/Data/ObjectData.cs	192	public float GetAddedLevelUpMoveSpeed(float coefficient = 1.0f)	외부 호출·인터페이스·Unity 리플렉션 진입점의 호출 계약
+Assets/Script/Revival/LunaNativeValidation.HeroSchedules.cs	143	private static UnitLogic[] scheduledChildren(HeroFixture fixture, GameObject prefab = null)	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Revival/LunaNativeValidation.HeroSchedules.cs	183	private IEnumerator scheduleWait(HeroFixture fixture, float seconds, Action<float> sample = null)	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Revival/LunaNativeValidation.Heroes.cs	169	private IEnumerator heroContracts(bool bReuseSweep = false)	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Revival/LunaNativeValidation.Offscreen.cs	21	private Texture2D captureOffscreen(int width, int height, System.Action<int, int> measureUi = null)	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Revival/LunaRuntimeData.cs	60	internal static void ReleaseRuntimeAssets(bool bImmediate = false)	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Revival/LunaRuntimeData.cs	86	internal static void Shutdown(bool bImmediate = false)	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Runtime/Entity/EffectData.cs	13	public static EffectData Create(Vector3 position, int ownerID = 0, bool bAttach = false, int roundID = 0)	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Runtime/Entity/LootData.cs	11	public static LootData Create(int itemID, int count, Vector3 position, bool bBoss = false, int roundID = 0)	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Runtime/Entity/LunaEffects.cs	7	public static int Show(GameObject prefab, Vector3 position, int ownerID = 0, bool bAttach = false, int roundID = 0)	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Runtime/Entity/LunaEffects.cs	27	public static int ShowDamageText(GameObject prefab, int ownerID, float value, bool bCritical = false, bool bRecovery = false)	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Runtime/Entity/LunaSpawn.cs	150	public static int Show<T>(GameObject prefab, LunaEntityData data, Action<T> shown = null, Action<string> failed = null) where T : EntityLogicBase	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Runtime/Entity/UnitView.cs	44	public float GetFloat(string key, float fallback = 0f)	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Runtime/Entity/UnitView.cs	56	public bool GetBool(string key, bool bFallback = false) => GetFloat(key, bFallback ? 1f : 0f) != 0f;	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Runtime/Entity/UnitView.cs	57	"public string GetText(string key, string fallback = """")"	외부 호출·인터페이스·Unity 리플렉션 진입점의 호출 계약
+Assets/Script/Runtime/LunaBootstrap.cs	179	public static void Quit(int exitCode = 0)	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Runtime/LunaScenes.cs	56	public static void FadeIn(float seconds, Action completed = null) => LunaBootstrap.Fade(1f, seconds, completed);	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Runtime/LunaScenes.cs	57	public static void FadeOut(float seconds, Action completed = null) => LunaBootstrap.Fade(0f, seconds, completed);	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Runtime/LunaSession.cs	135	"public string CurrentStageLevelString(string prefix = """") => prefix + CampaignFloor(CurrentStageName).ToString(CultureInfo.InvariantCulture) + ""층"";"	외부 호출·인터페이스·Unity 리플렉션 진입점의 호출 계약
+Assets/Script/Runtime/LunaUIPresentation.cs	23	public static Image Panel(Transform parent, string name, Vector2 position, Vector2 size, Color color, bool bBorder = true)	외부 호출·인터페이스·Unity 리플렉션 진입점의 호출 계약
+Assets/Script/Runtime/LunaUIPresentation.cs	37	public static Text Label(Transform parent, string name, string value, Vector2 position, Vector2 size, int fontSize = 20, TextAnchor alignment = TextAnchor.MiddleLeft)	복수 선택 인수 또는 중간 인수를 생략하는 호출의 조합 유지
+Assets/Script/Runtime/LunaUIPresentation.cs	49	public static Button Button(Transform parent, string name, string caption, Vector2 position, Vector2 size, Action click, bool bPrimary = false)	표준이 허용하는 null, false, 0 기본값
+Assets/Script/Runtime/LunaUIViews.cs	18	internal static void ReleaseRuntimeSprites(bool bImmediate = false)	표준이 허용하는 null, false, 0 기본값
+Assets/Script/UI/UIScreen/UICharacterButton.cs	114	public void SetBGImageInfo(int fontSize = 20)	외부 호출·인터페이스·Unity 리플렉션 진입점의 호출 계약

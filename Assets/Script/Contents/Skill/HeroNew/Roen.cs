@@ -6,17 +6,25 @@ using UnityEngine;
 public class Roen : HeroUnitLogic
 {
     //public GameObject skillEffect => View.GetPrefab("skillEffect");
-    public AudioClip skillSound => View.GetSound("skillSound");
+    public AudioClip skillSound => View.GetSoundOrNull("skillSound");
 
 
-    
+
 
     protected override void OnUpdate(float elapsed, float realElapsed)
     {
-        if (Data == null || IsHiding) return;
-        if (!LunaCombat.IsInCombat(this)) { base.OnUpdate(elapsed, realElapsed); return; }
+        if (Data == null || IsHiding)
+        {
+            return;
+        }
 
-        if (status.unitState.IsLobbyMove == true)
+        if (!LunaCombat.IsInCombat(this))
+        {
+            base.OnUpdate(elapsed, realElapsed);
+            return;
+        }
+
+        if (status.unitState.bIsLobbyMove == true)
         {
             return;
         }
@@ -26,7 +34,7 @@ public class Roen : HeroUnitLogic
 
     public override void STAR1()
     {
-        status.unitState.IsTargetingSkill = false;
+        status.unitState.bIsTargetingSkill = false;
     }
 
     public override void STAR3()

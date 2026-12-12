@@ -7,7 +7,7 @@ using Spine;
 
 public class SpineRenderer
 {
-    public class SpineInfo 
+    public class SpineInfo
     {
         public SkeletonAnimation skeletonAnimation = null;
         public Transform animationTransform = null;
@@ -23,64 +23,103 @@ public class SpineRenderer
     public delegate void DelegateComplete(string animationName);
     public event DelegateComplete eventComplete;
 
-    private SpineInfo spineInfo = new SpineInfo();
+    private readonly SpineInfo mSpineInfo = new SpineInfo();
 
     public bool Init(GameObject gameObject)
     {
         if (gameObject == null)
+        {
             return false;
+        }
 
-        spineInfo.skeletonAnimation = gameObject.GetComponent<SkeletonAnimation>();
-        if (spineInfo.skeletonAnimation == null)
+        mSpineInfo.skeletonAnimation = gameObject.GetComponent<SkeletonAnimation>();
+        if (mSpineInfo.skeletonAnimation == null)
+        {
             return false;
+        }
 
-        spineInfo.animationTransform = spineInfo.skeletonAnimation.transform;
-        if (spineInfo.animationTransform == null)
+        mSpineInfo.animationTransform = mSpineInfo.skeletonAnimation.transform;
+        if (mSpineInfo.animationTransform == null)
+        {
             return false;
+        }
 
-        spineInfo.animationState = spineInfo.skeletonAnimation.state;
-        if (spineInfo.animationState == null)
+        mSpineInfo.animationState = mSpineInfo.skeletonAnimation.state;
+        if (mSpineInfo.animationState == null)
+        {
             return false;
+        }
 
-        spineInfo.skeleton = spineInfo.skeletonAnimation.skeleton;
-        if (spineInfo.skeleton == null)
+        mSpineInfo.skeleton = mSpineInfo.skeletonAnimation.skeleton;
+        if (mSpineInfo.skeleton == null)
+        {
             return false;
+        }
 
-        spineInfo.skeletonData = spineInfo.skeleton.Data;
-        if (spineInfo.skeletonData == null)
+        mSpineInfo.skeletonData = mSpineInfo.skeleton.Data;
+        if (mSpineInfo.skeletonData == null)
+        {
             return false;
+        }
 
-
-        spineInfo.animationState.Event += OnEvent;
+        mSpineInfo.animationState.Event += onEvent;
         //spineInfo.animationState.Start += OnStart;
-        spineInfo.animationState.Complete += OnComplete;
+        mSpineInfo.animationState.Complete += onComplete;
 
         return true;
     }
 
 
-    private void OnEvent(TrackEntry trackEntry, Spine.Event spineEvent)
+    private void onEvent(TrackEntry trackEntry, Spine.Event spineEvent)
     {
-        if (eventMain == null) return;
-        if (null == spineEvent) return;
-        if (trackEntry != spineInfo.trackEntry) return;
+        if (eventMain == null)
+        {
+            return;
+        }
+
+        if (null == spineEvent)
+        {
+            return;
+        }
+
+        if (trackEntry != mSpineInfo.trackEntry)
+        {
+            return;
+        }
 
         EventData eventData = spineEvent.Data;
-        if (null == eventData) return;
+        if (null == eventData)
+        {
+            return;
+        }
 
         eventMain(eventData.Name, spineEvent.Int);
     }
 
-    private void OnComplete(TrackEntry trackEntry)
+    private void onComplete(TrackEntry trackEntry)
     {
-        if (null == eventComplete) return;
-        if (null == trackEntry) return;
-        if (trackEntry != spineInfo.trackEntry) return;
+        if (null == eventComplete)
+        {
+            return;
+        }
+
+        if (null == trackEntry)
+        {
+            return;
+        }
+
+        if (trackEntry != mSpineInfo.trackEntry)
+        {
+            return;
+        }
 
         Spine.Animation animation = trackEntry.Animation;
-        if (null == animation) return;
+        if (null == animation)
+        {
+            return;
+        }
 
         eventComplete(animation.Name);
-        spineInfo.trackEntry = null;
+        mSpineInfo.trackEntry = null;
     }
 }

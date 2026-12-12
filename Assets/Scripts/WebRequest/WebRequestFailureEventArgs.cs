@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -14,31 +14,31 @@ namespace UnityGameFramework.Runtime
 {
     public sealed class WebRequestFailureEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(WebRequestFailureEventArgs).GetHashCode();
+        public static readonly int EVENT_ID = typeof(WebRequestFailureEventArgs).GetHashCode();
 
         public WebRequestFailureEventArgs()
         {
-            SerialId = 0;
-            WebRequestUri = null;
+            SerialID = 0;
+            WebRequestURI = null;
             ErrorMessage = null;
             UserData = null;
         }
 
-        public override int Id
+        public override int ID
         {
             get
             {
-                return EventId;
+                return EVENT_ID;
             }
         }
 
-        public int SerialId
+        public int SerialID
         {
             get;
             private set;
         }
 
-        public string WebRequestUri
+        public string WebRequestURI
         {
             get;
             private set;
@@ -60,8 +60,8 @@ namespace UnityGameFramework.Runtime
         {
             WWWFormInfo wwwFormInfo = (WWWFormInfo)e.UserData;
             WebRequestFailureEventArgs webRequestFailureEventArgs = ReferencePool.Acquire<WebRequestFailureEventArgs>();
-            webRequestFailureEventArgs.SerialId = e.SerialId;
-            webRequestFailureEventArgs.WebRequestUri = e.WebRequestUri;
+            webRequestFailureEventArgs.SerialID = e.SerialID;
+            webRequestFailureEventArgs.WebRequestURI = e.WebRequestURI;
             webRequestFailureEventArgs.ErrorMessage = e.ErrorMessage;
             webRequestFailureEventArgs.UserData = wwwFormInfo.UserData;
             ReferencePool.Release(wwwFormInfo);
@@ -70,8 +70,8 @@ namespace UnityGameFramework.Runtime
 
         public override void Clear()
         {
-            SerialId = 0;
-            WebRequestUri = null;
+            SerialID = 0;
+            WebRequestURI = null;
             ErrorMessage = null;
             UserData = null;
         }

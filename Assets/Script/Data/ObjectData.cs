@@ -15,24 +15,24 @@ public class ObjectData : ScriptableObject
     #region save data
     [Header("SaveData")]
     public string engName = "";
-    public string UnitName = "ÀÌ¸§";
+    public string UnitName = "ï¿½Ì¸ï¿½";
     public int Level = 1;
     public int moveSpeedLevel = 1;
     public int cardCount = 99;
-    public eUltState ultState = eUltState.STAR1;
+    public EUltState ultState = EUltState.STAR1;
     public char cardLevel = 'D';
     [Space(15.0f)]
     #endregion
 
     #region basic info
     [Header("CharacterInfo")]
-    public eHitPriority hitPriority = eHitPriority.NORMAL;
+    public EHitPriority hitPriority = EHitPriority.NORMAL;
     public Sprite profilePicture;
     public Sprite minimapPicture;
     public Sprite illustPicture;
     public Sprite cardPicture;
     public Sprite skillIcon;
-    public string illustName = "ÀÏ·¯½ºÆ® ÀÌ¸§";
+    public string illustName = "ï¿½Ï·ï¿½ï¿½ï¿½Æ® ï¿½Ì¸ï¿½";
     [Multiline] public string skillName = "";
     [Multiline] public string skillStr = "";
     [Multiline] public string start3 = "";
@@ -44,9 +44,9 @@ public class ObjectData : ScriptableObject
 
     #region type info
     [Header("CharacterType")]
-    public eUnitSide UnitSide;
-    public eUnitType UnitType;
-    public eUnitAttackType UnitAttackType;
+    public EUnitSide UnitSide;
+    public EUnitType UnitType;
+    public EUnitAttackType UnitAttackType;
 
     public bool TypeLunaPlayer = false;
     public bool TypeSuperArmour = false;
@@ -70,8 +70,8 @@ public class ObjectData : ScriptableObject
     public float SkillDamage = 100.0f;
     public float AttackRange = 0.0f;
     public float SpawnDelayTime = 2.0f;
-    public float CriticalMultiples = 1.0f;  //Ä¡¸íÅ¸¹è¼ö Ä¡¸íÅ¸½Ã °ö¿¬»ê
-    public int CriticalProbability = 0;   //¹éºÐÀ§ 100ÀÏ¶§ ÃÖ´ë
+    public float CriticalMultiples = 1.0f;  //Ä¡ï¿½ï¿½Å¸ï¿½ï¿½ï¿½ Ä¡ï¿½ï¿½Å¸ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+    public int CriticalProbability = 0;   //ï¿½ï¿½ï¿½ï¿½ï¿½ 100ï¿½Ï¶ï¿½ ï¿½Ö´ï¿½
 
     [Space(10.0f)]
     public float LevelUpHpPoint = 0.0f;
@@ -86,13 +86,16 @@ public class ObjectData : ScriptableObject
 
     #region subject
     /// <summary>
-    /// °­È­ ¶Ç´Â ·¹º§¾÷ °üÂûÀÚµé¿¡°Ô Noti¸¦ ÇÏ±â À§ÇÑ subject
+    /// ï¿½ï¿½È­ ï¿½Ç´ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Úµé¿¡ï¿½ï¿½ Notiï¿½ï¿½ ï¿½Ï±ï¿½ ï¿½ï¿½ï¿½ï¿½ subject
     /// </summary>
     [field: System.NonSerialized] public event System.Action<ObjectData> Changed;
     public void NotifyChanged() => Changed?.Invoke(this);
     public void RankUp()
     {
-        if (ultState < eUltState.ULT2) ultState += 1;
+        if (ultState < EUltState.ULT2)
+        {
+            ultState += 1;
+        }
 
         NotifyChanged();
     }
@@ -106,25 +109,25 @@ public class ObjectData : ScriptableObject
 
     #endregion
 
-    private static float Factor(float value) => float.IsNaN(value) || float.IsInfinity(value) ? 1f : Mathf.Max(0f, value);
+    private static float factor(float value) => float.IsNaN(value) || float.IsInfinity(value) ? 1f : Mathf.Max(0f, value);
 
     #region GETSTAT
 
     public int GetCurrentLevelHP_Value(float coefficient = 1.0f)
     {
-        return Mathf.Max(0, (int)((Hp + LevelUpHpPoint * Mathf.Max(0, Level - 1)) * Factor(coefficient)));
+        return Mathf.Max(0, (int)((Hp + LevelUpHpPoint * Mathf.Max(0, Level - 1)) * factor(coefficient)));
     }
     public int GetCurrentLevelMP_Value(float coefficient = 1.0f)
     {
-        return Mathf.Max(0, (int)(Mp * Factor(coefficient)));
+        return Mathf.Max(0, (int)(Mp * factor(coefficient)));
     }
     public int GetCurrentLevelStamina_Value(float coefficient = 1.0f)
     {
-        return Stamina > 0f ? Mathf.Max(1, Mathf.CeilToInt(Stamina * Factor(coefficient))) : 0;
+        return Stamina > 0f ? Mathf.Max(1, Mathf.CeilToInt(Stamina * factor(coefficient))) : 0;
     }
     public float GetAttackOnceBySecond_Value(float coefficient = 1.0f)
     {
-        return 1f / Mathf.Max(0.0001f, AttackOnceBySecondValue * Factor(coefficient));
+        return 1f / Mathf.Max(0.0001f, AttackOnceBySecondValue * factor(coefficient));
     }
     public float GetMoveSpeed_Value(float coefficient = 1.0f)
     {
@@ -132,24 +135,24 @@ public class ObjectData : ScriptableObject
 
         if (TypeLunaPlayer)
         {
-            int lunaMoveSpeedLevel 
+            int lunaMoveSpeedLevel
                 = (LunaDataTable.Instance.playerData.LunaMoveSpeedLevel);
-            resultMoveSpeed += (Defined.AddMoveSpeedValue * lunaMoveSpeedLevel);
+            resultMoveSpeed += (Defined.ADD_MOVE_SPEED_VALUE * lunaMoveSpeedLevel);
         }
-        else if (UnitType == eUnitType.Soldier 
-                || UnitType == eUnitType.Hero)
+        else if (UnitType == EUnitType.Soldier
+                || UnitType == EUnitType.Hero)
         {
-            int unitMoveSpeedLevel 
+            int unitMoveSpeedLevel
                 = (LunaDataTable.Instance.playerData.UnitMoveSpeedLevel);
-            resultMoveSpeed += (Defined.AddMoveSpeedValue * unitMoveSpeedLevel);
+            resultMoveSpeed += (Defined.ADD_MOVE_SPEED_VALUE * unitMoveSpeedLevel);
         }
 
-        resultMoveSpeed *= Factor(coefficient) * (UnitSide == eUnitSide.Enemy ? -1.0f : 1.0f);
+        resultMoveSpeed *= factor(coefficient) * (UnitSide == EUnitSide.Enemy ? -1.0f : 1.0f);
         return resultMoveSpeed;
     }
     public float GetArmour_Value(float coefficient = 1.0f)
     {
-        return Mathf.Max(0f, (Armour + Mathf.Max(0, Level - 1) * LevelUpArmourPoint) * Factor(coefficient));
+        return Mathf.Max(0f, (Armour + Mathf.Max(0, Level - 1) * LevelUpArmourPoint) * factor(coefficient));
     }
     public int GetArmour_ValueInt(float coefficient = 1.0f)
     {
@@ -157,11 +160,11 @@ public class ObjectData : ScriptableObject
     }
     public int GetAttackDamage_Value(float coefficient = 1.0f)
     {
-        return Mathf.Max(0, (int)((AttackDamage + LevelUpAttPoint * Mathf.Max(0, Level - 1)) * Factor(coefficient)));
+        return Mathf.Max(0, (int)((AttackDamage + LevelUpAttPoint * Mathf.Max(0, Level - 1)) * factor(coefficient)));
     }
     public float GetSkillResistance_Value(float coefficient = 1.0f)
     {
-        return Mathf.Max(0f, SkillResistance * Factor(coefficient));
+        return Mathf.Max(0f, SkillResistance * factor(coefficient));
     }
     public float GetSkillDamage_Value(float coefficient = 1.0f)
     {
@@ -169,16 +172,16 @@ public class ObjectData : ScriptableObject
     }
     public float GetAttackRange_Value(float coefficient = 1.0f)
     {
-        return Mathf.Max(0f, AttackRange * Random.Range(0.8f, 1.2f) * Factor(coefficient));
+        return Mathf.Max(0f, AttackRange * Random.Range(0.8f, 1.2f) * factor(coefficient));
     }
     public int GetResultSkillAtt_Value(float coefficient = 1.0f)
     {
-        return Mathf.Max(0, (int)((SkillDamage + LevelUpSkillDamage * Mathf.Max(0, Level - 1)) * Factor(coefficient)));
+        return Mathf.Max(0, (int)((SkillDamage + LevelUpSkillDamage * Mathf.Max(0, Level - 1)) * factor(coefficient)));
     }
 
     public float GetResultMoveSpeed_Value(float coefficient = 1.0f)
     {
-        return (MoveSpeed + LevelUpMoveSpeed * Mathf.Max(0, moveSpeedLevel - 1)) * Factor(coefficient);
+        return (MoveSpeed + LevelUpMoveSpeed * Mathf.Max(0, moveSpeedLevel - 1)) * factor(coefficient);
     }
 
     public float GetAddedMoveSpeed(float coefficient = 1.0f)

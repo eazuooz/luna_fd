@@ -1,7 +1,7 @@
-//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+﻿//------------------------------------------------------------
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -14,7 +14,7 @@ namespace UnityGameFramework.Editor
 {
     internal static class Type
     {
-        private static readonly string[] RuntimeAssemblyNames =
+        private static readonly string[] RUNTIME_ASSEMBLY_NAMES =
         {
 #if UNITY_2017_3_OR_NEWER
             "UnityGameFramework.Runtime",
@@ -22,7 +22,7 @@ namespace UnityGameFramework.Editor
             "Assembly-CSharp",
         };
 
-        private static readonly string[] RuntimeOrEditorAssemblyNames =
+        private static readonly string[] RUNTIME_OR_EDITOR_ASSEMBLY_NAMES =
         {
 #if UNITY_2017_3_OR_NEWER
             "UnityGameFramework.Runtime",
@@ -34,7 +34,7 @@ namespace UnityGameFramework.Editor
             "Assembly-CSharp-Editor",
         };
 
-        internal static string GetConfigurationPath<T>() where T : ConfigPathAttribute
+        internal static string GetConfigurationPathOrNull<T>() where T : ConfigPathAttribute
         {
             foreach (System.Type type in Utility.Assembly.GetTypes())
             {
@@ -65,15 +65,15 @@ namespace UnityGameFramework.Editor
 
         internal static string[] GetRuntimeTypeNames(System.Type typeBase)
         {
-            return GetTypeNames(typeBase, RuntimeAssemblyNames);
+            return getTypeNames(typeBase, RUNTIME_ASSEMBLY_NAMES);
         }
 
         internal static string[] GetRuntimeOrEditorTypeNames(System.Type typeBase)
         {
-            return GetTypeNames(typeBase, RuntimeOrEditorAssemblyNames);
+            return getTypeNames(typeBase, RUNTIME_OR_EDITOR_ASSEMBLY_NAMES);
         }
 
-        private static string[] GetTypeNames(System.Type typeBase, string[] assemblyNames)
+        private static string[] getTypeNames(System.Type typeBase, string[] assemblyNames)
         {
             List<string> typeNames = new List<string>();
             foreach (string assemblyName in assemblyNames)

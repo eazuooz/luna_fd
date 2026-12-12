@@ -80,32 +80,32 @@ public static class LunaAssetRepair
         checks.Add("All seven authored player skins bind to native PlayerLogic and its player FSM.");
         // Edit-mode audit must not construct runtime modules whose helpers are installed in Start.
         // Parse the exact production IDataRow classes and validate all links without global state.
-        var stages = ReadRows<LunaStageRow>("Stages", LunaStageRow.Header);
-        var waves = ReadRows<LunaStageWaveRow>("StageWaves", LunaStageWaveRow.Header);
-        var rewards = ReadRows<LunaStageRewardRow>("StageRewards", LunaStageRewardRow.Header);
+        var stages = ReadRows<LunaStageRow>("Stages", LunaStageRow.HEADER);
+        var waves = ReadRows<LunaStageWaveRow>("StageWaves", LunaStageWaveRow.HEADER);
+        var rewards = ReadRows<LunaStageRewardRow>("StageRewards", LunaStageRewardRow.HEADER);
         var stageKeys = new Dictionary<string, LunaStageRow>(StringComparer.Ordinal);
-        var stageIds = new HashSet<int>(stages.Select(row => row.Id));
+        var stageIds = new HashSet<int>(stages.Select(row => row.ID));
         foreach (var row in stages)
         {
             if (stageKeys.ContainsKey(row.Key)) throw new InvalidDataException("Duplicate stage key " + row.Key);
             stageKeys.Add(row.Key, row);
             LunaStageTables.RequireAsset<GameObject>(row.Background);
-            if (row.Kind == LunaStageKind.Basic)
+            if (row.Kind == ELunaStageKind.Basic)
             {
                 LunaStageTables.RequireAsset<GameObject>(row.AllyTower);
                 LunaStageTables.RequireAsset<GameObject>(row.EnemyTower);
             }
-            if (row.Kind == LunaStageKind.Boss) LunaStageTables.RequireAsset<GameObject>(row.Boss);
-            LunaStageTables.ValidateWavePlan(row, waves.Where(wave => wave.StageId == row.Id));
+            if (row.Kind == ELunaStageKind.Boss) LunaStageTables.RequireAsset<GameObject>(row.Boss);
+            LunaStageTables.ValidateWavePlan(row, waves.Where(wave => wave.StageID == row.ID));
         }
         foreach (var row in waves)
         {
-            if (!stageIds.Contains(row.StageId)) throw new InvalidDataException("Wave references a missing stage: " + row.Id);
+            if (!stageIds.Contains(row.StageID)) throw new InvalidDataException("Wave references a missing stage: " + row.ID);
             LunaStageTables.RequireAsset<GameObject>(row.Prefab);
         }
         foreach (var row in rewards)
         {
-            if (!stageIds.Contains(row.StageId)) throw new InvalidDataException("Reward references a missing stage: " + row.Id);
+            if (!stageIds.Contains(row.StageID)) throw new InvalidDataException("Reward references a missing stage: " + row.ID);
             LunaStageTables.RequireAsset<ItemData>(row.Item);
         }
         var definitionKeys = new HashSet<string>(StringComparer.Ordinal);
@@ -123,7 +123,7 @@ public static class LunaAssetRepair
             }
         if (stageCount != stages.Count) throw new InvalidDataException("Stage definitions and CSV table rows differ.");
         checks.Add(stageCount + " stage definitions, " + waves.Count + " wave rows and " + rewards.Count + " reward rows passed production IDataRow parsers, uniqueness and asset/reference checks without starting runtime modules.");
-        var unitCsv = Resources.Load<TextAsset>(LunaUnitBalance.ResourceName);
+        var unitCsv = Resources.Load<TextAsset>(LunaUnitBalance.RESOURCE_NAME);
         if (unitCsv == null) throw new InvalidDataException("Unit balance CSV is missing.");
         var unitRows = LunaUnitBalanceRow.ParseDocument(unitCsv.text);
         var unitSources = new HashSet<ObjectData>();
@@ -139,7 +139,7 @@ public static class LunaAssetRepair
             if (!parameterKeys.Add(row.Key + "/" + row.Parameter)) throw new InvalidDataException("Duplicate entity parameter: " + row.Key + "/" + row.Parameter);
         checks.Add(unitRows.Count + " unit balance rows and " + parameters.Count + " entity parameter rows passed production parsers and identity/key validation.");
         LunaSkillBalanceExporter.ValidateTable();
-        var skillRows = LunaSkillBalanceRow.ParseDocument(File.ReadAllText(LunaSkillBalance.CsvAssetPath));
+        var skillRows = LunaSkillBalanceRow.ParseDocument(File.ReadAllText(LunaSkillBalance.CSV_ASSET_PATH));
         checks.Add(skillRows.Count + " active-skill/equipment balance rows passed the production parser and complete source GUID/Resources coverage; art references and saved levels remain separate.");
         var framework = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Luna/GameFramework.prefab");
         if (framework == null) throw new InvalidDataException("Supplied GameFramework prefab is missing.");
@@ -161,7 +161,7 @@ public static class LunaAssetRepair
         for (int i = 1; i < records.Count; i++)
         {
             var row = new T();
-            if (!row.ParseDataRow(LunaCsv.WriteRow(records[i]), null) || !ids.Add(row.Id)) throw new InvalidDataException("Rejected or duplicate " + name + " row " + i);
+            if (!row.ParseDataRow(LunaCsv.WriteRow(records[i]), null) || !ids.Add(row.ID)) throw new InvalidDataException("Rejected or duplicate " + name + " row " + i);
             rows.Add(row);
         }
         return rows;

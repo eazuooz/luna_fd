@@ -7,16 +7,16 @@ using Spine.Unity;
 public class Asmo : EnemySkillLogic
 {
 
-    public GameObject skillEffect => View.GetPrefab("skillEffect");
+    public GameObject skillEffect => View.GetPrefabOrNull("skillEffect");
 
     // Start is called before the first frame update
     protected override void ConfigureUnitForSpawn()
     {
-        status.unitState.IsTargetingSkill = false;
+        status.unitState.bIsTargetingSkill = false;
     }
 
     // Update is called once per frame
-    
+
 
     protected override void ExecuteSkill()
     {
@@ -26,9 +26,9 @@ public class Asmo : EnemySkillLogic
 
         IdentifyFunc.PickingUnits((unit) =>
         {
-            Defined.EffectCreate(skillEffect, unit, Defined.eEffectPosition.UNDERFEET);
+            Defined.EffectCreate(skillEffect, unit, Defined.EEffectPosition.UNDERFEET);
 
-            UnitLogic.From(unit).Attack(gameObject, Damage, false, true);
+            UnitLogic.From(unit).AttackRecursive(gameObject, Damage, false, true);
             UnitLogic.From(unit).TakeStun(1.0f);
             UnitLogic.From(unit).TakeNuckbackMovement();
 

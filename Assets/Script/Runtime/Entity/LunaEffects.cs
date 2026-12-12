@@ -4,26 +4,41 @@ namespace Luna.Gameplay
 {
     public static class LunaEffects
     {
-        public static int Show(GameObject prefab, Vector3 position, int ownerId = 0, bool attach = false, int roundId = 0)
+        public static int Show(GameObject prefab, Vector3 position, int ownerID = 0, bool bAttach = false, int roundID = 0)
         {
-            if (prefab == null) return 0;
-            var data = EffectData.Create(position, ownerId, attach, roundId);
+            if (prefab == null)
+            {
+                return 0;
+            }
+
+            EffectData data = EffectData.Create(position, ownerID, bAttach, roundID);
             data.Rotation = prefab.transform.rotation;
             return LunaSpawn.Show<EffectLogic>(prefab, data);
         }
-        public static int ShowHealthBar(GameObject prefab, int ownerId, Vector3 position)
+        public static int ShowHealthBar(GameObject prefab, int ownerID, Vector3 position)
         {
-            if (prefab == null) return 0;
-            return LunaSpawn.Show<HealthBarLogic>(prefab, HealthBarData.Create(ownerId, position));
+            if (prefab == null)
+            {
+                return 0;
+            }
+
+            return LunaSpawn.Show<HealthBarLogic>(prefab, HealthBarData.Create(ownerID, position));
         }
-        public static int ShowDamageText(GameObject prefab, int ownerId, float value, bool critical = false, bool recovery = false)
+        public static int ShowDamageText(GameObject prefab, int ownerID, float value, bool bCritical = false, bool bRecovery = false)
         {
-            var owner = LunaSpawn.Find<EntityLogicBase>(ownerId);
-            if (prefab == null || owner == null) return 0;
-            var data = LunaEntityData.Create<DamageTextData>();
-            data.OwnerId = ownerId; data.RoundId = owner.SpawnData.RoundId;
+            EntityLogicBase owner = LunaSpawn.FindOrNull<EntityLogicBase>(ownerID);
+            if (prefab == null || owner == null)
+            {
+                return 0;
+            }
+
+            DamageTextData data = LunaEntityData.Create<DamageTextData>();
+            data.OwnerID = ownerID;
+            data.RoundID = owner.SpawnData.RoundID;
             data.Position = owner.CachedTransform.position + Vector3.up;
-            data.Value = value; data.Critical = critical; data.Recovery = recovery;
+            data.Value = value;
+            data.bCritical = bCritical;
+            data.bRecovery = bRecovery;
             return LunaSpawn.Show<DamageTextLogic>(prefab, data);
         }
     }

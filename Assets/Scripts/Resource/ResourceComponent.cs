@@ -1,7 +1,9 @@
 //------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
+// Homepage: https://www.yamyamcoding.com/
+// Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
 
 using GameFramework.Resource;
@@ -23,20 +25,21 @@ namespace UnityGameFramework.Runtime
         private float mMaxUnloadUnusedAssetsInterval = 300f;
 
         private float mLastUnloadUnusedAssetsOperationElapseSeconds = 0f;
-        private bool mForceUnloadUnusedAssets = false;
-        private bool mPreorderUnloadUnusedAssets = false;
-        private bool mPerformGCCollect = false;
+        private bool mbForceUnloadUnusedAssets = false;
+        private bool mbPreorderUnloadUnusedAssets = false;
+        private bool mbPerformGCCollect = false;
         private AsyncOperation mAsyncOperation = null;
 
         /// <summary>
         /// 다른 컴포넌트들이 IResourceManager를 주입받을 때 사용합니다.
         /// </summary>
         public IResourceManager ResourceManager => mResourceManager;
-        public bool IsShuttingDown => (mResourceManager as ResourceManager)?.IsShuttingDown ?? false;
-        public bool IsShutdown => (mResourceManager as ResourceManager)?.IsShutdown ?? false;
-        public int LoadedHandleCount => (mResourceManager as ResourceManager)?.LoadedHandleCount ?? 0;
-        public int PendingLoadCount => (mResourceManager as ResourceManager)?.PendingLoadCount ?? 0;
-        public int PendingUnloadCount => (mResourceManager as ResourceManager)?.PendingUnloadCount ?? 0;
+
+        public bool IsShuttingDown => mResourceManager is ResourceManager manager && manager.IsShuttingDown;
+        public bool IsShutdown => mResourceManager is ResourceManager manager && manager.IsShutdown;
+        public int LoadedHandleCount => mResourceManager is ResourceManager manager ? manager.LoadedHandleCount : 0;
+        public int PendingLoadCount => mResourceManager is ResourceManager manager ? manager.PendingLoadCount : 0;
+        public int PendingUnloadCount => mResourceManager is ResourceManager manager ? manager.PendingUnloadCount : 0;
 
         public void BeginShutdown() => (mResourceManager as ResourceManager)?.BeginShutdown();
 
@@ -55,21 +58,25 @@ namespace UnityGameFramework.Runtime
 
         private void Start()
         {
-            mResourceManager.InitResources(OnInitResourcesComplete);
+            mResourceManager.InitResources(onInitResourcesComplete);
         }
 
         private void Update()
         {
-            if (IsShuttingDown) return;
+            if (IsShuttingDown)
+            {
+                return;
+            }
+
             mLastUnloadUnusedAssetsOperationElapseSeconds += Time.unscaledDeltaTime;
             if (mAsyncOperation == null &&
-                (mForceUnloadUnusedAssets ||
+                (mbForceUnloadUnusedAssets ||
                  mLastUnloadUnusedAssetsOperationElapseSeconds >= mMaxUnloadUnusedAssetsInterval ||
-                 mPreorderUnloadUnusedAssets && mLastUnloadUnusedAssetsOperationElapseSeconds >= mMinUnloadUnusedAssetsInterval))
+                 mbPreorderUnloadUnusedAssets && mLastUnloadUnusedAssetsOperationElapseSeconds >= mMinUnloadUnusedAssetsInterval))
             {
                 Log.Info("Unload unused assets...");
-                mForceUnloadUnusedAssets = false;
-                mPreorderUnloadUnusedAssets = false;
+                mbForceUnloadUnusedAssets = false;
+                mbPreorderUnloadUnusedAssets = false;
                 mLastUnloadUnusedAssetsOperationElapseSeconds = 0f;
                 mAsyncOperation = Resources.UnloadUnusedAssets();
             }
@@ -77,10 +84,10 @@ namespace UnityGameFramework.Runtime
             if (mAsyncOperation != null && mAsyncOperation.isDone)
             {
                 mAsyncOperation = null;
-                if (mPerformGCCollect)
+                if (mbPerformGCCollect)
                 {
                     Log.Info("GC.Collect...");
-                    mPerformGCCollect = false;
+                    mbPerformGCCollect = false;
                     GC.Collect();
                 }
             }
@@ -94,14 +101,14 @@ namespace UnityGameFramework.Runtime
             Shutdown();
         }
 
-        private void OnInitResourcesComplete()
+        private void onInitResourcesComplete()
         {
             Log.Info("Addressables resource manager initialized.");
         }
 
         // ─── 공개 API (기존과 동일한 인터페이스 유지) ───
 
-        public HasAssetResult HasAsset(string assetName) =>
+        public EHasAssetResult HasAsset(string assetName) =>
             mResourceManager.HasAsset(assetName);
 
         public void InitResources(InitResourcesCompleteCallback initResourcesCompleteCallback) =>
@@ -152,18 +159,22 @@ namespace UnityGameFramework.Runtime
         public void UnloadScene(string sceneAssetName, UnloadSceneCallbacks unloadSceneCallbacks, object userData) =>
             mResourceManager.UnloadScene(sceneAssetName, unloadSceneCallbacks, userData);
 
-        public void UnloadUnusedAssets(bool performGCCollect)
+        public void UnloadUnusedAssets(bool bPerformGCCollect)
         {
-            mPreorderUnloadUnusedAssets = true;
-            if (performGCCollect)
-                mPerformGCCollect = true;
+            mbPreorderUnloadUnusedAssets = true;
+            if (bPerformGCCollect)
+            {
+                mbPerformGCCollect = true;
+            }
         }
 
-        public void ForceUnloadUnusedAssets(bool performGCCollect)
+        public void ForceUnloadUnusedAssets(bool bPerformGCCollect)
         {
-            mForceUnloadUnusedAssets = true;
-            if (performGCCollect)
-                mPerformGCCollect = true;
+            mbForceUnloadUnusedAssets = true;
+            if (bPerformGCCollect)
+            {
+                mbPerformGCCollect = true;
+            }
         }
     }
 }

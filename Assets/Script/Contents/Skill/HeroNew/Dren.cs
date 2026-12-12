@@ -5,26 +5,34 @@ using UnityEngine;
 
 public class Dren : HeroUnitLogic
 {
-    public GameObject skillEffect => View.GetPrefab("skillEffect");
+    public GameObject skillEffect => View.GetPrefabOrNull("skillEffect");
 
     private float skillDamage => status.stat.AttackDamage * 3f;
-    private float coefSkill_1;
+    private float mCoefSkill_1;
 
-    
+
 
     protected override void OnUpdate(float elapsed, float realElapsed)
     {
-        if (Data == null || IsHiding) return;
-        if (!LunaCombat.IsInCombat(this)) { base.OnUpdate(elapsed, realElapsed); return; }
+        if (Data == null || IsHiding)
+        {
+            return;
+        }
+
+        if (!LunaCombat.IsInCombat(this))
+        {
+            base.OnUpdate(elapsed, realElapsed);
+            return;
+        }
 
         base.OnUpdate(elapsed, realElapsed);
     }
 
     public override void STAR1()
     {
-        status.unitState.IsTargetingSkill = true;
+        status.unitState.bIsTargetingSkill = true;
 
-        coefSkill_1 = 1.0f;
+        mCoefSkill_1 = 1.0f;
     }
 
 
@@ -36,25 +44,25 @@ public class Dren : HeroUnitLogic
         status.StatusAfterReady();
     }
 
-    public override void STAR5() 
+    public override void STAR5()
     {
         STAR3();
 
-        coefSkill_1 = 1.2f;
+        mCoefSkill_1 = 1.2f;
     }
 
-    public override void ULT1() 
+    public override void ULT1()
     {
         STAR5();
 
-        //µå·¡°ï¿¡°Ô ¹Þ´Â ´ë¹ÌÁö °¨¼Ò
+        //ï¿½å·¡ï¿½ï¿¡ï¿½ï¿½ ï¿½Þ´ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
     }
 
     public override void ULT2()
     {
         ULT1();
 
-        
+
     }
 
     public override void Skill()
@@ -64,7 +72,7 @@ public class Dren : HeroUnitLogic
 
         if (IdentifyFunc.IsAlive(status.AttackTarget))
         {
-            Defined.EffectCreate(skillEffect, status.AttackTarget, Defined.eEffectPosition.UNDERFEET);
+            Defined.EffectCreate(skillEffect, status.AttackTarget, Defined.EEffectPosition.UNDERFEET);
 
             attackPos = status.AttackTarget.transform.position;
             splashRange = 1.8f;
@@ -73,7 +81,7 @@ public class Dren : HeroUnitLogic
             {
                 if (IdentifyFunc.IsInDistance(status.AttackTarget, unit, splashRange))
                 {
-                    UnitLogic.From(unit).Attack(gameObject, skillDamage * coefSkill_1, true, true);
+                    UnitLogic.From(unit).AttackRecursive(gameObject, skillDamage * mCoefSkill_1, true, true);
                 }
             }, IdentifyFunc.IsEnemy, IdentifyFunc.IsNotTower);
         }

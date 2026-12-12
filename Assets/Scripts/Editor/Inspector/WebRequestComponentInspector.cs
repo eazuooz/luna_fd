@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -23,7 +23,7 @@ namespace UnityGameFramework.Editor
         private SerializedProperty mWebRequestAgentHelperCount = null;
         private SerializedProperty mTimeout = null;
 
-        private HelperInfo<WebRequestAgentHelperBase> mWebRequestAgentHelperInfo = new HelperInfo<WebRequestAgentHelperBase>("WebRequestAgent");
+        private readonly HelperInfo<WebRequestAgentHelperBase> mWebRequestAgentHelperInfo = new HelperInfo<WebRequestAgentHelperBase>("WebRequestAgent");
 
         public override void OnInspectorGUI()
         {
@@ -64,12 +64,12 @@ namespace UnityGameFramework.Editor
                 EditorGUILayout.LabelField("Waiting Agent Count", t.WaitingTaskCount.ToString());
                 EditorGUILayout.BeginVertical("box");
                 {
-                    TaskInfo[] webRequestInfos = t.GetAllWebRequestInfos();
+                    STaskInfo[] webRequestInfos = t.GetAllWebRequestInfos();
                     if (webRequestInfos.Length > 0)
                     {
-                        foreach (TaskInfo webRequestInfo in webRequestInfos)
+                        foreach (STaskInfo webRequestInfo in webRequestInfos)
                         {
-                            DrawWebRequestInfo(webRequestInfo);
+                            drawWebRequestInfo(webRequestInfo);
                         }
 
                         if (GUILayout.Button("Export CSV Data"))
@@ -82,9 +82,9 @@ namespace UnityGameFramework.Editor
                                     int index = 0;
                                     string[] data = new string[webRequestInfos.Length + 1];
                                     data[index++] = "WebRequest Uri,Serial Id,Tag,Priority,Status";
-                                    foreach (TaskInfo webRequestInfo in webRequestInfos)
+                                    foreach (STaskInfo webRequestInfo in webRequestInfos)
                                     {
-                                        data[index++] = Utility.Text.Format("{0},{1},{2},{3},{4}", webRequestInfo.Description, webRequestInfo.SerialId, webRequestInfo.Tag ?? string.Empty, webRequestInfo.Priority, webRequestInfo.Status);
+                                        data[index++] = Utility.Text.Format("{0},{1},{2},{3},{4}", webRequestInfo.Description, webRequestInfo.SerialID, (webRequestInfo.Tag != null ? webRequestInfo.Tag : string.Empty), webRequestInfo.Priority, webRequestInfo.Status);
                                     }
 
                                     File.WriteAllLines(exportFileName, data, Encoding.UTF8);
@@ -114,7 +114,7 @@ namespace UnityGameFramework.Editor
         {
             base.OnCompileComplete();
 
-            RefreshTypeNames();
+            refreshTypeNames();
         }
 
         private void OnEnable()
@@ -125,15 +125,15 @@ namespace UnityGameFramework.Editor
 
             mWebRequestAgentHelperInfo.Init(serializedObject);
 
-            RefreshTypeNames();
+            refreshTypeNames();
         }
 
-        private void DrawWebRequestInfo(TaskInfo webRequestInfo)
+        private void drawWebRequestInfo(STaskInfo webRequestInfo)
         {
-            EditorGUILayout.LabelField(webRequestInfo.Description, Utility.Text.Format("[SerialId]{0} [Tag]{1} [Priority]{2} [Status]{3}", webRequestInfo.SerialId, webRequestInfo.Tag ?? "<None>", webRequestInfo.Priority, webRequestInfo.Status));
+            EditorGUILayout.LabelField(webRequestInfo.Description, Utility.Text.Format("[SerialId]{0} [Tag]{1} [Priority]{2} [Status]{3}", webRequestInfo.SerialID, (webRequestInfo.Tag != null ? webRequestInfo.Tag : "<None>"), webRequestInfo.Priority, webRequestInfo.Status));
         }
 
-        private void RefreshTypeNames()
+        private void refreshTypeNames()
         {
             mWebRequestAgentHelperInfo.Refresh();
             serializedObject.ApplyModifiedProperties();

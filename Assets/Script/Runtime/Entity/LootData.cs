@@ -4,16 +4,27 @@ namespace Luna.Gameplay
 {
     public sealed class LootData : LunaEntityData
     {
-        public int ItemId;
+        public int ItemID;
         public int Count = 1;
         public int CoinValue = 100;
-        public bool Boss;
-        public static LootData Create(int itemId, int count, Vector3 position, bool boss = false, int roundId = 0)
+        public bool bBoss;
+        public static LootData Create(int itemID, int count, Vector3 position, bool bBoss = false, int roundID = 0)
         {
-            var data = Create<LootData>(); data.ItemId = itemId; data.Count = Mathf.Max(1, count);
-            data.Position = position; data.Boss = boss; data.RoundId = roundId;
+            LootData data = Create<LootData>();
+            data.ItemID = itemID;
+            data.Count = Mathf.Max(1, count);
+            data.Position = position;
+            data.bBoss = bBoss;
+            data.RoundID = roundID;
             return data;
         }
-        public override void Clear() { base.Clear(); ItemId = 0; Count = 1; CoinValue = 100; Boss = false; }
+        public override void Clear()
+        {
+            base.Clear();
+            ItemID = 0;
+            Count = 1;
+            CoinValue = 100;
+            bBoss = false;
+        }
     }
 }

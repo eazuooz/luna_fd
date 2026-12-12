@@ -4,8 +4,12 @@ namespace Luna.Gameplay
     {
         protected override void Grant(LootData loot)
         {
-            if (GrantRoundLoot(loot)) return;
-            var player = LunaDataTable.Instance.playerData;
+            if (GrantRoundLoot(loot))
+            {
+                return;
+            }
+
+            PlayerData player = LunaDataTable.Instance.playerData;
             LunaEconomy.GrantGold(player, loot.Count, loot.CoinValue);
         }
     }

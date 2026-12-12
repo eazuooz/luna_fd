@@ -5,20 +5,28 @@ using UnityEngine;
 
 public class Mei : HeroUnitLogic
 {
-    public GameObject skillEffect => View.GetPrefab("skillEffect");
+    public GameObject skillEffect => View.GetPrefabOrNull("skillEffect");
 
-    private float skillDamage => status.stat.AttackDamage * 5f * skillMultiplier;
-    private float skillMultiplier;
-    private bool triggerSkill_1;
+    private float skillDamage => status.stat.AttackDamage * 5f * mSkillMultiplier;
+    private float mSkillMultiplier;
+    private bool mbTriggerSkill_1;
 
-    
+
 
     protected override void OnUpdate(float elapsed, float realElapsed)
     {
-        if (Data == null || IsHiding) return;
-        if (!LunaCombat.IsInCombat(this)) { base.OnUpdate(elapsed, realElapsed); return; }
+        if (Data == null || IsHiding)
+        {
+            return;
+        }
 
-        if (status.unitState.IsLobbyMove == true)
+        if (!LunaCombat.IsInCombat(this))
+        {
+            base.OnUpdate(elapsed, realElapsed);
+            return;
+        }
+
+        if (status.unitState.bIsLobbyMove == true)
         {
             return;
         }
@@ -28,30 +36,30 @@ public class Mei : HeroUnitLogic
 
     public override void STAR1()
     {
-        status.unitState.IsTargetingSkill = true;
-        skillMultiplier = 1f;
+        status.unitState.bIsTargetingSkill = true;
+        mSkillMultiplier = 1f;
 
-        triggerSkill_1 = false;
+        mbTriggerSkill_1 = false;
     }
 
     public override void STAR3()
     {
         STAR1();
 
-        skillMultiplier = 1.05f;
+        mSkillMultiplier = 1.05f;
         status.StatusAfterReady();
 
     }
 
-    public override void STAR5() 
+    public override void STAR5()
     {
         STAR3();
 
-        skillMultiplier *= 4f;
+        mSkillMultiplier *= 4f;
 
     }
 
-    public override void ULT1() 
+    public override void ULT1()
     {
         STAR5();
 
@@ -62,7 +70,7 @@ public class Mei : HeroUnitLogic
     {
         ULT1();
 
-        triggerSkill_1 = true;
+        mbTriggerSkill_1 = true;
     }
 
     public override void Skill()
@@ -73,15 +81,15 @@ public class Mei : HeroUnitLogic
         {
             splashRange = 4.0f;
 
-            Defined.EffectCreate(skillEffect, status.AttackTarget, Defined.eEffectPosition.UNDERFEET);
+            Defined.EffectCreate(skillEffect, status.AttackTarget, Defined.EEffectPosition.UNDERFEET);
 
             IdentifyFunc.PickingUnits((unit) =>
             {
                 if (IdentifyFunc.IsInDistance(status.AttackTarget, unit, splashRange))
                 {
-                    UnitLogic.From(unit).Attack(gameObject, skillDamage, true, true);
+                    UnitLogic.From(unit).AttackRecursive(gameObject, skillDamage, true, true);
 
-                    if (triggerSkill_1 == true && Defined.CanProbability(40))
+                    if (mbTriggerSkill_1 == true && Defined.CanProbability(40))
                     {
                         UnitLogic.From(unit).TakeStun(3.5f);
                     }

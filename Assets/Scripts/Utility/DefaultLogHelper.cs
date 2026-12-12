@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -14,23 +14,23 @@ namespace UnityGameFramework.Runtime
 {
     public class DefaultLogHelper : GameFrameworkLog.ILogHelper
     {
-        public void Log(GameFrameworkLogLevel level, object message)
+        public void Log(EGameFrameworkLogLevel level, object message)
         {
             switch (level)
             {
-                case GameFrameworkLogLevel.Debug:
+                case EGameFrameworkLogLevel.Debug:
                     Debug.Log(Utility.Text.Format("<color=#888888>{0}</color>", message));
                     break;
 
-                case GameFrameworkLogLevel.Info:
+                case EGameFrameworkLogLevel.Info:
                     Debug.Log(message.ToString());
                     break;
 
-                case GameFrameworkLogLevel.Warning:
+                case EGameFrameworkLogLevel.Warning:
                     Debug.LogWarning(message.ToString());
                     break;
 
-                case GameFrameworkLogLevel.Error:
+                case EGameFrameworkLogLevel.Error:
                     Debug.LogError(message.ToString());
                     break;
 

@@ -1,7 +1,7 @@
 //------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -21,18 +21,20 @@ namespace UnityGameFramework.Runtime
     [AddComponentMenu("Game Framework/Entity")]
     public sealed partial class EntityComponent : GameFrameworkComponent
     {
-        private const int DefaultPriority = 0;
+        private const int DEFAULT_PRIORITY = 0;
 
         private IEntityManager mEntityManager = null;
         private EventComponent mEventComponent = null;
 
         private readonly List<IEntity> mInternalEntityResults = new List<IEntity>();
 
+        [UnityEngine.Serialization.FormerlySerializedAs("mEnableShowEntityUpdateEvent")]
         [SerializeField]
-        private bool mEnableShowEntityUpdateEvent = false;
+        private bool mbEnableShowEntityUpdateEvent = false;
 
+        [UnityEngine.Serialization.FormerlySerializedAs("mEnableShowEntityDependencyAssetEvent")]
         [SerializeField]
-        private bool mEnableShowEntityDependencyAssetEvent = false;
+        private bool mbEnableShowEntityDependencyAssetEvent = false;
 
         [SerializeField]
         private Transform mInstanceRoot = null;
@@ -79,43 +81,43 @@ namespace UnityGameFramework.Runtime
                 return;
             }
 
-            mEntityManager.ShowEntitySuccess += OnShowEntitySuccess;
-            mEntityManager.ShowEntityFailure += OnShowEntityFailure;
+            mEntityManager.ShowEntitySuccess += onShowEntitySuccess;
+            mEntityManager.ShowEntityFailure += onShowEntityFailure;
 
-            if (mEnableShowEntityUpdateEvent)
+            if (mbEnableShowEntityUpdateEvent)
             {
-                mEntityManager.ShowEntityUpdate += OnShowEntityUpdate;
+                mEntityManager.ShowEntityUpdate += onShowEntityUpdate;
             }
 
-            if (mEnableShowEntityDependencyAssetEvent)
+            if (mbEnableShowEntityDependencyAssetEvent)
             {
-                mEntityManager.ShowEntityDependencyAsset += OnShowEntityDependencyAsset;
+                mEntityManager.ShowEntityDependencyAsset += onShowEntityDependencyAsset;
             }
 
-            mEntityManager.HideEntityComplete += OnHideEntityComplete;
+            mEntityManager.HideEntityComplete += onHideEntityComplete;
         }
 
         private void Start()
         {
-            BaseComponent baseComponent = GameEntry.GetComponent<BaseComponent>();
+            BaseComponent baseComponent = GameEntry.GetComponentOrNull<BaseComponent>();
             if (baseComponent == null)
             {
                 Log.Fatal("Base component is invalid.");
                 return;
             }
 
-            mEventComponent = GameEntry.GetComponent<EventComponent>();
+            mEventComponent = GameEntry.GetComponentOrNull<EventComponent>();
             if (mEventComponent == null)
             {
                 Log.Fatal("Event component is invalid.");
                 return;
             }
 
-            mEntityManager.SetResourceManager(GameEntry.GetComponent<ResourceComponent>().ResourceManager);
+            mEntityManager.SetResourceManager(GameEntry.GetComponentOrNull<ResourceComponent>().ResourceManager);
 
             mEntityManager.SetObjectPoolManager(GameFrameworkEntry.GetModule<IObjectPoolManager>());
 
-            EntityHelperBase entityHelper = Helper.CreateHelper(mEntityHelperTypeName, mCustomEntityHelper);
+            EntityHelperBase entityHelper = Helper.CreateHelperOrNull(mEntityHelperTypeName, mCustomEntityHelper);
             if (entityHelper == null)
             {
                 Log.Error("Can not create entity helper.");
@@ -151,9 +153,9 @@ namespace UnityGameFramework.Runtime
             return mEntityManager.HasEntityGroup(entityGroupName);
         }
 
-        public IEntityGroup GetEntityGroup(string entityGroupName)
+        public IEntityGroup GetEntityGroupOrNull(string entityGroupName)
         {
-            return mEntityManager.GetEntityGroup(entityGroupName);
+            return mEntityManager.GetEntityGroupOrNull(entityGroupName);
         }
 
         public IEntityGroup[] GetAllEntityGroups()
@@ -173,7 +175,7 @@ namespace UnityGameFramework.Runtime
                 return false;
             }
 
-            EntityGroupHelperBase entityGroupHelper = Helper.CreateHelper(mEntityGroupHelperTypeName, mCustomEntityGroupHelper, EntityGroupCount);
+            EntityGroupHelperBase entityGroupHelper = Helper.CreateHelperOrNull(mEntityGroupHelperTypeName, mCustomEntityGroupHelper, EntityGroupCount);
             if (entityGroupHelper == null)
             {
                 Log.Error("Can not create entity group helper.");
@@ -188,9 +190,9 @@ namespace UnityGameFramework.Runtime
             return mEntityManager.AddEntityGroup(entityGroupName, instanceAutoReleaseInterval, instanceCapacity, instanceExpireTime, instancePriority, entityGroupHelper);
         }
 
-        public bool HasEntity(int entityId)
+        public bool HasEntity(int entityID)
         {
-            return mEntityManager.HasEntity(entityId);
+            return mEntityManager.HasEntity(entityID);
         }
 
         public bool HasEntity(string entityAssetName)
@@ -198,14 +200,14 @@ namespace UnityGameFramework.Runtime
             return mEntityManager.HasEntity(entityAssetName);
         }
 
-        public Entity GetEntity(int entityId)
+        public Entity GetEntityOrNull(int entityID)
         {
-            return (Entity)mEntityManager.GetEntity(entityId);
+            return (Entity)mEntityManager.GetEntityOrNull(entityID);
         }
 
-        public Entity GetEntity(string entityAssetName)
+        public Entity GetEntityOrNull(string entityAssetName)
         {
-            return (Entity)mEntityManager.GetEntity(entityAssetName);
+            return (Entity)mEntityManager.GetEntityOrNull(entityAssetName);
         }
 
         public Entity[] GetEntities(string entityAssetName)
@@ -274,9 +276,9 @@ namespace UnityGameFramework.Runtime
             mEntityManager.GetAllLoadingEntityIds(results);
         }
 
-        public bool IsLoadingEntity(int entityId)
+        public bool IsLoadingEntity(int entityID)
         {
-            return mEntityManager.IsLoadingEntity(entityId);
+            return mEntityManager.IsLoadingEntity(entityID);
         }
 
         public bool IsValidEntity(Entity entity)
@@ -284,42 +286,42 @@ namespace UnityGameFramework.Runtime
             return mEntityManager.IsValidEntity(entity);
         }
 
-        public void ShowEntity<T>(int entityId, string entityAssetName, string entityGroupName) where T : EntityLogic
+        public void ShowEntity<T>(int entityID, string entityAssetName, string entityGroupName) where T : EntityLogic
         {
-            ShowEntity(entityId, typeof(T), entityAssetName, entityGroupName, DefaultPriority, null);
+            ShowEntity(entityID, typeof(T), entityAssetName, entityGroupName, DEFAULT_PRIORITY, null);
         }
 
-        public void ShowEntity(int entityId, Type entityLogicType, string entityAssetName, string entityGroupName)
+        public void ShowEntity(int entityID, Type entityLogicType, string entityAssetName, string entityGroupName)
         {
-            ShowEntity(entityId, entityLogicType, entityAssetName, entityGroupName, DefaultPriority, null);
+            ShowEntity(entityID, entityLogicType, entityAssetName, entityGroupName, DEFAULT_PRIORITY, null);
         }
 
-        public void ShowEntity<T>(int entityId, string entityAssetName, string entityGroupName, int priority) where T : EntityLogic
+        public void ShowEntity<T>(int entityID, string entityAssetName, string entityGroupName, int priority) where T : EntityLogic
         {
-            ShowEntity(entityId, typeof(T), entityAssetName, entityGroupName, priority, null);
+            ShowEntity(entityID, typeof(T), entityAssetName, entityGroupName, priority, null);
         }
 
-        public void ShowEntity(int entityId, Type entityLogicType, string entityAssetName, string entityGroupName, int priority)
+        public void ShowEntity(int entityID, Type entityLogicType, string entityAssetName, string entityGroupName, int priority)
         {
-            ShowEntity(entityId, entityLogicType, entityAssetName, entityGroupName, priority, null);
+            ShowEntity(entityID, entityLogicType, entityAssetName, entityGroupName, priority, null);
         }
 
-        public void ShowEntity<T>(int entityId, string entityAssetName, string entityGroupName, object userData) where T : EntityLogic
+        public void ShowEntity<T>(int entityID, string entityAssetName, string entityGroupName, object userData) where T : EntityLogic
         {
-            ShowEntity(entityId, typeof(T), entityAssetName, entityGroupName, DefaultPriority, userData);
+            ShowEntity(entityID, typeof(T), entityAssetName, entityGroupName, DEFAULT_PRIORITY, userData);
         }
 
-        public void ShowEntity(int entityId, Type entityLogicType, string entityAssetName, string entityGroupName, object userData)
+        public void ShowEntity(int entityID, Type entityLogicType, string entityAssetName, string entityGroupName, object userData)
         {
-            ShowEntity(entityId, entityLogicType, entityAssetName, entityGroupName, DefaultPriority, userData);
+            ShowEntity(entityID, entityLogicType, entityAssetName, entityGroupName, DEFAULT_PRIORITY, userData);
         }
 
-        public void ShowEntity<T>(int entityId, string entityAssetName, string entityGroupName, int priority, object userData) where T : EntityLogic
+        public void ShowEntity<T>(int entityID, string entityAssetName, string entityGroupName, int priority, object userData) where T : EntityLogic
         {
-            ShowEntity(entityId, typeof(T), entityAssetName, entityGroupName, priority, userData);
+            ShowEntity(entityID, typeof(T), entityAssetName, entityGroupName, priority, userData);
         }
 
-        public void ShowEntity(int entityId, Type entityLogicType, string entityAssetName, string entityGroupName, int priority, object userData)
+        public void ShowEntity(int entityID, Type entityLogicType, string entityAssetName, string entityGroupName, int priority, object userData)
         {
             if (entityLogicType == null)
             {
@@ -327,17 +329,17 @@ namespace UnityGameFramework.Runtime
                 return;
             }
 
-            mEntityManager.ShowEntity(entityId, entityAssetName, entityGroupName, priority, ShowEntityInfo.Create(entityLogicType, userData));
+            mEntityManager.ShowEntity(entityID, entityAssetName, entityGroupName, priority, ShowEntityInfo.Create(entityLogicType, userData));
         }
 
-        public void HideEntity(int entityId)
+        public void HideEntity(int entityID)
         {
-            mEntityManager.HideEntity(entityId);
+            mEntityManager.HideEntity(entityID);
         }
 
-        public void HideEntity(int entityId, object userData)
+        public void HideEntity(int entityID, object userData)
         {
-            mEntityManager.HideEntity(entityId, userData);
+            mEntityManager.HideEntity(entityID, userData);
         }
 
         public void HideEntity(Entity entity)
@@ -365,9 +367,9 @@ namespace UnityGameFramework.Runtime
             mEntityManager.HideAllLoadingEntities();
         }
 
-        public Entity GetParentEntity(int childEntityId)
+        public Entity GetParentEntity(int childEntityID)
         {
-            return (Entity)mEntityManager.GetParentEntity(childEntityId);
+            return (Entity)mEntityManager.GetParentEntity(childEntityID);
         }
 
         public Entity GetParentEntity(Entity childEntity)
@@ -375,14 +377,14 @@ namespace UnityGameFramework.Runtime
             return (Entity)mEntityManager.GetParentEntity(childEntity);
         }
 
-        public int GetChildEntityCount(int parentEntityId)
+        public int GetChildEntityCount(int parentEntityID)
         {
-            return mEntityManager.GetChildEntityCount(parentEntityId);
+            return mEntityManager.GetChildEntityCount(parentEntityID);
         }
 
-        public Entity GetChildEntity(int parentEntityId)
+        public Entity GetChildEntity(int parentEntityID)
         {
-            return (Entity)mEntityManager.GetChildEntity(parentEntityId);
+            return (Entity)mEntityManager.GetChildEntity(parentEntityID);
         }
 
         public Entity GetChildEntity(IEntity parentEntity)
@@ -390,9 +392,9 @@ namespace UnityGameFramework.Runtime
             return (Entity)mEntityManager.GetChildEntity(parentEntity);
         }
 
-        public Entity[] GetChildEntities(int parentEntityId)
+        public Entity[] GetChildEntities(int parentEntityID)
         {
-            IEntity[] entities = mEntityManager.GetChildEntities(parentEntityId);
+            IEntity[] entities = mEntityManager.GetChildEntities(parentEntityID);
             Entity[] entityImpls = new Entity[entities.Length];
             for (int i = 0; i < entities.Length; i++)
             {
@@ -402,7 +404,7 @@ namespace UnityGameFramework.Runtime
             return entityImpls;
         }
 
-        public void GetChildEntities(int parentEntityId, List<IEntity> results)
+        public void GetChildEntities(int parentEntityID, List<IEntity> results)
         {
             if (results == null)
             {
@@ -411,7 +413,7 @@ namespace UnityGameFramework.Runtime
             }
 
             results.Clear();
-            mEntityManager.GetChildEntities(parentEntityId, mInternalEntityResults);
+            mEntityManager.GetChildEntities(parentEntityID, mInternalEntityResults);
             foreach (IEntity entity in mInternalEntityResults)
             {
                 results.Add((Entity)entity);
@@ -446,19 +448,19 @@ namespace UnityGameFramework.Runtime
             }
         }
 
-        public void AttachEntity(int childEntityId, int parentEntityId)
+        public void AttachEntity(int childEntityID, int parentEntityID)
         {
-            AttachEntity(GetEntity(childEntityId), GetEntity(parentEntityId), string.Empty, null);
+            AttachEntity(GetEntityOrNull(childEntityID), GetEntityOrNull(parentEntityID), string.Empty, null);
         }
 
-        public void AttachEntity(int childEntityId, Entity parentEntity)
+        public void AttachEntity(int childEntityID, Entity parentEntity)
         {
-            AttachEntity(GetEntity(childEntityId), parentEntity, string.Empty, null);
+            AttachEntity(GetEntityOrNull(childEntityID), parentEntity, string.Empty, null);
         }
 
-        public void AttachEntity(Entity childEntity, int parentEntityId)
+        public void AttachEntity(Entity childEntity, int parentEntityID)
         {
-            AttachEntity(childEntity, GetEntity(parentEntityId), string.Empty, null);
+            AttachEntity(childEntity, GetEntityOrNull(parentEntityID), string.Empty, null);
         }
 
         public void AttachEntity(Entity childEntity, Entity parentEntity)
@@ -466,19 +468,19 @@ namespace UnityGameFramework.Runtime
             AttachEntity(childEntity, parentEntity, string.Empty, null);
         }
 
-        public void AttachEntity(int childEntityId, int parentEntityId, string parentTransformPath)
+        public void AttachEntity(int childEntityID, int parentEntityID, string parentTransformPath)
         {
-            AttachEntity(GetEntity(childEntityId), GetEntity(parentEntityId), parentTransformPath, null);
+            AttachEntity(GetEntityOrNull(childEntityID), GetEntityOrNull(parentEntityID), parentTransformPath, null);
         }
 
-        public void AttachEntity(int childEntityId, Entity parentEntity, string parentTransformPath)
+        public void AttachEntity(int childEntityID, Entity parentEntity, string parentTransformPath)
         {
-            AttachEntity(GetEntity(childEntityId), parentEntity, parentTransformPath, null);
+            AttachEntity(GetEntityOrNull(childEntityID), parentEntity, parentTransformPath, null);
         }
 
-        public void AttachEntity(Entity childEntity, int parentEntityId, string parentTransformPath)
+        public void AttachEntity(Entity childEntity, int parentEntityID, string parentTransformPath)
         {
-            AttachEntity(childEntity, GetEntity(parentEntityId), parentTransformPath, null);
+            AttachEntity(childEntity, GetEntityOrNull(parentEntityID), parentTransformPath, null);
         }
 
         public void AttachEntity(Entity childEntity, Entity parentEntity, string parentTransformPath)
@@ -486,19 +488,19 @@ namespace UnityGameFramework.Runtime
             AttachEntity(childEntity, parentEntity, parentTransformPath, null);
         }
 
-        public void AttachEntity(int childEntityId, int parentEntityId, Transform parentTransform)
+        public void AttachEntity(int childEntityID, int parentEntityID, Transform parentTransform)
         {
-            AttachEntity(GetEntity(childEntityId), GetEntity(parentEntityId), parentTransform, null);
+            AttachEntity(GetEntityOrNull(childEntityID), GetEntityOrNull(parentEntityID), parentTransform, null);
         }
 
-        public void AttachEntity(int childEntityId, Entity parentEntity, Transform parentTransform)
+        public void AttachEntity(int childEntityID, Entity parentEntity, Transform parentTransform)
         {
-            AttachEntity(GetEntity(childEntityId), parentEntity, parentTransform, null);
+            AttachEntity(GetEntityOrNull(childEntityID), parentEntity, parentTransform, null);
         }
 
-        public void AttachEntity(Entity childEntity, int parentEntityId, Transform parentTransform)
+        public void AttachEntity(Entity childEntity, int parentEntityID, Transform parentTransform)
         {
-            AttachEntity(childEntity, GetEntity(parentEntityId), parentTransform, null);
+            AttachEntity(childEntity, GetEntityOrNull(parentEntityID), parentTransform, null);
         }
 
         public void AttachEntity(Entity childEntity, Entity parentEntity, Transform parentTransform)
@@ -506,19 +508,19 @@ namespace UnityGameFramework.Runtime
             AttachEntity(childEntity, parentEntity, parentTransform, null);
         }
 
-        public void AttachEntity(int childEntityId, int parentEntityId, object userData)
+        public void AttachEntity(int childEntityID, int parentEntityID, object userData)
         {
-            AttachEntity(GetEntity(childEntityId), GetEntity(parentEntityId), string.Empty, userData);
+            AttachEntity(GetEntityOrNull(childEntityID), GetEntityOrNull(parentEntityID), string.Empty, userData);
         }
 
-        public void AttachEntity(int childEntityId, Entity parentEntity, object userData)
+        public void AttachEntity(int childEntityID, Entity parentEntity, object userData)
         {
-            AttachEntity(GetEntity(childEntityId), parentEntity, string.Empty, userData);
+            AttachEntity(GetEntityOrNull(childEntityID), parentEntity, string.Empty, userData);
         }
 
-        public void AttachEntity(Entity childEntity, int parentEntityId, object userData)
+        public void AttachEntity(Entity childEntity, int parentEntityID, object userData)
         {
-            AttachEntity(childEntity, GetEntity(parentEntityId), string.Empty, userData);
+            AttachEntity(childEntity, GetEntityOrNull(parentEntityID), string.Empty, userData);
         }
 
         public void AttachEntity(Entity childEntity, Entity parentEntity, object userData)
@@ -526,19 +528,19 @@ namespace UnityGameFramework.Runtime
             AttachEntity(childEntity, parentEntity, string.Empty, userData);
         }
 
-        public void AttachEntity(int childEntityId, int parentEntityId, string parentTransformPath, object userData)
+        public void AttachEntity(int childEntityID, int parentEntityID, string parentTransformPath, object userData)
         {
-            AttachEntity(GetEntity(childEntityId), GetEntity(parentEntityId), parentTransformPath, userData);
+            AttachEntity(GetEntityOrNull(childEntityID), GetEntityOrNull(parentEntityID), parentTransformPath, userData);
         }
 
-        public void AttachEntity(int childEntityId, Entity parentEntity, string parentTransformPath, object userData)
+        public void AttachEntity(int childEntityID, Entity parentEntity, string parentTransformPath, object userData)
         {
-            AttachEntity(GetEntity(childEntityId), parentEntity, parentTransformPath, userData);
+            AttachEntity(GetEntityOrNull(childEntityID), parentEntity, parentTransformPath, userData);
         }
 
-        public void AttachEntity(Entity childEntity, int parentEntityId, string parentTransformPath, object userData)
+        public void AttachEntity(Entity childEntity, int parentEntityID, string parentTransformPath, object userData)
         {
-            AttachEntity(childEntity, GetEntity(parentEntityId), parentTransformPath, userData);
+            AttachEntity(childEntity, GetEntityOrNull(parentEntityID), parentTransformPath, userData);
         }
 
         public void AttachEntity(Entity childEntity, Entity parentEntity, string parentTransformPath, object userData)
@@ -573,19 +575,19 @@ namespace UnityGameFramework.Runtime
             AttachEntity(childEntity, parentEntity, parentTransform, userData);
         }
 
-        public void AttachEntity(int childEntityId, int parentEntityId, Transform parentTransform, object userData)
+        public void AttachEntity(int childEntityID, int parentEntityID, Transform parentTransform, object userData)
         {
-            AttachEntity(GetEntity(childEntityId), GetEntity(parentEntityId), parentTransform, userData);
+            AttachEntity(GetEntityOrNull(childEntityID), GetEntityOrNull(parentEntityID), parentTransform, userData);
         }
 
-        public void AttachEntity(int childEntityId, Entity parentEntity, Transform parentTransform, object userData)
+        public void AttachEntity(int childEntityID, Entity parentEntity, Transform parentTransform, object userData)
         {
-            AttachEntity(GetEntity(childEntityId), parentEntity, parentTransform, userData);
+            AttachEntity(GetEntityOrNull(childEntityID), parentEntity, parentTransform, userData);
         }
 
-        public void AttachEntity(Entity childEntity, int parentEntityId, Transform parentTransform, object userData)
+        public void AttachEntity(Entity childEntity, int parentEntityID, Transform parentTransform, object userData)
         {
-            AttachEntity(childEntity, GetEntity(parentEntityId), parentTransform, userData);
+            AttachEntity(childEntity, GetEntityOrNull(parentEntityID), parentTransform, userData);
         }
 
         public void AttachEntity(Entity childEntity, Entity parentEntity, Transform parentTransform, object userData)
@@ -610,14 +612,14 @@ namespace UnityGameFramework.Runtime
             mEntityManager.AttachEntity(childEntity, parentEntity, AttachEntityInfo.Create(parentTransform, userData));
         }
 
-        public void DetachEntity(int childEntityId)
+        public void DetachEntity(int childEntityID)
         {
-            mEntityManager.DetachEntity(childEntityId);
+            mEntityManager.DetachEntity(childEntityID);
         }
 
-        public void DetachEntity(int childEntityId, object userData)
+        public void DetachEntity(int childEntityID, object userData)
         {
-            mEntityManager.DetachEntity(childEntityId, userData);
+            mEntityManager.DetachEntity(childEntityID, userData);
         }
 
         public void DetachEntity(Entity childEntity)
@@ -630,14 +632,14 @@ namespace UnityGameFramework.Runtime
             mEntityManager.DetachEntity(childEntity, userData);
         }
 
-        public void DetachChildEntities(int parentEntityId)
+        public void DetachChildEntities(int parentEntityID)
         {
-            mEntityManager.DetachChildEntities(parentEntityId);
+            mEntityManager.DetachChildEntities(parentEntityID);
         }
 
-        public void DetachChildEntities(int parentEntityId, object userData)
+        public void DetachChildEntities(int parentEntityID, object userData)
         {
-            mEntityManager.DetachChildEntities(parentEntityId, userData);
+            mEntityManager.DetachChildEntities(parentEntityID, userData);
         }
 
         public void DetachChildEntities(Entity parentEntity)
@@ -650,7 +652,7 @@ namespace UnityGameFramework.Runtime
             mEntityManager.DetachChildEntities(parentEntity, userData);
         }
 
-        public void SetEntityInstanceLocked(Entity entity, bool locked)
+        public void SetEntityInstanceLocked(Entity entity, bool bLocked)
         {
             if (entity == null)
             {
@@ -665,7 +667,7 @@ namespace UnityGameFramework.Runtime
                 return;
             }
 
-            entityGroup.SetEntityInstanceLocked(entity.gameObject, locked);
+            entityGroup.SetEntityInstanceLocked(entity.gameObject, bLocked);
         }
 
         public void SetInstancePriority(Entity entity, int priority)
@@ -686,28 +688,28 @@ namespace UnityGameFramework.Runtime
             entityGroup.SetEntityInstancePriority(entity.gameObject, priority);
         }
 
-        private void OnShowEntitySuccess(object sender, GameFramework.Entity.ShowEntitySuccessEventArgs e)
+        private void onShowEntitySuccess(object sender, GameFramework.Entity.ShowEntitySuccessEventArgs e)
         {
             mEventComponent.Fire(this, ShowEntitySuccessEventArgs.Create(e));
         }
 
-        private void OnShowEntityFailure(object sender, GameFramework.Entity.ShowEntityFailureEventArgs e)
+        private void onShowEntityFailure(object sender, GameFramework.Entity.ShowEntityFailureEventArgs e)
         {
-            Log.Warning("Show entity failure, entity id '{0}', asset name '{1}', entity group name '{2}', error message '{3}'.", e.EntityId, e.EntityAssetName, e.EntityGroupName, e.ErrorMessage);
+            Log.Warning("Show entity failure, entity id '{0}', asset name '{1}', entity group name '{2}', error message '{3}'.", e.EntityID, e.EntityAssetName, e.EntityGroupName, e.ErrorMessage);
             mEventComponent.Fire(this, ShowEntityFailureEventArgs.Create(e));
         }
 
-        private void OnShowEntityUpdate(object sender, GameFramework.Entity.ShowEntityUpdateEventArgs e)
+        private void onShowEntityUpdate(object sender, GameFramework.Entity.ShowEntityUpdateEventArgs e)
         {
             mEventComponent.Fire(this, ShowEntityUpdateEventArgs.Create(e));
         }
 
-        private void OnShowEntityDependencyAsset(object sender, GameFramework.Entity.ShowEntityDependencyAssetEventArgs e)
+        private void onShowEntityDependencyAsset(object sender, GameFramework.Entity.ShowEntityDependencyAssetEventArgs e)
         {
             mEventComponent.Fire(this, ShowEntityDependencyAssetEventArgs.Create(e));
         }
 
-        private void OnHideEntityComplete(object sender, GameFramework.Entity.HideEntityCompleteEventArgs e)
+        private void onHideEntityComplete(object sender, GameFramework.Entity.HideEntityCompleteEventArgs e)
         {
             mEventComponent.Fire(this, HideEntityCompleteEventArgs.Create(e));
         }

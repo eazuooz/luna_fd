@@ -31,125 +31,165 @@ public class UIUpgrade : UILuna
         public Button designButton;
     }
 
-    private UILobby uiLobby;
+    private UILobby mUiLobby;
     #region tab and view
-    private GameObject lunaTab;
-    private GameObject equipTab;
-    private GameObject skillTab;
+    private GameObject mLunaTab;
+    private GameObject mEquipTab;
+    private GameObject mSkillTab;
 
-    private GameObject lunaUI;
-    private GameObject lunaUIInstance;
-    private GameObject lunaDiscription;
-    private GameObject equipDiscription;
-    private GameObject skillDiscription;
+    private GameObject mLunaUI;
+    private GameObject mLunaUIInstance;
+    private GameObject mLunaDiscription;
+    private GameObject mEquipDiscription;
+    private GameObject mSkillDiscription;
 
-    private GameObject lunaScrollView;
-    private GameObject equipScrollView;
-    private GameObject skillScrollView;
+    private GameObject mLunaScrollView;
+    private GameObject mEquipScrollView;
+    private GameObject mSkillScrollView;
     #endregion
 
     public GameObject player;
 
-    private Dictionary<string, Contents> contentsMap
+    private readonly Dictionary<string, Contents> mContentsMap
         = new Dictionary<string, Contents>();
 
-    private List<GameObject> equipSkillButtons
+    private readonly List<GameObject> mEquipSkillButtons
         = new List<GameObject>();
     protected override void OnOpen(object userData)
     {
         base.OnOpen(userData);
-        
-        
-        uiLobby = GameObject.FindWithTag("UILobby").GetComponent<UILobby>();
 
-        InitTabAndScrollView();
-        InitProfile();
-        InitContents();
-        InitUpgradeCardText();
-        InitEquipContentsText();
 
-        InitTabs();
-        ApplyRequestedTab();
-        RefreshUpgradeCosts();
+        mUiLobby = GameObject.FindWithTag("UILobby").GetComponent<UILobby>();
+
+        initTabAndScrollView();
+        initProfile();
+        initContents();
+        initUpgradeCardText();
+        initEquipContentsText();
+
+        initTabs();
+        applyRequestedTab();
+        refreshUpgradeCosts();
     }
-    
-    
+
+
     protected override void OnUpdate(float elapsed, float realElapsed)
     {
         base.OnUpdate(elapsed, realElapsed);
-        RefreshUpgradeCosts();
+        refreshUpgradeCosts();
     }
     protected override void OnResume()
     {
-        base.OnResume(); ApplyRequestedTab(); RefreshUpgradeCosts();
+        base.OnResume();
+        applyRequestedTab();
+        refreshUpgradeCosts();
     }
-    private void ApplyRequestedTab()
+    private void applyRequestedTab()
     {
         string tab = LunaSession.Current.PreferredUpgradeTab;
-        if (string.IsNullOrEmpty(tab)) return;
+        if (string.IsNullOrEmpty(tab))
+        {
+            return;
+        }
+
         LunaSession.Current.PreferredUpgradeTab = null;
         OnTabClick(tab);
     }
-    private void RefreshUpgradeCosts()
+    private void refreshUpgradeCosts()
     {
-        var data = LunaDataTable.Instance.playerData;
-        foreach (var pair in contentsMap)
+        PlayerData data = LunaDataTable.Instance.playerData;
+        foreach (KeyValuePair<string, Contents> pair in mContentsMap)
         {
-            int level, max;
+            int level;
+            int max;
             switch (pair.Key)
             {
-                case "Luna_LevelUp": level = data.LunaLevel; max = 20; break;
-                case "IncreaseLunaMoveSpeed": level = data.LunaMoveSpeedLevel; max = 5; break;
-                case "IncreaseTowerHp": level = data.TowerHPLevel; max = 10; break;
-                case "IncreaseGoldSpeed": level = data.GoldSpeedLevel; max = 20; break;
-                case "IncreaseAuroraRange": level = data.AuroraLevel; max = 3; break;
-                case "IncreaseUnitMoveSpeed": level = data.UnitMoveSpeedLevel; max = 5; break;
-                case "IncreaseLunaRevivalTime": level = data.LunaReviveTimeLevel; max = 3; break;
-                default: continue;
+                case "Luna_LevelUp":
+                    level = data.LunaLevel;
+                    max = 20;
+                    break;
+                case "IncreaseLunaMoveSpeed":
+                    level = data.LunaMoveSpeedLevel;
+                    max = 5;
+                    break;
+                case "IncreaseTowerHp":
+                    level = data.TowerHPLevel;
+                    max = 10;
+                    break;
+                case "IncreaseGoldSpeed":
+                    level = data.GoldSpeedLevel;
+                    max = 20;
+                    break;
+                case "IncreaseAuroraRange":
+                    level = data.AuroraLevel;
+                    max = 3;
+                    break;
+                case "IncreaseUnitMoveSpeed":
+                    level = data.UnitMoveSpeedLevel;
+                    max = 5;
+                    break;
+                case "IncreaseLunaRevivalTime":
+                    level = data.LunaReviveTimeLevel;
+                    max = 3;
+                    break;
+                default:
+                    continue;
             }
-            var button = pair.Value.button;
-            if (button == null) continue;
+            Button button = pair.Value.button;
+            if (button == null)
+            {
+                continue;
+            }
+
             int cost = pair.Key == "Luna_LevelUp" ? LunaEconomy.UnitLevelCost(level) : 1000;
             button.interactable = level < max && data.Gold >= cost;
-            foreach (var label in button.GetComponentsInChildren<Text>(true))
+            foreach (Text label in button.GetComponentsInChildren<Text>(true))
+            {
                 if (System.Text.RegularExpressions.Regex.IsMatch(label.text.Trim(), @"^(?:[x×]?\s*[0-9,]+\s*G?|MAX)$"))
                 {
                     label.text = level >= max ? "MAX" : cost.ToString("N0") + " G";
-                    label.color = button.interactable ? Color.white : LunaUIPresentation.Muted;
+                    label.color = button.interactable ? Color.white : LunaUIPresentation.MUTED;
                 }
-            if (pair.Value.cardText != null) { pair.Value.cardText.fontSize = 17; pair.Value.cardText.lineSpacing = 1f; }
+            }
+
+            if (pair.Value.cardText != null)
+            {
+                pair.Value.cardText.fontSize = 17;
+                pair.Value.cardText.lineSpacing = 1f;
+            }
         }
     }
-    
-    protected override void OnClose(bool isShutdown, object userData)
+
+    protected override void OnClose(bool bShutdown, object userData)
     {
         try
-        { 
+        {
         }
-        finally { base.OnClose(isShutdown, userData); }
+        finally { base.OnClose(bShutdown, userData); }
     }
-    private void OnClickContent(Contents contents, ContentsCallBack callBack)
+    private void onClickContent(Contents contents, ContentsCallBack callBack)
     {
         callBack();
     }
-    private void OnClickSkillContents(string name, SkillContentCallBack callBack)
+    private void onClickSkillContents(string name, SkillContentCallBack callBack)
     {
         callBack(name);
     }
-    private void OnClickViewEquipDesign(int itemNumber)
+    private void onClickViewEquipDesign(int itemNumber)
     {
         LunaSession.Current.EquipDesignNumber = itemNumber;
-        LunaUI.Open(UI_TYPE.EQUIPDESIGN);
+        LunaUI.Open(EUI_TYPE.EQUIPDESIGN);
     }
-    private void AddLunaContentInContentsDictionary(string contentName, GameObject prefab, ContentsCallBack callBack)
+    private void addLunaContentInContentsDictionary(string contentName, GameObject prefab, ContentsCallBack callBack)
     {
         Contents content = new Contents();
-        content.parent = LunaUIViews.FindChildObject(gameObject, contentName);
-        content.profile = LunaUIViews.FindChildObject(content.parent, "Profile");
+        content.parent = LunaUIViews.FindChildObjectOrNull(gameObject, contentName);
+        content.profile = LunaUIViews.FindChildObjectOrNull(content.parent, "Profile");
         content.button = LunaUIViews.FindComponentByChildObject<Button>(content.parent, "Button");
 
 
-        GameObject NameObj = LunaUIViews.FindChildObject(content.parent, "Name");
+        GameObject NameObj = LunaUIViews.FindChildObjectOrNull(content.parent, "Name");
 
         if (NameObj != null)
         {
@@ -159,47 +199,55 @@ public class UIUpgrade : UILuna
         content.insertPrefab = prefab;
 
         if (content.button != null)
-            content.button.onClick.AddListener(() => OnClickContent(content, callBack));
+        {
+            content.button.onClick.AddListener(() => onClickContent(content, callBack));
+        }
 
-        contentsMap.Add(contentName, content);
+        mContentsMap.Add(contentName, content);
     }
-    private void AddSKillContentInContentsDictionary(string contentName, GameObject prefab, SkillContentCallBack callBack)
+    private void addSKillContentInContentsDictionary(string contentName, GameObject prefab, SkillContentCallBack callBack)
     {
         Contents content = new Contents();
-        content.parent = LunaUIViews.FindChildObject(gameObject, contentName);
+        content.parent = LunaUIViews.FindChildObjectOrNull(gameObject, contentName);
         content.button = LunaUIViews.FindComponentByChildObject<Button>(content.parent, "Button");
         content.insertPrefab = prefab;
 
         if (content.button != null)
-            content.button.onClick.AddListener(() => OnClickSkillContents(contentName, callBack));
+        {
+            content.button.onClick.AddListener(() => onClickSkillContents(contentName, callBack));
+        }
 
-        contentsMap.Add(contentName, content);
+        mContentsMap.Add(contentName, content);
     }
-    private void AddSkinContentInContentsDictionary(string contentName, GameObject prefab, ContentsCallBack callBack, int itemNumber = -1)
+    private void addSkinContentInContentsDictionary(string contentName, GameObject prefab, ContentsCallBack callBack, int itemNumber)
     {
         Contents content = new Contents();
-        content.parent = LunaUIViews.FindChildObject(gameObject, contentName);
-        content.profile = LunaUIViews.FindChildObject(content.parent, "Profile");
+        content.parent = LunaUIViews.FindChildObjectOrNull(gameObject, contentName);
+        content.profile = LunaUIViews.FindChildObjectOrNull(content.parent, "Profile");
         content.equipButton = LunaUIViews.FindComponentByChildObject<Button>(content.parent, "EquipButton");
         content.designButton = LunaUIViews.FindComponentByChildObject<Button>(content.parent, "DesignButton");
 
-        GameObject NameObj = LunaUIViews.FindChildObject(content.parent, "Name");
+        GameObject NameObj = LunaUIViews.FindChildObjectOrNull(content.parent, "Name");
         content.nameText = NameObj.GetComponent<Text>();
         content.cardText = LunaUIViews.FindComponentByChildObject<Text>(content.parent, "Manual");
         content.insertPrefab = prefab;
 
         if (content.equipButton != null)
-            content.equipButton.onClick.AddListener(() => OnClickContent(content, callBack));
+        {
+            content.equipButton.onClick.AddListener(() => onClickContent(content, callBack));
+        }
 
         if (content.designButton != null)
-            content.designButton.onClick.AddListener(() => OnClickViewEquipDesign(itemNumber));
+        {
+            content.designButton.onClick.AddListener(() => onClickViewEquipDesign(itemNumber));
+        }
 
-        contentsMap.Add(contentName, content);
+        mContentsMap.Add(contentName, content);
     }
-    private void InitStatText()
+    private void initStatText()
     {
-        Transform dis01 = lunaDiscription.transform.Find("Discription01");
-        Transform dis02 = lunaDiscription.transform.Find("Discription02");
+        Transform dis01 = mLunaDiscription.transform.Find("Discription01");
+        Transform dis02 = mLunaDiscription.transform.Find("Discription02");
 
         string type = LunaDataTable.Instance.playerData.GetStringSkinType();
 
@@ -219,10 +267,10 @@ public class UIUpgrade : UILuna
             = "-공격속도 : " + objData.AttackOnceBySecondValue.ToString() + "초 \n"
             + "-이동속도 : " + objData.GetResultMoveSpeed_Value().ToString() + "\n";
     }
-    private void UpdateStatText()
+    private void updateStatText()
     {
-        Transform dis01 = lunaDiscription.transform.Find("Discription01");
-        Transform dis02 = lunaDiscription.transform.Find("Discription02");
+        Transform dis01 = mLunaDiscription.transform.Find("Discription01");
+        Transform dis02 = mLunaDiscription.transform.Find("Discription02");
 
         string type = LunaDataTable.Instance.playerData.GetStringSkinType();
 
@@ -242,18 +290,18 @@ public class UIUpgrade : UILuna
             = "-공격속도 : " + "<color=#00ff00>" + objData.AttackOnceBySecondValue.ToString() + "</color>" + "초 \n"
             + "-이동속도 : " + "<color=#00ff00>" + objData.GetResultMoveSpeed_Value().ToString() + "</color>" + "\n";
     }
-    private void InitializeSkillSlot()
+    private void initializeSkillSlot()
     {
         List<string> equipSkills = LunaDataTable.Instance.playerData.equippedSkill;
 
         int idx = 1;
-        foreach (var skillName in equipSkills)
+        foreach (string skillName in equipSkills)
         {
             string childName = "Skill0" + idx.ToString();
 
-            GameObject bttObject = skillDiscription.transform.Find(childName).gameObject;
+            GameObject bttObject = mSkillDiscription.transform.Find(childName).gameObject;
 
-            equipSkillButtons.Add(bttObject.transform.Find("EquipSlotEffect").gameObject);
+            mEquipSkillButtons.Add(bttObject.transform.Find("EquipSlotEffect").gameObject);
 
             Image image = bttObject.GetComponent<Image>();
             SkillData data = LunaDataTable.Instance.skiiTable[skillName];
@@ -266,14 +314,14 @@ public class UIUpgrade : UILuna
             idx += 1;
         }
 
-        foreach (var item in equipSkillButtons)
+        foreach (GameObject item in mEquipSkillButtons)
         {
             item.SetActive(false);
         }
     }
     internal void RefreshEquipmentPresentation()
     {
-        InitEquipContentsText();
+        initEquipContentsText();
         UpdateEquipDesignData();
     }
 
@@ -283,42 +331,42 @@ public class UIUpgrade : UILuna
             int itemNumber = (int)LunaDataTable.Instance.playerData.SkinType;
             ItemData data = LunaDataTable.Instance.itemTable[itemNumber];
 
-            equipDiscription.transform.Find("Name").GetComponent<Text>().text
-                = data.itemName.Replace(">", "LV") + data.level.ToString() + ">" + EnhancementSuffix(data as EquipDesignItemData);
+            mEquipDiscription.transform.Find("Name").GetComponent<Text>().text
+                = data.itemName.Replace(">", "LV") + data.level.ToString() + ">" + enhancementSuffix(data as EquipDesignItemData);
         }
         {
             int itemNumber = (int)LunaDataTable.Instance.playerData.SkinType;
             ItemData data = LunaDataTable.Instance.itemTable[itemNumber];
             EquipDesignItemData equipData = data as EquipDesignItemData;
-            Image imageUI = equipDiscription.transform.Find("Sword").GetComponent<Image>();
-            imageUI.sprite = LunaUIViews.CreateSprite(equipData.weapon);
-        }
-
-        {
-            int itemNumber = (int)LunaDataTable.Instance.playerData.SkinType;
-            ItemData data = LunaDataTable.Instance.itemTable[itemNumber];
-            EquipDesignItemData equipData = data as EquipDesignItemData;
-            Image imageUI = equipDiscription.transform.Find("Shiled").GetComponent<Image>();
-            imageUI.sprite = LunaUIViews.CreateSprite(equipData.shield);
+            Image imageUI = mEquipDiscription.transform.Find("Sword").GetComponent<Image>();
+            imageUI.sprite = LunaUIViews.CreateSpriteOrNull(equipData.weapon);
         }
 
         {
             int itemNumber = (int)LunaDataTable.Instance.playerData.SkinType;
             ItemData data = LunaDataTable.Instance.itemTable[itemNumber];
             EquipDesignItemData equipData = data as EquipDesignItemData;
-            Image imageUI = equipDiscription.transform.Find("Ring").GetComponent<Image>();
-            imageUI.sprite = LunaUIViews.CreateSprite(equipData.ring);
+            Image imageUI = mEquipDiscription.transform.Find("Shiled").GetComponent<Image>();
+            imageUI.sprite = LunaUIViews.CreateSpriteOrNull(equipData.shield);
+        }
+
+        {
+            int itemNumber = (int)LunaDataTable.Instance.playerData.SkinType;
+            ItemData data = LunaDataTable.Instance.itemTable[itemNumber];
+            EquipDesignItemData equipData = data as EquipDesignItemData;
+            Image imageUI = mEquipDiscription.transform.Find("Ring").GetComponent<Image>();
+            imageUI.sprite = LunaUIViews.CreateSpriteOrNull(equipData.ring);
         }
     }
-    private void InitProfile()
+    private void initProfile()
     {
-        PlayerData.eLunaSkin skinType
+        PlayerData.ELunaSkin skinType
             = LunaDataTable.Instance.playerData.SkinType;
-        InitializeLunaUI(lunaUI, skinType);
+        initializeLunaUI(mLunaUI, skinType);
 
-        InitStatText();
+        initStatText();
         //UpdateStatText();
-        InitializeSkillSlot();
+        initializeSkillSlot();
         UpdateEquipDesignData();
 
 
@@ -326,91 +374,91 @@ public class UIUpgrade : UILuna
     public void TurnOn_Off_SkillEffect(bool value)
     {
 
-        foreach (var item in equipSkillButtons)
+        foreach (GameObject item in mEquipSkillButtons)
         {
             item.SetActive(value);
         }
     }
-    private void InitTabAndScrollView()
+    private void initTabAndScrollView()
     {
-        lunaTab = GameObject.Find("Luna_Tab");
-        equipTab = GameObject.Find("Equip_Tab");
-        skillTab = GameObject.Find("Skill_Tab");
+        mLunaTab = GameObject.Find("Luna_Tab");
+        mEquipTab = GameObject.Find("Equip_Tab");
+        mSkillTab = GameObject.Find("Skill_Tab");
 
         Transform title = transform.Find("Board").Find("Title");
-        lunaUI = title.Find("LunaUI").gameObject;
+        mLunaUI = title.Find("LunaUI").gameObject;
 
 
 
-        lunaDiscription = title.Find("Upgrade").gameObject;
-        equipDiscription = title.Find("Equip").gameObject;
-        skillDiscription = title.Find("Skill").gameObject;
+        mLunaDiscription = title.Find("Upgrade").gameObject;
+        mEquipDiscription = title.Find("Equip").gameObject;
+        mSkillDiscription = title.Find("Skill").gameObject;
 
 
 
-        lunaScrollView = transform.Find("Luna_ScrollView").gameObject;
-        equipScrollView = transform.Find("Equip_ScrollView").gameObject;
-        skillScrollView = transform.Find("Skill_ScrollView").gameObject;
+        mLunaScrollView = transform.Find("Luna_ScrollView").gameObject;
+        mEquipScrollView = transform.Find("Equip_ScrollView").gameObject;
+        mSkillScrollView = transform.Find("Skill_ScrollView").gameObject;
 
-        lunaTab.GetComponent<Button>().onClick.AddListener(() => OnTabClick(lunaScrollView.name));
-        equipTab.GetComponent<Button>().onClick.AddListener(() => OnTabClick(equipScrollView.name));
-        skillTab.GetComponent<Button>().onClick.AddListener(() => OnTabClick(skillScrollView.name));
+        mLunaTab.GetComponent<Button>().onClick.AddListener(() => OnTabClick(mLunaScrollView.name));
+        mEquipTab.GetComponent<Button>().onClick.AddListener(() => OnTabClick(mEquipScrollView.name));
+        mSkillTab.GetComponent<Button>().onClick.AddListener(() => OnTabClick(mSkillScrollView.name));
     }
-    private void InitContents()
+    private void initContents()
     {
-        InitUpgradeContents();
-        InitEquipContents();
-        InitSkillContents();
+        initUpgradeContents();
+        initEquipContents();
+        initSkillContents();
     }
-    private void InitUpgradeContents()
+    private void initUpgradeContents()
     {
-        AddLunaContentInContentsDictionary("Luna_LevelUp", player, Luna_LevelUp);
-        AddLunaContentInContentsDictionary("IncreaseLunaMoveSpeed", player, LunaMoveSpeedLevelUp);
-        AddLunaContentInContentsDictionary("IncreaseTowerHp", player, TowerHpLevelUp);
-        AddLunaContentInContentsDictionary("IncreaseGoldSpeed", player, GoldSpeed_LevelUp);
-        AddLunaContentInContentsDictionary("IncreaseAuroraRange", player, AuroraRange_LevelUp);
-        AddLunaContentInContentsDictionary("IncreaseUnitMoveSpeed", player, UnitMoveSpeed_LevelUp);
-        AddLunaContentInContentsDictionary("IncreaseLunaRevivalTime", player, LunaRevivalTime_LevelUp);
+        addLunaContentInContentsDictionary("Luna_LevelUp", player, luna_LevelUp);
+        addLunaContentInContentsDictionary("IncreaseLunaMoveSpeed", player, lunaMoveSpeedLevelUp);
+        addLunaContentInContentsDictionary("IncreaseTowerHp", player, towerHpLevelUp);
+        addLunaContentInContentsDictionary("IncreaseGoldSpeed", player, goldSpeed_LevelUp);
+        addLunaContentInContentsDictionary("IncreaseAuroraRange", player, auroraRange_LevelUp);
+        addLunaContentInContentsDictionary("IncreaseUnitMoveSpeed", player, unitMoveSpeed_LevelUp);
+        addLunaContentInContentsDictionary("IncreaseLunaRevivalTime", player, lunaRevivalTime_LevelUp);
         //AddLunaContentInContentsDictionary("IncreaseTowerLevel", player, Tower_LevelUp);
     }
-    private void InitEquipContents()
+    private void initEquipContents()
     {
-        AddSkinContentInContentsDictionary("luna_basic", player, EquipLunaBasic, 0);
-        AddSkinContentInContentsDictionary("luna_wood", player, EquipLunaWoodSkin, 1);
-        AddSkinContentInContentsDictionary("luna_skull_ax", player, EquipLunaSkullAxSkin, 2);
-        AddSkinContentInContentsDictionary("luna_slime", player, EquipLunaSlimeSkin, 3);
-        AddSkinContentInContentsDictionary("luna_rich", player, EquipLunaRichSkin, 4);
-        AddSkinContentInContentsDictionary("luna_dragon", player, EquipLunaDragonSkin, 5);
-        AddSkinContentInContentsDictionary("luna_lene", player, EquipLunaLeneSkin, 6);
+        addSkinContentInContentsDictionary("luna_basic", player, equipLunaBasic, 0);
+        addSkinContentInContentsDictionary("luna_wood", player, equipLunaWoodSkin, 1);
+        addSkinContentInContentsDictionary("luna_skull_ax", player, equipLunaSkullAxSkin, 2);
+        addSkinContentInContentsDictionary("luna_slime", player, EquipLunaSlimeSkin, 3);
+        addSkinContentInContentsDictionary("luna_rich", player, equipLunaRichSkin, 4);
+        addSkinContentInContentsDictionary("luna_dragon", player, equipLunaDragonSkin, 5);
+        addSkinContentInContentsDictionary("luna_lene", player, equipLunaLeneSkin, 6);
     }
-    private void InitSkillContents()
+    private void initSkillContents()
     {
-        AddSKillContentInContentsDictionary("FireBall", player, OnClickSkillButton);
-        AddSKillContentInContentsDictionary("Blizzard", player, OnClickSkillButton);
-        AddSKillContentInContentsDictionary("Healing", player, OnClickSkillButton);
-        AddSKillContentInContentsDictionary("AngerArmy", player, OnClickSkillButton);
-        AddSKillContentInContentsDictionary("BeleifWave", player, OnClickSkillButton);
-        AddSKillContentInContentsDictionary("DemiGod", player, OnClickSkillButton);
+        addSKillContentInContentsDictionary("FireBall", player, onClickSkillButton);
+        addSKillContentInContentsDictionary("Blizzard", player, onClickSkillButton);
+        addSKillContentInContentsDictionary("Healing", player, onClickSkillButton);
+        addSKillContentInContentsDictionary("AngerArmy", player, onClickSkillButton);
+        addSKillContentInContentsDictionary("BeleifWave", player, onClickSkillButton);
+        addSKillContentInContentsDictionary("DemiGod", player, onClickSkillButton);
 
-        AddSKillContentInContentsDictionary("Dwarf", player, OnClickSkillButton);
-        AddSKillContentInContentsDictionary("GoldyBlessing", player, OnClickSkillButton);
-        AddSKillContentInContentsDictionary("KingSlime", player, OnClickSkillButton);
-        AddSKillContentInContentsDictionary("LoneBleesing", player, OnClickSkillButton);
-        AddSKillContentInContentsDictionary("SerenBlessing", player, OnClickSkillButton);
-        AddSKillContentInContentsDictionary("SkeletonArcher", player, OnClickSkillButton);
-        AddSKillContentInContentsDictionary("Thunder", player, OnClickSkillButton);
-        AddSKillContentInContentsDictionary("WaterDropBarrier", player, OnClickSkillButton);
+        addSKillContentInContentsDictionary("Dwarf", player, onClickSkillButton);
+        addSKillContentInContentsDictionary("GoldyBlessing", player, onClickSkillButton);
+        addSKillContentInContentsDictionary("KingSlime", player, onClickSkillButton);
+        addSKillContentInContentsDictionary("LoneBleesing", player, onClickSkillButton);
+        addSKillContentInContentsDictionary("SerenBlessing", player, onClickSkillButton);
+        addSKillContentInContentsDictionary("SkeletonArcher", player, onClickSkillButton);
+        addSKillContentInContentsDictionary("Thunder", player, onClickSkillButton);
+        addSKillContentInContentsDictionary("WaterDropBarrier", player, onClickSkillButton);
 
     }
-    private void InitTabs()
+    private void initTabs()
     {
-        lunaScrollView.SetActive(true);
-        equipScrollView.SetActive(false);
-        skillScrollView.SetActive(false);
+        mLunaScrollView.SetActive(true);
+        mEquipScrollView.SetActive(false);
+        mSkillScrollView.SetActive(false);
 
-        lunaDiscription.SetActive(true);
-        equipDiscription.SetActive(false);
-        skillDiscription.SetActive(false);
+        mLunaDiscription.SetActive(true);
+        mEquipDiscription.SetActive(false);
+        mSkillDiscription.SetActive(false);
     }
     public void OnTabClick(string tabName)
     {
@@ -418,38 +466,38 @@ public class UIUpgrade : UILuna
         {
             case "Luna_ScrollView":
                 {
-                    lunaScrollView.SetActive(true);
-                    equipScrollView.SetActive(false);
-                    skillScrollView.SetActive(false);
+                    mLunaScrollView.SetActive(true);
+                    mEquipScrollView.SetActive(false);
+                    mSkillScrollView.SetActive(false);
 
-                    lunaDiscription.SetActive(true);
-                    equipDiscription.SetActive(false);
-                    skillDiscription.SetActive(false);
+                    mLunaDiscription.SetActive(true);
+                    mEquipDiscription.SetActive(false);
+                    mSkillDiscription.SetActive(false);
 
                 }
                 break;
 
             case "Equip_ScrollView":
                 {
-                    lunaScrollView.SetActive(false);
-                    equipScrollView.SetActive(true);
-                    skillScrollView.SetActive(false);
+                    mLunaScrollView.SetActive(false);
+                    mEquipScrollView.SetActive(true);
+                    mSkillScrollView.SetActive(false);
 
-                    lunaDiscription.SetActive(false);
-                    equipDiscription.SetActive(true);
-                    skillDiscription.SetActive(false);
+                    mLunaDiscription.SetActive(false);
+                    mEquipDiscription.SetActive(true);
+                    mSkillDiscription.SetActive(false);
                 }
                 break;
 
             case "Skill_ScrollView":
                 {
-                    lunaScrollView.SetActive(false);
-                    equipScrollView.SetActive(false);
-                    skillScrollView.SetActive(true);
+                    mLunaScrollView.SetActive(false);
+                    mEquipScrollView.SetActive(false);
+                    mSkillScrollView.SetActive(true);
 
-                    lunaDiscription.SetActive(false);
-                    equipDiscription.SetActive(false);
-                    skillDiscription.SetActive(true);
+                    mLunaDiscription.SetActive(false);
+                    mEquipDiscription.SetActive(false);
+                    mSkillDiscription.SetActive(true);
                 }
                 break;
 
@@ -459,44 +507,44 @@ public class UIUpgrade : UILuna
                 }
                 break;
         }
-        
+
     }
-    private GameObject Luna_LoadPrefab(PlayerData.eLunaSkin skinType)
+    private GameObject luna_LoadPrefab(PlayerData.ELunaSkin skinType)
     {
         GameObject prefab = null;
         switch (skinType)
         {
-            case PlayerData.eLunaSkin.Basic:
+            case PlayerData.ELunaSkin.Basic:
                 {
                     prefab = Resources.Load<GameObject>("Prefabs/09UI/UILuna/LunaBasicUI");
                 }
                 break;
-            case PlayerData.eLunaSkin.Wood:
+            case PlayerData.ELunaSkin.Wood:
                 {
                     prefab = Resources.Load<GameObject>("Prefabs/09UI/UILuna/LunaWoodUI");
                 }
                 break;
-            case PlayerData.eLunaSkin.SkullAx:
+            case PlayerData.ELunaSkin.SkullAx:
                 {
                     prefab = Resources.Load<GameObject>("Prefabs/09UI/UILuna/LunaSkullUI");
                 }
                 break;
-            case PlayerData.eLunaSkin.Slime:
+            case PlayerData.ELunaSkin.Slime:
                 {
                     prefab = Resources.Load<GameObject>("Prefabs/09UI/UILuna/LunaSlimeUI");
                 }
                 break;
-            case PlayerData.eLunaSkin.Rich:
+            case PlayerData.ELunaSkin.Rich:
                 {
                     prefab = Resources.Load<GameObject>("Prefabs/09UI/UILuna/LunaRichUI");
                 }
                 break;
-            case PlayerData.eLunaSkin.Dragon:
+            case PlayerData.ELunaSkin.Dragon:
                 {
                     prefab = Resources.Load<GameObject>("Prefabs/09UI/UILuna/LunaDragonUI");
                 }
                 break;
-            case PlayerData.eLunaSkin.Lene:
+            case PlayerData.ELunaSkin.Lene:
                 {
                     prefab = Resources.Load<GameObject>("Prefabs/09UI/UILuna/LunaLeneUI");
                 }
@@ -507,37 +555,41 @@ public class UIUpgrade : UILuna
 
         return prefab;
     }
-    private void InitializeLunaUI(GameObject parent, PlayerData.eLunaSkin skinType)
+    private void initializeLunaUI(GameObject parent, PlayerData.ELunaSkin skinType)
     {
-        GameObject prefab = Luna_LoadPrefab(skinType);
+        GameObject prefab = luna_LoadPrefab(skinType);
 
         if (prefab == null)
+        {
             return;
+        }
 
-        lunaUIInstance = Instantiate(prefab);
-        if (lunaUIInstance == null)
+        mLunaUIInstance = Instantiate(prefab);
+        if (mLunaUIInstance == null)
+        {
             return;
+        }
 
-        lunaUIInstance.transform.SetParent(parent.transform);
-        lunaUIInstance.transform.localScale = prefab.transform.localScale;
-        lunaUIInstance.transform.position = parent.transform.position;
-        lunaUIInstance.transform.localPosition = Vector3.zero;
+        mLunaUIInstance.transform.SetParent(parent.transform);
+        mLunaUIInstance.transform.localScale = prefab.transform.localScale;
+        mLunaUIInstance.transform.position = parent.transform.position;
+        mLunaUIInstance.transform.localPosition = Vector3.zero;
     }
     public void OnClickSkillEquipButton(GameObject bttObject, int idx)
     {
         string skillName = LunaSession.Current.OnClickSkillName;
 
-        if(skillName == "")
+        if (skillName == "")
         {
             string temp = LunaDataTable.Instance.playerData.equippedSkill[idx];
-            OnClickSkillButton(temp);
+            onClickSkillButton(temp);
             TurnOn_Off_SkillEffect(false);
 
             return;
         }
 
-        bool isExist = LunaDataTable.Instance.playerData.equippedSkill.Contains(skillName);
-        if (isExist == false)
+        bool bExist = LunaDataTable.Instance.playerData.equippedSkill.Contains(skillName);
+        if (bExist == false)
         {
             Image image = bttObject.GetComponent<Image>();
             SkillData data = LunaDataTable.Instance.skiiTable[skillName];
@@ -545,7 +597,7 @@ public class UIUpgrade : UILuna
 
             LunaDataTable.Instance.playerData.equippedSkill[idx] = skillName;
 
-            uiLobby.UpdateLunaProfile();
+            mUiLobby.UpdateLunaProfile();
 
             LunaSession.Current.OnClickSkillName = "";
         }
@@ -555,109 +607,115 @@ public class UIUpgrade : UILuna
     public void OnClickReleaseButton()
     {
         if (SceneManager.GetActiveScene().name == "Lobby")
+        {
             LunaScenes.CurrentLobbyGame?.RefreshRoster();
+        }
 
         LunaUI.Close(type);
-        
+
     }
     private void initUpgradeContentsInfo(Contents content, System.Func<string> nameFunc, System.Func<string> textFunc)
     {
         string nameStr = nameFunc();
-        UpdateNameText(content.nameText, nameStr);
+        updateNameText(content.nameText, nameStr);
 
         string str = textFunc();
-        UpdateManualText(content.cardText, str);
+        updateManualText(content.cardText, str);
     }
     private void initEquipContentsInfo(Contents content, System.Func<string> nameFunc, System.Func<string> textFunc)
     {
         //callBack();
         string nameStr = nameFunc();
-        UpdateNameText(content.nameText, nameStr);
+        updateNameText(content.nameText, nameStr);
 
         string str = textFunc();
-        UpdateManualText(content.cardText, str);
+        updateManualText(content.cardText, str);
     }
-    private void InitUpgradeCardText()
+    private void initUpgradeCardText()
     {
         Contents outContent;
 
         //UPGRADE
-        contentsMap.TryGetValue("Luna_LevelUp", out outContent);
-        initUpgradeContentsInfo(outContent, GetLunaLevelString, GetLunaLevelUpInfoString);
+        mContentsMap.TryGetValue("Luna_LevelUp", out outContent);
+        initUpgradeContentsInfo(outContent, getLunaLevelString, getLunaLevelUpInfoString);
 
-        contentsMap.TryGetValue("IncreaseLunaMoveSpeed", out outContent);
-        initUpgradeContentsInfo(outContent, GetLunaMoveSpeedNameString, GetLunaMoveSpeedLevelUpInfoString);
+        mContentsMap.TryGetValue("IncreaseLunaMoveSpeed", out outContent);
+        initUpgradeContentsInfo(outContent, getLunaMoveSpeedNameString, getLunaMoveSpeedLevelUpInfoString);
 
-        contentsMap.TryGetValue("IncreaseTowerHp", out outContent);
-        initUpgradeContentsInfo(outContent, GetTowerHPNameString, GetTowerHPInfoString);
+        mContentsMap.TryGetValue("IncreaseTowerHp", out outContent);
+        initUpgradeContentsInfo(outContent, getTowerHPNameString, getTowerHPInfoString);
 
-        contentsMap.TryGetValue("IncreaseGoldSpeed", out outContent);
-        initUpgradeContentsInfo(outContent, GetGoldSpeedNameString, GetGoldSpeedInfoString);
+        mContentsMap.TryGetValue("IncreaseGoldSpeed", out outContent);
+        initUpgradeContentsInfo(outContent, getGoldSpeedNameString, getGoldSpeedInfoString);
 
-        contentsMap.TryGetValue("IncreaseAuroraRange", out outContent);
-        initUpgradeContentsInfo(outContent, AuroraRangeNameString, AuroraRangeInfoString);
+        mContentsMap.TryGetValue("IncreaseAuroraRange", out outContent);
+        initUpgradeContentsInfo(outContent, auroraRangeNameString, auroraRangeInfoString);
 
-        contentsMap.TryGetValue("IncreaseUnitMoveSpeed", out outContent);
-        initUpgradeContentsInfo(outContent, UnitMoveSpeedNameString, UnitMoveSpeedInfoString);
+        mContentsMap.TryGetValue("IncreaseUnitMoveSpeed", out outContent);
+        initUpgradeContentsInfo(outContent, unitMoveSpeedNameString, unitMoveSpeedInfoString);
 
-        contentsMap.TryGetValue("IncreaseLunaRevivalTime", out outContent);
-        initUpgradeContentsInfo(outContent, LunaRevivalTimeNameString, LunaRevivalTimeInfoString);
+        mContentsMap.TryGetValue("IncreaseLunaRevivalTime", out outContent);
+        initUpgradeContentsInfo(outContent, lunaRevivalTimeNameString, lunaRevivalTimeInfoString);
 
         //contentsMap.TryGetValue("IncreaseTowerLevel", out outContent);
         //initUpgradeContentsInfo(outContent, TowerLevelNameString, TowerLevelInfoString);
     }
-    private void InitEquipContentsText()
+    private void initEquipContentsText()
     {
         Contents outContent;
 
-        contentsMap.TryGetValue("luna_basic", out outContent);
-        initEquipContentsInfo(outContent, GetEquipDesignBasicString, GetEquipDesignInfoBasicString);
+        mContentsMap.TryGetValue("luna_basic", out outContent);
+        initEquipContentsInfo(outContent, getEquipDesignBasicString, getEquipDesignInfoBasicString);
 
-        contentsMap.TryGetValue("luna_wood", out outContent);
-        initEquipContentsInfo(outContent, GetEquipDesignWoodString, GetEquipDesignInfoWoodString);
+        mContentsMap.TryGetValue("luna_wood", out outContent);
+        initEquipContentsInfo(outContent, getEquipDesignWoodString, getEquipDesignInfoWoodString);
 
-        contentsMap.TryGetValue("luna_skull_ax", out outContent);
-        initEquipContentsInfo(outContent, GetEquipDesignSkullAxString, GetEquipDesignInfoSkullAxString);
+        mContentsMap.TryGetValue("luna_skull_ax", out outContent);
+        initEquipContentsInfo(outContent, getEquipDesignSkullAxString, getEquipDesignInfoSkullAxString);
 
-        contentsMap.TryGetValue("luna_slime", out outContent);
-        initEquipContentsInfo(outContent, GetEquipDesignSlimeString, GetEquipDesignInfoSlimeString);
+        mContentsMap.TryGetValue("luna_slime", out outContent);
+        initEquipContentsInfo(outContent, getEquipDesignSlimeString, getEquipDesignInfoSlimeString);
 
-        contentsMap.TryGetValue("luna_rich", out outContent);
-        initEquipContentsInfo(outContent, GetEquipDesignRichString, GetEquipDesignInfoRichString);
+        mContentsMap.TryGetValue("luna_rich", out outContent);
+        initEquipContentsInfo(outContent, getEquipDesignRichString, getEquipDesignInfoRichString);
 
-        contentsMap.TryGetValue("luna_dragon", out outContent);
-        initEquipContentsInfo(outContent, GetEquipDesignDragonString, GetEquipDesignInfoDragonString);
+        mContentsMap.TryGetValue("luna_dragon", out outContent);
+        initEquipContentsInfo(outContent, getEquipDesignDragonString, getEquipDesignInfoDragonString);
 
-        contentsMap.TryGetValue("luna_lene", out outContent);
-        initEquipContentsInfo(outContent, GetEquipDesignLeneString, GetEquipDesignInfoLeneString);
+        mContentsMap.TryGetValue("luna_lene", out outContent);
+        initEquipContentsInfo(outContent, getEquipDesignLeneString, getEquipDesignInfoLeneString);
 
     }
-    private void UpdateManualText(Text cardText, string str)
+    private void updateManualText(Text cardText, string str)
     {
         cardText.text = str;
         cardText.color = Color.white;
     }
-    private void UpdateNameText(Text nameText, string str)
+    private void updateNameText(Text nameText, string str)
     {
         nameText.text = str;
     }
     #region UPGRADE
-    private bool IncreaseLevel(int cost)
+    private bool increaseLevel(int cost)
     {
         PlayerData playerData = LunaDataTable.Instance.playerData;
         if (playerData.LunaLevelUp(cost) == false)
+        {
             return false;
+        }
 
         LunaDataTable.Instance.SetLunaDatasLevel(playerData.LunaLevel);
 
-        UpdateStatText();
+        updateStatText();
         return true;
     }
-    private bool IncreaseLunaMoveSpeed(int cost)
+    private bool increaseLunaMoveSpeed(int cost)
     {
         PlayerData playerData = LunaDataTable.Instance.playerData;
         if (playerData.LunaMoveSpeedLevelUp(cost) == false)
+        {
             return false;
+        }
 
         ObjectData objectData
             = LunaSession.Current.LunaPlayer.GetComponent<UnitView>().Data;
@@ -665,43 +723,53 @@ public class UIUpgrade : UILuna
         objectData.moveSpeedLevel += 1;
         return true;
     }
-    private bool IncreaseGoldSpeed(int cost)
+    private bool increaseGoldSpeed(int cost)
     {
         PlayerData playerData = LunaDataTable.Instance.playerData;
         if (playerData.GoldSpeedLevelUp(cost) == false)
+        {
             return false;
+        }
 
         return true;
     }
-    private bool IncreaseTowerHP(int cost)
+    private bool increaseTowerHP(int cost)
     {
         PlayerData playerData = LunaDataTable.Instance.playerData;
         if (playerData.TowerHpLevelUp(cost) == false)
+        {
             return false;
+        }
 
         return true;
     }
-    private bool IncreaseAuroraRangeLevel(int cost)
+    private bool increaseAuroraRangeLevel(int cost)
     {
         PlayerData playerData = LunaDataTable.Instance.playerData;
         if (playerData.AuroraLevelUp(cost) == false)
+        {
             return false;
+        }
 
         return true;
     }
-    private bool IncreaseUnitMoveSpeedLevel(int cost)
+    private bool increaseUnitMoveSpeedLevel(int cost)
     {
         PlayerData playerData = LunaDataTable.Instance.playerData;
         if (playerData.UnitMoveSpeedLevelUp(cost) == false)
+        {
             return false;
+        }
 
         return true;
     }
-    private bool IncreaseLunaRevivalTimeLevel(int cost)
+    private bool increaseLunaRevivalTimeLevel(int cost)
     {
         PlayerData playerData = LunaDataTable.Instance.playerData;
         if (playerData.LunaReviveTimeLevelUp(cost) == false)
+        {
             return false;
+        }
 
         return true;
     }
@@ -710,21 +778,23 @@ public class UIUpgrade : UILuna
     //    //LunaDataTable.Instance.playerData.Gold -= cost;
     //    //LunaDataTable.Instance.playerData.TowerLevel += 1;
     //}
-    private void Luna_LevelUp()
+    private void luna_LevelUp()
     {
-        if (IncreaseLevel(LunaEconomy.UnitLevelCost(LunaDataTable.Instance.playerData.LunaLevel)) == false)
+        if (increaseLevel(LunaEconomy.UnitLevelCost(LunaDataTable.Instance.playerData.LunaLevel)) == false)
+        {
             return;
+        }
 
         Contents outContent;
-        contentsMap.TryGetValue("Luna_LevelUp", out outContent);
+        mContentsMap.TryGetValue("Luna_LevelUp", out outContent);
 
-        string nameStr = GetLunaLevelString();
-        UpdateNameText(outContent.nameText, nameStr);
+        string nameStr = getLunaLevelString();
+        updateNameText(outContent.nameText, nameStr);
 
-        string str = GetLunaLevelUpInfoString();
-        UpdateManualText(outContent.cardText, str);
+        string str = getLunaLevelUpInfoString();
+        updateManualText(outContent.cardText, str);
     }
-    private string GetLunaLevelString()
+    private string getLunaLevelString()
     {
         ObjectData playerData
             = LunaSession.Current.LunaPlayer.GetComponent<UnitView>().Data;
@@ -734,7 +804,7 @@ public class UIUpgrade : UILuna
 
         return nameStr;
     }
-    private string GetLunaLevelUpInfoString()
+    private string getLunaLevelUpInfoString()
     {
         ObjectData objectData
             = LunaSession.Current.LunaPlayer.GetComponent<UnitView>().Data;
@@ -743,27 +813,29 @@ public class UIUpgrade : UILuna
         str += "- 공격력 " + objectData.GetAttackDamage_Value() + "( +" + objectData.LevelUpAttPoint.ToString() + ")";
         str += "    - 체력 " + objectData.GetCurrentLevelHP_Value() + "( +" + objectData.LevelUpHpPoint.ToString() + ")\n";
         str += "- 아머 " + objectData.GetArmour_ValueInt() + "( +" + objectData.LevelUpArmourPoint.ToString() + ")";
-        str += "\n" + (objectData.Level >= LunaEconomy.UnitMaxLevel ? "최대 레벨" : "괄호는 다음 레벨의 증가량입니다.");
+        str += "\n" + (objectData.Level >= LunaEconomy.UNIT_MAX_LEVEL ? "최대 레벨" : "괄호는 다음 레벨의 증가량입니다.");
         //str += "    - 스킬공격력 " + objectData.GetResultSkillAtt_Value() + "( +" + objectData.levelUpSkillDamagePoint.ToString() + ")\n";
 
         return str;
     }
-    private void LunaMoveSpeedLevelUp()
+    private void lunaMoveSpeedLevelUp()
     {
 
-        if (!IncreaseLunaMoveSpeed(1000))
+        if (!increaseLunaMoveSpeed(1000))
+        {
             return;
+        }
 
         Contents outContent;
-        contentsMap.TryGetValue("IncreaseLunaMoveSpeed", out outContent);
+        mContentsMap.TryGetValue("IncreaseLunaMoveSpeed", out outContent);
 
-        string nameStr = GetLunaMoveSpeedNameString();
-        UpdateNameText(outContent.nameText, nameStr);
+        string nameStr = getLunaMoveSpeedNameString();
+        updateNameText(outContent.nameText, nameStr);
 
-        string str = GetLunaMoveSpeedLevelUpInfoString();
-        UpdateManualText(outContent.cardText, str);
+        string str = getLunaMoveSpeedLevelUpInfoString();
+        updateManualText(outContent.cardText, str);
     }
-    private string GetLunaMoveSpeedNameString()
+    private string getLunaMoveSpeedNameString()
     {
         ObjectData objectData
             = LunaSession.Current.LunaPlayer.GetComponent<UnitView>().Data;
@@ -774,34 +846,36 @@ public class UIUpgrade : UILuna
 
         return nameStr;
     }
-    private string GetLunaMoveSpeedLevelUpInfoString()
+    private string getLunaMoveSpeedLevelUpInfoString()
     {
         ObjectData objectData
             = LunaSession.Current.LunaPlayer.GetComponent<UnitView>().Data;
 
         string str = "";
         str += "LV " + objectData.moveSpeedLevel.ToString() + "\n";
-        str += "현재 " + objectData.GetAddedMoveSpeed().ToString() +"%";
+        str += "현재 " + objectData.GetAddedMoveSpeed().ToString() + "%";
         str += " -> " + objectData.GetAddedLevelUpMoveSpeed().ToString() + "%";
 
         return str;
     }
-    private void TowerHpLevelUp()
+    private void towerHpLevelUp()
     {
-        if (IncreaseTowerHP(1000) == false)
+        if (increaseTowerHP(1000) == false)
+        {
             return;
+        }
 
         Contents outContent;
-        contentsMap.TryGetValue("IncreaseTowerHp", out outContent);
+        mContentsMap.TryGetValue("IncreaseTowerHp", out outContent);
 
-        string nameStr = GetTowerHPNameString();
-        UpdateNameText(outContent.nameText, nameStr);
+        string nameStr = getTowerHPNameString();
+        updateNameText(outContent.nameText, nameStr);
 
-        string str = GetTowerHPInfoString();
-        UpdateManualText(outContent.cardText, str);
+        string str = getTowerHPInfoString();
+        updateManualText(outContent.cardText, str);
 
     }
-    private string GetTowerHPNameString()
+    private string getTowerHPNameString()
     {
         string nameStr = "아군 타워의 최대 체력 <color=white>"
                         + Mathf.RoundToInt(100f * LunaEconomy.TowerHealthMultiplier(LunaDataTable.Instance.playerData.TowerHPLevel))
@@ -809,7 +883,7 @@ public class UIUpgrade : UILuna
 
         return nameStr;
     }
-    private string GetTowerHPInfoString()
+    private string getTowerHPInfoString()
     {
         string str = "";
         str += "LV " + LunaDataTable.Instance.playerData.TowerHPLevel.ToString() + "\n";
@@ -819,21 +893,23 @@ public class UIUpgrade : UILuna
 
         return str;
     }
-    private void GoldSpeed_LevelUp()
+    private void goldSpeed_LevelUp()
     {
-        if (IncreaseGoldSpeed(1000) == false)
+        if (increaseGoldSpeed(1000) == false)
+        {
             return;
+        }
 
         Contents outContent;
-        contentsMap.TryGetValue("IncreaseGoldSpeed", out outContent);
+        mContentsMap.TryGetValue("IncreaseGoldSpeed", out outContent);
 
-        string nameStr = GetGoldSpeedNameString();
-        UpdateNameText(outContent.nameText, nameStr);
+        string nameStr = getGoldSpeedNameString();
+        updateNameText(outContent.nameText, nameStr);
 
-        string str = GetGoldSpeedInfoString();
-        UpdateManualText(outContent.cardText, str);
+        string str = getGoldSpeedInfoString();
+        updateManualText(outContent.cardText, str);
     }
-    private string GetGoldSpeedNameString()
+    private string getGoldSpeedNameString()
     {
         string nameStr = "소환력이 <color=whilte>"
                 + LunaDataTable.Instance.playerData.GoldSpeedLevel.ToString()
@@ -841,7 +917,7 @@ public class UIUpgrade : UILuna
 
         return nameStr;
     }
-    private string GetGoldSpeedInfoString()
+    private string getGoldSpeedInfoString()
     {
         string str = "";
         str += "LV " + LunaDataTable.Instance.playerData.GoldSpeedLevel.ToString() + "\n";
@@ -850,21 +926,23 @@ public class UIUpgrade : UILuna
 
         return str;
     }
-    private void AuroraRange_LevelUp()
+    private void auroraRange_LevelUp()
     {
-        if (IncreaseAuroraRangeLevel(1000) == false)
+        if (increaseAuroraRangeLevel(1000) == false)
+        {
             return;
+        }
 
         Contents outContent;
-        contentsMap.TryGetValue("IncreaseAuroraRange", out outContent);
+        mContentsMap.TryGetValue("IncreaseAuroraRange", out outContent);
 
-        string nameStr = AuroraRangeNameString();
-        UpdateNameText(outContent.nameText, nameStr);
+        string nameStr = auroraRangeNameString();
+        updateNameText(outContent.nameText, nameStr);
 
-        string str = AuroraRangeInfoString();
-        UpdateManualText(outContent.cardText, str);
+        string str = auroraRangeInfoString();
+        updateManualText(outContent.cardText, str);
     }
-    private string AuroraRangeNameString()
+    private string auroraRangeNameString()
     {
         string nameStr = "오로라 범위가 <color=whilte>"
         + LunaDataTable.Instance.playerData.AuroraLevel.ToString()
@@ -872,7 +950,7 @@ public class UIUpgrade : UILuna
 
         return nameStr;
     }
-    private string AuroraRangeInfoString()
+    private string auroraRangeInfoString()
     {
         string str = "";
         str += "LV " + LunaDataTable.Instance.playerData.AuroraLevel.ToString() + "\n";
@@ -881,21 +959,23 @@ public class UIUpgrade : UILuna
 
         return str;
     }
-    private void UnitMoveSpeed_LevelUp()
+    private void unitMoveSpeed_LevelUp()
     {
-        if (IncreaseUnitMoveSpeedLevel(1000))
+        if (increaseUnitMoveSpeedLevel(1000))
+        {
             return;
+        }
 
         Contents outContent;
-        contentsMap.TryGetValue("IncreaseUnitMoveSpeed", out outContent);
+        mContentsMap.TryGetValue("IncreaseUnitMoveSpeed", out outContent);
 
-        string nameStr = UnitMoveSpeedNameString();
-        UpdateNameText(outContent.nameText, nameStr);
+        string nameStr = unitMoveSpeedNameString();
+        updateNameText(outContent.nameText, nameStr);
 
-        string str = UnitMoveSpeedInfoString();
-        UpdateManualText(outContent.cardText, str);
+        string str = unitMoveSpeedInfoString();
+        updateManualText(outContent.cardText, str);
     }
-    private string UnitMoveSpeedNameString()
+    private string unitMoveSpeedNameString()
     {
         string nameStr = "유닛 이동속도가 <color=whilte>"
                        + LunaDataTable.Instance.playerData.UnitMoveSpeedLevel.ToString()
@@ -903,7 +983,7 @@ public class UIUpgrade : UILuna
 
         return nameStr;
     }
-    private string UnitMoveSpeedInfoString()
+    private string unitMoveSpeedInfoString()
     {
         string str = "";
         str += "LV " + LunaDataTable.Instance.playerData.UnitMoveSpeedLevel.ToString() + "\n";
@@ -912,21 +992,23 @@ public class UIUpgrade : UILuna
 
         return str;
     }
-    private void LunaRevivalTime_LevelUp()
+    private void lunaRevivalTime_LevelUp()
     {
-        if (IncreaseLunaRevivalTimeLevel(1000) == false)
+        if (increaseLunaRevivalTimeLevel(1000) == false)
+        {
             return;
+        }
 
         Contents outContent;
-        contentsMap.TryGetValue("IncreaseLunaRevivalTime", out outContent);
+        mContentsMap.TryGetValue("IncreaseLunaRevivalTime", out outContent);
 
-        string nameStr = LunaRevivalTimeNameString();
-        UpdateNameText(outContent.nameText, nameStr);
+        string nameStr = lunaRevivalTimeNameString();
+        updateNameText(outContent.nameText, nameStr);
 
-        string str = LunaRevivalTimeInfoString();
-        UpdateManualText(outContent.cardText, str);
+        string str = lunaRevivalTimeInfoString();
+        updateManualText(outContent.cardText, str);
     }
-    private string LunaRevivalTimeNameString()
+    private string lunaRevivalTimeNameString()
     {
         string nameStr = "루나 리스폰 시간이 <color=whilte>"
                + LunaDataTable.Instance.playerData.LunaReviveTimeLevel.ToString()
@@ -934,7 +1016,7 @@ public class UIUpgrade : UILuna
 
         return nameStr;
     }
-    private string LunaRevivalTimeInfoString()
+    private string lunaRevivalTimeInfoString()
     {
         string str = "";
         str += "LV " + LunaDataTable.Instance.playerData.LunaReviveTimeLevel.ToString() + "\n";
@@ -982,11 +1064,11 @@ public class UIUpgrade : UILuna
     //}
     #endregion
     #region EQUIP BUTTON
-    private void OnClickDesignPopup()
+    private void onClickDesignPopup()
     {
-        LunaUI.Open(UI_TYPE.EQUIPDESIGN);
+        LunaUI.Open(EUI_TYPE.EQUIPDESIGN);
     }
-    IEnumerator SetProfileAnimation(GameObject profile)
+    IEnumerator setProfileAnimation(GameObject profile)
     {
         profile.GetComponent<AudioSource>().Play();
         profile.GetComponent<SkeletonGraphic>()
@@ -1002,141 +1084,141 @@ public class UIUpgrade : UILuna
             };
         yield return null;
     }
-    private void EquipButtonAnimation(GameObject inst)
+    private void equipButtonAnimation(GameObject inst)
     {
         //Contents outContent;
         //contentsMap.TryGetValue(contentName, out outContent);
-        StartCoroutine(SetProfileAnimation(inst));
+        StartCoroutine(setProfileAnimation(inst));
     }
-    public void EquipLunaSkin(PlayerData.eLunaSkin skinType)
+    public void EquipLunaSkin(PlayerData.ELunaSkin skinType)
     {
-        Destroy(lunaUIInstance);
-        lunaUIInstance = null;
+        Destroy(mLunaUIInstance);
+        mLunaUIInstance = null;
 
-        InitializeLunaUI(lunaUI, skinType);
+        initializeLunaUI(mLunaUI, skinType);
         UpdateEquipDesignData();
-        uiLobby.UpdateLunaProfile();
+        mUiLobby.UpdateLunaProfile();
     }
-    private void EquipLunaBasic()
+    private void equipLunaBasic()
     {
-        Destroy(lunaUIInstance);
-        lunaUIInstance = null;
+        Destroy(mLunaUIInstance);
+        mLunaUIInstance = null;
 
-        InitializeLunaUI(lunaUI, PlayerData.eLunaSkin.Basic);
+        initializeLunaUI(mLunaUI, PlayerData.ELunaSkin.Basic);
 
-        EquipButtonAnimation(lunaUIInstance);
+        equipButtonAnimation(mLunaUIInstance);
         LunaDataTable.Instance.playerData.SkinType
-            = PlayerData.eLunaSkin.Basic;
+            = PlayerData.ELunaSkin.Basic;
         LunaDataTable.Instance.playerData.SetCurPlayer();
 
         LunaScenes.CurrentLobbyGame?.RefreshRoster();
 
-        LunaUI.Open(UI_TYPE.POPUP);
+        LunaUI.Open(EUI_TYPE.POPUP);
         //UIPopup popup = Game.Instance.uiManager.Top() as UIPopup;
         //popup.SetMainText("장착하였습니다.");
 
         UpdateEquipDesignData();
-        uiLobby.UpdateLunaProfile();
+        mUiLobby.UpdateLunaProfile();
     }
-    private void EquipLunaWoodSkin()
+    private void equipLunaWoodSkin()
     {
-        Destroy(lunaUIInstance);
-        lunaUIInstance = null;
+        Destroy(mLunaUIInstance);
+        mLunaUIInstance = null;
 
-        InitializeLunaUI(lunaUI, PlayerData.eLunaSkin.Wood);
+        initializeLunaUI(mLunaUI, PlayerData.ELunaSkin.Wood);
 
-        EquipButtonAnimation(lunaUIInstance);
+        equipButtonAnimation(mLunaUIInstance);
         LunaDataTable.Instance.playerData.SkinType
-            = PlayerData.eLunaSkin.Wood;
+            = PlayerData.ELunaSkin.Wood;
         LunaDataTable.Instance.playerData.SetCurPlayer();
 
         LunaScenes.CurrentLobbyGame?.RefreshRoster();
         UpdateEquipDesignData();
-        uiLobby.UpdateLunaProfile();
+        mUiLobby.UpdateLunaProfile();
     }
-    private void EquipLunaSkullAxSkin()
+    private void equipLunaSkullAxSkin()
     {
-        Destroy(lunaUIInstance);
-        lunaUIInstance = null;
+        Destroy(mLunaUIInstance);
+        mLunaUIInstance = null;
 
-        InitializeLunaUI(lunaUI, PlayerData.eLunaSkin.SkullAx);
+        initializeLunaUI(mLunaUI, PlayerData.ELunaSkin.SkullAx);
 
-        EquipButtonAnimation(lunaUIInstance);
+        equipButtonAnimation(mLunaUIInstance);
         LunaDataTable.Instance.playerData.SkinType
-            = PlayerData.eLunaSkin.SkullAx;
+            = PlayerData.ELunaSkin.SkullAx;
         LunaDataTable.Instance.playerData.SetCurPlayer();
 
         LunaScenes.CurrentLobbyGame?.RefreshRoster();
         UpdateEquipDesignData();
-        uiLobby.UpdateLunaProfile();
+        mUiLobby.UpdateLunaProfile();
     }
     private void EquipLunaSlimeSkin()
     {
-        Destroy(lunaUIInstance);
-        lunaUIInstance = null;
+        Destroy(mLunaUIInstance);
+        mLunaUIInstance = null;
 
-        InitializeLunaUI(lunaUI, PlayerData.eLunaSkin.Slime);
+        initializeLunaUI(mLunaUI, PlayerData.ELunaSkin.Slime);
 
-        EquipButtonAnimation(lunaUIInstance);
+        equipButtonAnimation(mLunaUIInstance);
         LunaDataTable.Instance.playerData.SkinType
-            = PlayerData.eLunaSkin.Slime;
+            = PlayerData.ELunaSkin.Slime;
         LunaDataTable.Instance.playerData.SetCurPlayer();
 
         LunaScenes.CurrentLobbyGame?.RefreshRoster();
         UpdateEquipDesignData();
-        uiLobby.UpdateLunaProfile();
+        mUiLobby.UpdateLunaProfile();
     }
-    private void EquipLunaRichSkin()
+    private void equipLunaRichSkin()
     {
-        Destroy(lunaUIInstance);
-        lunaUIInstance = null;
+        Destroy(mLunaUIInstance);
+        mLunaUIInstance = null;
 
-        InitializeLunaUI(lunaUI, PlayerData.eLunaSkin.Rich);
+        initializeLunaUI(mLunaUI, PlayerData.ELunaSkin.Rich);
 
-        EquipButtonAnimation(lunaUIInstance);
+        equipButtonAnimation(mLunaUIInstance);
         LunaDataTable.Instance.playerData.SkinType
-            = PlayerData.eLunaSkin.Rich;
+            = PlayerData.ELunaSkin.Rich;
         LunaDataTable.Instance.playerData.SetCurPlayer();
 
         LunaScenes.CurrentLobbyGame?.RefreshRoster();
         UpdateEquipDesignData();
-        uiLobby.UpdateLunaProfile();
+        mUiLobby.UpdateLunaProfile();
     }
-    private void EquipLunaDragonSkin()
+    private void equipLunaDragonSkin()
     {
-        Destroy(lunaUIInstance);
-        lunaUIInstance = null;
+        Destroy(mLunaUIInstance);
+        mLunaUIInstance = null;
 
-        InitializeLunaUI(lunaUI, PlayerData.eLunaSkin.Dragon);
+        initializeLunaUI(mLunaUI, PlayerData.ELunaSkin.Dragon);
 
-        EquipButtonAnimation(lunaUIInstance);
+        equipButtonAnimation(mLunaUIInstance);
         LunaDataTable.Instance.playerData.SkinType
-            = PlayerData.eLunaSkin.Dragon;
+            = PlayerData.ELunaSkin.Dragon;
         LunaDataTable.Instance.playerData.SetCurPlayer();
 
         LunaScenes.CurrentLobbyGame?.RefreshRoster();
         UpdateEquipDesignData();
-        uiLobby.UpdateLunaProfile();
+        mUiLobby.UpdateLunaProfile();
     }
-    private void EquipLunaLeneSkin()
+    private void equipLunaLeneSkin()
     {
-        Destroy(lunaUIInstance);
-        lunaUIInstance = null;
+        Destroy(mLunaUIInstance);
+        mLunaUIInstance = null;
 
-        InitializeLunaUI(lunaUI, PlayerData.eLunaSkin.Lene);
+        initializeLunaUI(mLunaUI, PlayerData.ELunaSkin.Lene);
 
-        EquipButtonAnimation(lunaUIInstance);
+        equipButtonAnimation(mLunaUIInstance);
         LunaDataTable.Instance.playerData.SkinType
-            = PlayerData.eLunaSkin.Lene;
+            = PlayerData.ELunaSkin.Lene;
         LunaDataTable.Instance.playerData.SetCurPlayer();
 
         LunaScenes.CurrentLobbyGame?.RefreshRoster();
         UpdateEquipDesignData();
-        uiLobby.UpdateLunaProfile();
+        mUiLobby.UpdateLunaProfile();
     }
-    private string GetEquipDesignBasicString()
+    private string getEquipDesignBasicString()
     {
-        int itemNumber = (int)PlayerData.eLunaSkin.Basic;
+        int itemNumber = (int)PlayerData.ELunaSkin.Basic;
 
         EquipDesignItemData data
             = LunaDataTable.Instance.itemTable[itemNumber] as EquipDesignItemData;
@@ -1150,9 +1232,9 @@ public class UIUpgrade : UILuna
 
         return nameStr;
     }
-    private string GetEquipDesignInfoBasicString()
+    private string getEquipDesignInfoBasicString()
     {
-        int itemNumber = (int)PlayerData.eLunaSkin.Basic;
+        int itemNumber = (int)PlayerData.ELunaSkin.Basic;
 
         EquipDesignItemData data
             = LunaDataTable.Instance.itemTable[itemNumber] as EquipDesignItemData;
@@ -1163,9 +1245,9 @@ public class UIUpgrade : UILuna
 
         return str;
     }
-    private string GetEquipDesignWoodString()
+    private string getEquipDesignWoodString()
     {
-        int itemNumber = (int)PlayerData.eLunaSkin.Wood;
+        int itemNumber = (int)PlayerData.ELunaSkin.Wood;
 
         EquipDesignItemData data
             = LunaDataTable.Instance.itemTable[itemNumber] as EquipDesignItemData;
@@ -1179,9 +1261,9 @@ public class UIUpgrade : UILuna
 
         return nameStr;
     }
-    private string GetEquipDesignInfoWoodString()
+    private string getEquipDesignInfoWoodString()
     {
-        int itemNumber = (int)PlayerData.eLunaSkin.Wood;
+        int itemNumber = (int)PlayerData.ELunaSkin.Wood;
 
         EquipDesignItemData data
             = LunaDataTable.Instance.itemTable[itemNumber] as EquipDesignItemData;
@@ -1192,9 +1274,9 @@ public class UIUpgrade : UILuna
 
         return str;
     }
-    private string GetEquipDesignSkullAxString()
+    private string getEquipDesignSkullAxString()
     {
-        int itemNumber = (int)PlayerData.eLunaSkin.SkullAx;
+        int itemNumber = (int)PlayerData.ELunaSkin.SkullAx;
 
         EquipDesignItemData data
             = LunaDataTable.Instance.itemTable[itemNumber] as EquipDesignItemData;
@@ -1206,15 +1288,15 @@ public class UIUpgrade : UILuna
         string nameStr = "<" + designName + "LV"
            + data.level.ToString() + ">";
 
-        return nameStr + EnhancementSuffix(data);
+        return nameStr + enhancementSuffix(data);
     }
 
-    private static string EnhancementSuffix(EquipDesignItemData design) =>
+    private static string enhancementSuffix(EquipDesignItemData design) =>
         design != null && design.EnhancementRank > 0 ? " · 강화 +" + design.EnhancementRank : "";
 
-    private string GetEquipDesignInfoSkullAxString()
+    private string getEquipDesignInfoSkullAxString()
     {
-        int itemNumber = (int)PlayerData.eLunaSkin.SkullAx;
+        int itemNumber = (int)PlayerData.ELunaSkin.SkullAx;
 
         EquipDesignItemData data
             = LunaDataTable.Instance.itemTable[itemNumber] as EquipDesignItemData;
@@ -1225,9 +1307,9 @@ public class UIUpgrade : UILuna
 
         return str;
     }
-    private string GetEquipDesignSlimeString()
+    private string getEquipDesignSlimeString()
     {
-        int itemNumber = (int)PlayerData.eLunaSkin.Slime;
+        int itemNumber = (int)PlayerData.ELunaSkin.Slime;
 
         EquipDesignItemData data
             = LunaDataTable.Instance.itemTable[itemNumber] as EquipDesignItemData;
@@ -1241,9 +1323,9 @@ public class UIUpgrade : UILuna
 
         return nameStr;
     }
-    private string GetEquipDesignInfoSlimeString()
+    private string getEquipDesignInfoSlimeString()
     {
-        int itemNumber = (int)PlayerData.eLunaSkin.Slime;
+        int itemNumber = (int)PlayerData.ELunaSkin.Slime;
 
         EquipDesignItemData data
             = LunaDataTable.Instance.itemTable[itemNumber] as EquipDesignItemData;
@@ -1254,9 +1336,9 @@ public class UIUpgrade : UILuna
 
         return str;
     }
-    private string GetEquipDesignRichString()
+    private string getEquipDesignRichString()
     {
-        int itemNumber = (int)PlayerData.eLunaSkin.Rich;
+        int itemNumber = (int)PlayerData.ELunaSkin.Rich;
 
         EquipDesignItemData data
             = LunaDataTable.Instance.itemTable[itemNumber] as EquipDesignItemData;
@@ -1270,9 +1352,9 @@ public class UIUpgrade : UILuna
 
         return nameStr;
     }
-    private string GetEquipDesignInfoRichString()
+    private string getEquipDesignInfoRichString()
     {
-        int itemNumber = (int)PlayerData.eLunaSkin.Rich;
+        int itemNumber = (int)PlayerData.ELunaSkin.Rich;
 
         EquipDesignItemData data
             = LunaDataTable.Instance.itemTable[itemNumber] as EquipDesignItemData;
@@ -1283,9 +1365,9 @@ public class UIUpgrade : UILuna
 
         return str;
     }
-    private string GetEquipDesignDragonString()
+    private string getEquipDesignDragonString()
     {
-        int itemNumber = (int)PlayerData.eLunaSkin.Dragon;
+        int itemNumber = (int)PlayerData.ELunaSkin.Dragon;
 
         EquipDesignItemData data
             = LunaDataTable.Instance.itemTable[itemNumber] as EquipDesignItemData;
@@ -1299,9 +1381,9 @@ public class UIUpgrade : UILuna
 
         return nameStr;
     }
-    private string GetEquipDesignInfoDragonString()
+    private string getEquipDesignInfoDragonString()
     {
-        int itemNumber = (int)PlayerData.eLunaSkin.Dragon;
+        int itemNumber = (int)PlayerData.ELunaSkin.Dragon;
 
         EquipDesignItemData data
             = LunaDataTable.Instance.itemTable[itemNumber] as EquipDesignItemData;
@@ -1312,9 +1394,9 @@ public class UIUpgrade : UILuna
 
         return str;
     }
-    private string GetEquipDesignLeneString()
+    private string getEquipDesignLeneString()
     {
-        int itemNumber = (int)PlayerData.eLunaSkin.Lene;
+        int itemNumber = (int)PlayerData.ELunaSkin.Lene;
 
         EquipDesignItemData data
             = LunaDataTable.Instance.itemTable[itemNumber] as EquipDesignItemData;
@@ -1328,9 +1410,9 @@ public class UIUpgrade : UILuna
 
         return nameStr;
     }
-    private string GetEquipDesignInfoLeneString()
+    private string getEquipDesignInfoLeneString()
     {
-        int itemNumber = (int)PlayerData.eLunaSkin.Lene;
+        int itemNumber = (int)PlayerData.ELunaSkin.Lene;
 
         EquipDesignItemData data
             = LunaDataTable.Instance.itemTable[itemNumber] as EquipDesignItemData;
@@ -1343,10 +1425,10 @@ public class UIUpgrade : UILuna
     }
     #endregion
     #region SKILL
-    private void OnClickSkillButton(string skillName)
+    private void onClickSkillButton(string skillName)
     {
         LunaSession.Current.OnClickSkillName = skillName;
-        LunaUI.Open(UI_TYPE.SKILLINFO);
+        LunaUI.Open(EUI_TYPE.SKILLINFO);
     }
     #endregion
 }

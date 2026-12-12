@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -26,8 +26,8 @@ namespace UnityGameFramework.Editor
         private SerializedProperty mInstanceRoot = null;
         private SerializedProperty mUIGroups = null;
 
-        private HelperInfo<UIFormHelperBase> mUIFormHelperInfo = new HelperInfo<UIFormHelperBase>("UIForm");
-        private HelperInfo<UIGroupHelperBase> mUIGroupHelperInfo = new HelperInfo<UIGroupHelperBase>("UIGroup");
+        private readonly HelperInfo<UIFormHelperBase> mUIFormHelperInfo = new HelperInfo<UIFormHelperBase>("UIForm");
+        private readonly HelperInfo<UIGroupHelperBase> mUIGroupHelperInfo = new HelperInfo<UIGroupHelperBase>("UIGroup");
 
         public override void OnInspectorGUI()
         {
@@ -122,16 +122,16 @@ namespace UnityGameFramework.Editor
         {
             base.OnCompileComplete();
 
-            RefreshTypeNames();
+            refreshTypeNames();
         }
 
         private void OnEnable()
         {
-            mEnableOpenUIFormSuccessEvent = serializedObject.FindProperty("mEnableOpenUIFormSuccessEvent");
-            mEnableOpenUIFormFailureEvent = serializedObject.FindProperty("mEnableOpenUIFormFailureEvent");
-            mEnableOpenUIFormUpdateEvent = serializedObject.FindProperty("mEnableOpenUIFormUpdateEvent");
-            mEnableOpenUIFormDependencyAssetEvent = serializedObject.FindProperty("mEnableOpenUIFormDependencyAssetEvent");
-            mEnableCloseUIFormCompleteEvent = serializedObject.FindProperty("mEnableCloseUIFormCompleteEvent");
+            mEnableOpenUIFormSuccessEvent = serializedObject.FindProperty("mbEnableOpenUIFormSuccessEvent");
+            mEnableOpenUIFormFailureEvent = serializedObject.FindProperty("mbEnableOpenUIFormFailureEvent");
+            mEnableOpenUIFormUpdateEvent = serializedObject.FindProperty("mbEnableOpenUIFormUpdateEvent");
+            mEnableOpenUIFormDependencyAssetEvent = serializedObject.FindProperty("mbEnableOpenUIFormDependencyAssetEvent");
+            mEnableCloseUIFormCompleteEvent = serializedObject.FindProperty("mbEnableCloseUIFormCompleteEvent");
             mInstanceAutoReleaseInterval = serializedObject.FindProperty("mInstanceAutoReleaseInterval");
             mInstanceCapacity = serializedObject.FindProperty("mInstanceCapacity");
             mInstanceExpireTime = serializedObject.FindProperty("mInstanceExpireTime");
@@ -142,10 +142,10 @@ namespace UnityGameFramework.Editor
             mUIFormHelperInfo.Init(serializedObject);
             mUIGroupHelperInfo.Init(serializedObject);
 
-            RefreshTypeNames();
+            refreshTypeNames();
         }
 
-        private void RefreshTypeNames()
+        private void refreshTypeNames()
         {
             mUIFormHelperInfo.Refresh();
             mUIGroupHelperInfo.Refresh();

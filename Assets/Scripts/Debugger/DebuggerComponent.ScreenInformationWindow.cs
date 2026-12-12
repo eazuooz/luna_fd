@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -21,7 +21,7 @@ namespace UnityGameFramework.Runtime
                 GUILayout.Label("<b>Screen Information</b>");
                 GUILayout.BeginVertical("box");
                 {
-                    DrawItem("Current Resolution", GetResolutionString(Screen.currentResolution));
+                    DrawItem("Current Resolution", getResolutionString(Screen.currentResolution));
                     DrawItem("Screen Width", Utility.Text.Format("{0} px / {1:F2} in / {2:F2} cm", Screen.width, Utility.Converter.GetInchesFromPixels(Screen.width), Utility.Converter.GetCentimetersFromPixels(Screen.width)));
                     DrawItem("Screen Height", Utility.Text.Format("{0} px / {1:F2} in / {2:F2} cm", Screen.height, Utility.Converter.GetInchesFromPixels(Screen.height), Utility.Converter.GetCentimetersFromPixels(Screen.height)));
                     DrawItem("Screen DPI", Screen.dpi.ToString("F2"));
@@ -30,7 +30,7 @@ namespace UnityGameFramework.Runtime
 #if UNITY_2018_1_OR_NEWER
                     DrawItem("Full Screen Mode", Screen.fullScreenMode.ToString());
 #endif
-                    DrawItem("Sleep Timeout", GetSleepTimeoutDescription(Screen.sleepTimeout));
+                    DrawItem("Sleep Timeout", getSleepTimeoutDescription(Screen.sleepTimeout));
 #if UNITY_2019_2_OR_NEWER
                     DrawItem("Brightness", Screen.brightness.ToString("F2"));
 #endif
@@ -44,14 +44,14 @@ namespace UnityGameFramework.Runtime
                     DrawItem("Safe Area", Screen.safeArea.ToString());
 #endif
 #if UNITY_2019_2_OR_NEWER
-                    DrawItem("Cutouts", GetCutoutsString(Screen.cutouts));
+                    DrawItem("Cutouts", getCutoutsString(Screen.cutouts));
 #endif
-                    DrawItem("Support Resolutions", GetResolutionsString(Screen.resolutions));
+                    DrawItem("Support Resolutions", getResolutionsString(Screen.resolutions));
                 }
                 GUILayout.EndVertical();
             }
 
-            private string GetSleepTimeoutDescription(int sleepTimeout)
+            private string getSleepTimeoutDescription(int sleepTimeout)
             {
                 if (sleepTimeout == SleepTimeout.NeverSleep)
                 {
@@ -66,12 +66,12 @@ namespace UnityGameFramework.Runtime
                 return sleepTimeout.ToString();
             }
 
-            private string GetResolutionString(Resolution resolution)
+            private string getResolutionString(Resolution resolution)
             {
                 return Utility.Text.Format("{0} x {1} @ {2}Hz", resolution.width, resolution.height, resolution.refreshRateRatio);
             }
 
-            private string GetCutoutsString(Rect[] cutouts)
+            private string getCutoutsString(Rect[] cutouts)
             {
                 string[] cutoutStrings = new string[cutouts.Length];
                 for (int i = 0; i < cutouts.Length; i++)
@@ -82,12 +82,12 @@ namespace UnityGameFramework.Runtime
                 return string.Join("; ", cutoutStrings);
             }
 
-            private string GetResolutionsString(Resolution[] resolutions)
+            private string getResolutionsString(Resolution[] resolutions)
             {
                 string[] resolutionStrings = new string[resolutions.Length];
                 for (int i = 0; i < resolutions.Length; i++)
                 {
-                    resolutionStrings[i] = GetResolutionString(resolutions[i]);
+                    resolutionStrings[i] = getResolutionString(resolutions[i]);
                 }
 
                 return string.Join("; ", resolutionStrings);

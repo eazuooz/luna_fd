@@ -11,82 +11,84 @@ using Spine.Unity;
 public class UIEquipDesign : UILuna
 {
 
-    private GameObject uiUpgrade;
-    private EquipDesignItemData equipData;
-    private GameObject instCharacterUI;
-    private LunaEquipmentEnhancementRow enhancement;
-    private Button enhanceButton;
-    private Text enhanceCaption, stoneCaption;
+    private GameObject mUiUpgrade;
+    private EquipDesignItemData mEquipData;
+    private GameObject mInstCharacterUI;
+    private LunaEquipmentEnhancementRow mEnhancement;
+    private Button mEnhanceButton;
+    private Text mEnhanceCaption;
+    private Text mStoneCaption;
     protected override void OnOpen(object userData)
     {
         base.OnOpen(userData);
-        
-        
 
-        uiUpgrade = GameObject.FindWithTag("UIUpgrade");
 
-        GetItemDataByItemTable();
-        if (equipData == null)
+
+        mUiUpgrade = GameObject.FindWithTag("UIUpgrade");
+
+        getItemDataByItemTable();
+        if (mEquipData == null)
         {
             LunaUI.Close(type);
             return;
         }
-        SetEquipDataProfile();
+        setEquipDataProfile();
 
-        SetEquipPartsData("Weapon", equipData.weapon, equipData.weaponeStr, equipData.weaponeDis);
-        SetEquipPartsData("Shield", equipData.shield, equipData.shieldStr, equipData.shieldDis);
-        SetEquipPartsData("Ring", equipData.ring, equipData.ringStr, equipData.ringDis);
+        setEquipPartsData("Weapon", mEquipData.weapon, mEquipData.weaponeStr, mEquipData.weaponeDis);
+        setEquipPartsData("Shield", mEquipData.shield, mEquipData.shieldStr, mEquipData.shieldDis);
+        setEquipPartsData("Ring", mEquipData.ring, mEquipData.ringStr, mEquipData.ringDis);
 
-        SetEquipButton();
-        BindEnhancement();
+        setEquipButton();
+        bindEnhancement();
     }
 
-    
 
-    
+
+
 
     protected override void OnUpdate(float elapsed, float realElapsed)
     {
-        base.OnUpdate(elapsed, realElapsed); }
-
-    
-
-    protected override void OnClose(bool isShutdown, object userData)
-    {
-        try
-        { 
-        }
-        finally { base.OnClose(isShutdown, userData); }
+        base.OnUpdate(elapsed, realElapsed);
     }
 
-    private void GetItemDataByItemTable()
+
+
+    protected override void OnClose(bool bShutdown, object userData)
+    {
+        try
+        {
+        }
+        finally { base.OnClose(bShutdown, userData); }
+    }
+
+    private void getItemDataByItemTable()
     {
         int itemNumber = LunaSession.Current.EquipDesignNumber;
 
         ItemData data;
         LunaDataTable.Instance.itemTable.TryGetValue(itemNumber, out data);
-        equipData = data as EquipDesignItemData;
+        mEquipData = data as EquipDesignItemData;
     }
 
-    private void SetEquipDataProfile()
+    private void setEquipDataProfile()
     {
         GameObject parentObj = gameObject.transform.Find("Object").gameObject;
-        instCharacterUI = Instantiate(equipData.uiPrefab);
-        instCharacterUI.transform.SetParent(parentObj.transform);
-        instCharacterUI.transform.localScale = Vector3.one;
-        instCharacterUI.transform.localPosition = new Vector3(0.0f, -34.0f, 0.0f);
-        
-        gameObject.transform.Find("Name").GetComponent<Text>().text = equipData.itemName;
+        mInstCharacterUI = Instantiate(mEquipData.uiPrefab);
+        mInstCharacterUI.transform.SetParent(parentObj.transform);
+        mInstCharacterUI.transform.localScale = Vector3.one;
+        mInstCharacterUI.transform.localPosition = new Vector3(0.0f, -34.0f, 0.0f);
+
+        gameObject.transform.Find("Name").GetComponent<Text>().text = mEquipData.itemName;
     }
 
-    private void SetEquipPartsData(string partsName, Texture texture,  string name, string dis)
+    private void setEquipPartsData(string partsName, Texture texture, string name, string dis)
     {
         GameObject parts = gameObject.transform.Find(partsName).gameObject;
 
         if (texture != null)
         {
             parts.GetComponent<Image>().sprite
-                = LunaUIViews.CreateSprite(texture);
+                = LunaUIViews.CreateSpriteOrNull(texture);
 
             parts.transform.Find("Text").GetComponent<Text>().text
                 = name + "\n"
@@ -94,65 +96,86 @@ public class UIEquipDesign : UILuna
         }
     }
 
-    private void SetEquipButton()
+    private void setEquipButton()
     {
         GameObject equipBtt = gameObject.transform.Find("EquipButton").gameObject;
         equipBtt.GetComponent<Button>().onClick.AddListener(OnClickEquipButton);
     }
-    private void BindEnhancement()
+    private void bindEnhancement()
     {
-        enhancement = LunaEquipmentEnhancements.Find(equipData.itemNumber);
-        enhanceButton = transform.Find("LevelUpButton").GetComponent<Button>();
-        var stone = transform.Find("Keystone");
-        bool available = enhancement != null;
-        enhanceButton.gameObject.SetActive(available);
-        stone.gameObject.SetActive(available);
+        mEnhancement = LunaEquipmentEnhancements.Find(mEquipData.itemNumber);
+        mEnhanceButton = transform.Find("LevelUpButton").GetComponent<Button>();
+        Transform stone = transform.Find("Keystone");
+        bool bAvailable = mEnhancement != null;
+        mEnhanceButton.gameObject.SetActive(bAvailable);
+        stone.gameObject.SetActive(bAvailable);
         transform.Find("Melisa").gameObject.SetActive(false);
-        if (!available) return;
+        if (!bAvailable)
+        {
+            return;
+        }
 
-        foreach (Transform child in enhanceButton.transform)
-            if (child.name == "Text" || child.name == "Image") child.gameObject.SetActive(false);
-        enhanceCaption = LunaUIPresentation.Label(enhanceButton.transform, "EquipmentEnhanceCaption", "", Vector2.zero,
+        foreach (Transform child in mEnhanceButton.transform)
+        {
+            if (child.name == "Text" || child.name == "Image")
+            {
+                child.gameObject.SetActive(false);
+            }
+        }
+
+        mEnhanceCaption = LunaUIPresentation.Label(mEnhanceButton.transform, "EquipmentEnhanceCaption", "", Vector2.zero,
             new Vector2(300f, 86f), 19, TextAnchor.MiddleCenter);
-        var stones = LunaDataTable.Instance.itemTable[LunaEquipmentEnhancements.StoneId];
-        stone.Find("Image").GetComponent<Image>().sprite = LunaUIViews.CreateSprite(stones.IconImage);
-        stoneCaption = stone.Find("Text").GetComponent<Text>();
-        enhanceButton.onClick.AddListener(OnClickEnhance);
-        RefreshEnhancement("");
+        ItemData stones = LunaDataTable.Instance.itemTable[LunaEquipmentEnhancements.STONE_ID];
+        stone.Find("Image").GetComponent<Image>().sprite = LunaUIViews.CreateSpriteOrNull(stones.IconImage);
+        mStoneCaption = stone.Find("Text").GetComponent<Text>();
+        mEnhanceButton.onClick.AddListener(onClickEnhance);
+        refreshEnhancement("");
     }
 
-    private void RefreshEnhancement(string feedback)
+    private void refreshEnhancement(string feedback)
     {
-        var table = LunaDataTable.Instance;
-        int stoneCount = table.itemTable[LunaEquipmentEnhancements.StoneId].itemCount;
-        bool complete = equipData.EnhancementRank >= enhancement.Rank;
-        int baseAttack = Mathf.RoundToInt(table.skiiTable[enhancement.EquipmentSkill].coefficient);
-        int appliedAttack = baseAttack + (complete ? enhancement.PartyAttackBonusPoints : 0);
-        int upgradedAttack = baseAttack + enhancement.PartyAttackBonusPoints;
-        string state = complete ? "강화 완료" : "파티 공격력 +" + baseAttack + "% → +" + upgradedAttack + "%";
-        if (!string.IsNullOrEmpty(feedback)) state = feedback;
-        enhanceCaption.text = (complete ? "장비 강화 +" + equipData.EnhancementRank : "장비 강화") + "\n" + state;
-        stoneCaption.text = stoneCount + " / " + enhancement.StoneCost;
-        enhanceButton.interactable = !complete && stoneCount >= enhancement.StoneCost && !LunaRuntimeData.DeveloperSessionActive;
-        transform.Find("Name").GetComponent<Text>().text = equipData.itemName + (complete ? " · 강화 +" + equipData.EnhancementRank : "");
-        transform.Find("Weapon/Text").GetComponent<Text>().text = equipData.weaponeStr + "\n전체 파티원 공격력 " + appliedAttack + "% 증가";
+        LunaDataTable table = LunaDataTable.Instance;
+        int stoneCount = table.itemTable[LunaEquipmentEnhancements.STONE_ID].itemCount;
+        bool bComplete = mEquipData.EnhancementRank >= mEnhancement.Rank;
+        int baseAttack = Mathf.RoundToInt(table.skiiTable[mEnhancement.EquipmentSkill].coefficient);
+        int appliedAttack = baseAttack + (bComplete ? mEnhancement.PartyAttackBonusPoints : 0);
+        int upgradedAttack = baseAttack + mEnhancement.PartyAttackBonusPoints;
+        string state = bComplete ? "강화 완료" : "파티 공격력 +" + baseAttack + "% → +" + upgradedAttack + "%";
+        if (!string.IsNullOrEmpty(feedback))
+        {
+            state = feedback;
+        }
+
+        mEnhanceCaption.text = (bComplete ? "장비 강화 +" + mEquipData.EnhancementRank : "장비 강화") + "\n" + state;
+        mStoneCaption.text = stoneCount + " / " + mEnhancement.StoneCost;
+        mEnhanceButton.interactable = !bComplete && stoneCount >= mEnhancement.StoneCost && !LunaRuntimeData.IsDeveloperSessionActive;
+        transform.Find("Name").GetComponent<Text>().text = mEquipData.itemName + (bComplete ? " · 강화 +" + mEquipData.EnhancementRank : "");
+        transform.Find("Weapon/Text").GetComponent<Text>().text = mEquipData.weaponeStr + "\n전체 파티원 공격력 " + appliedAttack + "% 증가";
     }
 
-    private void OnClickEnhance()
+    private void onClickEnhance()
     {
-        if (enhancement == null) return;
-        bool saved = LunaEconomy.TryEnhanceEquipment(equipData, out string feedback);
-        RefreshEnhancement(feedback);
-        if (saved && uiUpgrade != null) uiUpgrade.GetComponent<UIUpgrade>().RefreshEquipmentPresentation();
+        if (mEnhancement == null)
+        {
+            return;
+        }
+
+        string feedback;
+        bool bSaved = LunaEconomy.TryEnhanceEquipment(mEquipData, out feedback);
+        refreshEnhancement(feedback);
+        if (bSaved && mUiUpgrade != null)
+        {
+            mUiUpgrade.GetComponent<UIUpgrade>().RefreshEquipmentPresentation();
+        }
     }
 
     public void OnClickEquipButton()
     {
         LunaDataTable.Instance.playerData.SkinType
-            = (PlayerData.eLunaSkin)equipData.itemNumber;//PlayerData.eLunaSkin.SkullAx;
+            = (PlayerData.ELunaSkin)mEquipData.itemNumber;//PlayerData.eLunaSkin.SkullAx;
 
-        uiUpgrade.GetComponent<UIUpgrade>().EquipLunaSkin(equipData.skinType);
-        StartCoroutine(SetProfileAnimation(instCharacterUI));
+        mUiUpgrade.GetComponent<UIUpgrade>().EquipLunaSkin(mEquipData.skinType);
+        StartCoroutine(setProfileAnimation(mInstCharacterUI));
 
 
         LunaDataTable.Instance.playerData.SetCurPlayer();
@@ -165,7 +188,7 @@ public class UIEquipDesign : UILuna
         LunaUI.Close(type);
     }
 
-    IEnumerator SetProfileAnimation(GameObject profile)
+    IEnumerator setProfileAnimation(GameObject profile)
     {
         profile.GetComponent<AudioSource>().Play();
         profile.GetComponent<SkeletonGraphic>()

@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -36,7 +36,7 @@ namespace UnityGameFramework.Editor
                 INetworkChannel[] networkChannels = t.GetAllNetworkChannels();
                 foreach (INetworkChannel networkChannel in networkChannels)
                 {
-                    DrawNetworkChannel(networkChannel);
+                    drawNetworkChannel(networkChannel);
                 }
             }
 
@@ -47,20 +47,20 @@ namespace UnityGameFramework.Editor
         {
         }
 
-        private void DrawNetworkChannel(INetworkChannel networkChannel)
+        private void drawNetworkChannel(INetworkChannel networkChannel)
         {
             EditorGUILayout.BeginVertical("box");
             {
-                EditorGUILayout.LabelField(networkChannel.Name, networkChannel.Connected ? "Connected" : "Disconnected");
+                EditorGUILayout.LabelField(networkChannel.Name, networkChannel.IsConnected ? "Connected" : "Disconnected");
                 EditorGUILayout.LabelField("Service Type", networkChannel.ServiceType.ToString());
                 EditorGUILayout.LabelField("Address Family", networkChannel.AddressFamily.ToString());
-                EditorGUILayout.LabelField("Local Address", networkChannel.Connected ? networkChannel.Socket.LocalEndPoint.ToString() : "Unavailable");
-                EditorGUILayout.LabelField("Remote Address", networkChannel.Connected ? networkChannel.Socket.RemoteEndPoint.ToString() : "Unavailable");
+                EditorGUILayout.LabelField("Local Address", networkChannel.IsConnected ? networkChannel.Socket.LocalEndPoint.ToString() : "Unavailable");
+                EditorGUILayout.LabelField("Remote Address", networkChannel.IsConnected ? networkChannel.Socket.RemoteEndPoint.ToString() : "Unavailable");
                 EditorGUILayout.LabelField("Send Packet", Utility.Text.Format("{0} / {1}", networkChannel.SendPacketCount, networkChannel.SentPacketCount));
                 EditorGUILayout.LabelField("Receive Packet", Utility.Text.Format("{0} / {1}", networkChannel.ReceivePacketCount, networkChannel.ReceivedPacketCount));
                 EditorGUILayout.LabelField("Miss Heart Beat Count", networkChannel.MissHeartBeatCount.ToString());
                 EditorGUILayout.LabelField("Heart Beat", Utility.Text.Format("{0:F2} / {1:F2}", networkChannel.HeartBeatElapseSeconds, networkChannel.HeartBeatInterval));
-                EditorGUI.BeginDisabledGroup(!networkChannel.Connected);
+                EditorGUI.BeginDisabledGroup(!networkChannel.IsConnected);
                 {
                     if (GUILayout.Button("Disconnect"))
                     {

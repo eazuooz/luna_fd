@@ -20,7 +20,7 @@ public static class LunaValidation
     private const string ReportKey = "LunaNativeEditorValidation.Report";
     private const string RuntimePathKey = "LunaNativeEditorValidation.RuntimePath";
     private const string StartedKey = "LunaNativeEditorValidation.Started";
-    private const string CoreHash = "b42d5cd6343c8a5f9ff0d4a5d9219fadf34b5068cad66d75387052c6e0fe943b";
+    private const string CoreHash = "6866901b1b18c89546b61f2d74b0a242fe2b8081b72532e92f4ce80261f7fb01";
     private static readonly string Output = Path.GetFullPath("Logs/Revival");
     private static readonly Regex GuidReference = new Regex(@"guid:\s*([a-fA-F0-9]{32})", RegexOptions.Compiled);
     private static Report report;
@@ -86,8 +86,8 @@ public static class LunaValidation
             using (var stream = File.OpenRead("Assets/Plugins/GameFramework.dll"))
             using (var sha = SHA256.Create())
                 Require(BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant() == CoreHash,
-                    "Core DLL differs from supplied GameFramework-Core-0.1.0.unitypackage.");
-            report.checks.Add("Core DLL SHA-256 exactly matches the supplied GameFramework-Core-0.1.0 package.");
+                    "Core DLL differs from the reviewed GameFramework standard build with the entity pool fix.");
+            report.checks.Add("Core DLL SHA-256 matches the reviewed GameFramework standard build with the entity pool fix.");
             foreach (string path in new[] { LunaMigrationSetup.LoadingScene }.Concat(LunaMigrationSetup.NativeScenes))
             {
                 InspectScene(path); report.sceneCount++;

@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -18,8 +18,8 @@ namespace UnityGameFramework.Runtime
     [AddComponentMenu("Game Framework/Download")]
     public sealed class DownloadComponent : GameFrameworkComponent
     {
-        private const int DefaultPriority = 0;
-        private const int OneMegaBytes = 1024 * 1024;
+        private const int DEFAULT_PRIORITY = 0;
+        private const int ONE_MEGA_BYTES = 1024 * 1024;
 
         private IDownloadManager mDownloadManager = null;
         private EventComponent mEventComponent = null;
@@ -40,17 +40,17 @@ namespace UnityGameFramework.Runtime
         private float mTimeout = 30f;
 
         [SerializeField]
-        private int mFlushSize = OneMegaBytes;
+        private int mFlushSize = ONE_MEGA_BYTES;
 
-        public bool Paused
+        public bool IsPaused
         {
             get
             {
-                return mDownloadManager.Paused;
+                return mDownloadManager.IsPaused;
             }
             set
             {
-                mDownloadManager.Paused = value;
+                mDownloadManager.IsPaused = value;
             }
         }
 
@@ -129,17 +129,17 @@ namespace UnityGameFramework.Runtime
                 return;
             }
 
-            mDownloadManager.DownloadStart += OnDownloadStart;
-            mDownloadManager.DownloadUpdate += OnDownloadUpdate;
-            mDownloadManager.DownloadSuccess += OnDownloadSuccess;
-            mDownloadManager.DownloadFailure += OnDownloadFailure;
+            mDownloadManager.DownloadStart += onDownloadStart;
+            mDownloadManager.DownloadUpdate += onDownloadUpdate;
+            mDownloadManager.DownloadSuccess += onDownloadSuccess;
+            mDownloadManager.DownloadFailure += onDownloadFailure;
             mDownloadManager.FlushSize = mFlushSize;
             mDownloadManager.Timeout = mTimeout;
         }
 
         private void Start()
         {
-            mEventComponent = GameEntry.GetComponent<EventComponent>();
+            mEventComponent = GameEntry.GetComponentOrNull<EventComponent>();
             if (mEventComponent == null)
             {
                 Log.Fatal("Event component is invalid.");
@@ -155,78 +155,78 @@ namespace UnityGameFramework.Runtime
 
             for (int i = 0; i < mDownloadAgentHelperCount; i++)
             {
-                AddDownloadAgentHelper(i);
+                addDownloadAgentHelper(i);
             }
         }
 
-        public TaskInfo GetDownloadInfo(int serialId)
+        public STaskInfo GetDownloadInfo(int serialID)
         {
-            return mDownloadManager.GetDownloadInfo(serialId);
+            return mDownloadManager.GetDownloadInfo(serialID);
         }
 
-        public TaskInfo[] GetDownloadInfos(string tag)
+        public STaskInfo[] GetDownloadInfos(string tag)
         {
             return mDownloadManager.GetDownloadInfos(tag);
         }
 
-        public void GetDownloadInfos(string tag, List<TaskInfo> results)
+        public void GetDownloadInfos(string tag, List<STaskInfo> results)
         {
             mDownloadManager.GetDownloadInfos(tag, results);
         }
 
-        public TaskInfo[] GetAllDownloadInfos()
+        public STaskInfo[] GetAllDownloadInfos()
         {
             return mDownloadManager.GetAllDownloadInfos();
         }
 
-        public void GetAllDownloadInfos(List<TaskInfo> results)
+        public void GetAllDownloadInfos(List<STaskInfo> results)
         {
             mDownloadManager.GetAllDownloadInfos(results);
         }
 
-        public int AddDownload(string downloadPath, string downloadUri)
+        public int AddDownload(string downloadPath, string downloadURI)
         {
-            return AddDownload(downloadPath, downloadUri, null, DefaultPriority, null);
+            return AddDownload(downloadPath, downloadURI, null, DEFAULT_PRIORITY, null);
         }
 
-        public int AddDownload(string downloadPath, string downloadUri, string tag)
+        public int AddDownload(string downloadPath, string downloadURI, string tag)
         {
-            return AddDownload(downloadPath, downloadUri, tag, DefaultPriority, null);
+            return AddDownload(downloadPath, downloadURI, tag, DEFAULT_PRIORITY, null);
         }
 
-        public int AddDownload(string downloadPath, string downloadUri, int priority)
+        public int AddDownload(string downloadPath, string downloadURI, int priority)
         {
-            return AddDownload(downloadPath, downloadUri, null, priority, null);
+            return AddDownload(downloadPath, downloadURI, null, priority, null);
         }
 
-        public int AddDownload(string downloadPath, string downloadUri, object userData)
+        public int AddDownload(string downloadPath, string downloadURI, object userData)
         {
-            return AddDownload(downloadPath, downloadUri, null, DefaultPriority, userData);
+            return AddDownload(downloadPath, downloadURI, null, DEFAULT_PRIORITY, userData);
         }
 
-        public int AddDownload(string downloadPath, string downloadUri, string tag, int priority)
+        public int AddDownload(string downloadPath, string downloadURI, string tag, int priority)
         {
-            return AddDownload(downloadPath, downloadUri, tag, priority, null);
+            return AddDownload(downloadPath, downloadURI, tag, priority, null);
         }
 
-        public int AddDownload(string downloadPath, string downloadUri, string tag, object userData)
+        public int AddDownload(string downloadPath, string downloadURI, string tag, object userData)
         {
-            return AddDownload(downloadPath, downloadUri, tag, DefaultPriority, userData);
+            return AddDownload(downloadPath, downloadURI, tag, DEFAULT_PRIORITY, userData);
         }
 
-        public int AddDownload(string downloadPath, string downloadUri, int priority, object userData)
+        public int AddDownload(string downloadPath, string downloadURI, int priority, object userData)
         {
-            return AddDownload(downloadPath, downloadUri, null, priority, userData);
+            return AddDownload(downloadPath, downloadURI, null, priority, userData);
         }
 
-        public int AddDownload(string downloadPath, string downloadUri, string tag, int priority, object userData)
+        public int AddDownload(string downloadPath, string downloadURI, string tag, int priority, object userData)
         {
-            return mDownloadManager.AddDownload(downloadPath, downloadUri, tag, priority, userData);
+            return mDownloadManager.AddDownload(downloadPath, downloadURI, tag, priority, userData);
         }
 
-        public bool RemoveDownload(int serialId)
+        public bool RemoveDownload(int serialID)
         {
-            return mDownloadManager.RemoveDownload(serialId);
+            return mDownloadManager.RemoveDownload(serialID);
         }
 
         public int RemoveDownloads(string tag)
@@ -239,9 +239,9 @@ namespace UnityGameFramework.Runtime
             return mDownloadManager.RemoveAllDownloads();
         }
 
-        private void AddDownloadAgentHelper(int index)
+        private void addDownloadAgentHelper(int index)
         {
-            DownloadAgentHelperBase downloadAgentHelper = Helper.CreateHelper(mDownloadAgentHelperTypeName, mCustomDownloadAgentHelper, index);
+            DownloadAgentHelperBase downloadAgentHelper = Helper.CreateHelperOrNull(mDownloadAgentHelperTypeName, mCustomDownloadAgentHelper, index);
             if (downloadAgentHelper == null)
             {
                 Log.Error("Can not create download agent helper.");
@@ -256,24 +256,24 @@ namespace UnityGameFramework.Runtime
             mDownloadManager.AddDownloadAgentHelper(downloadAgentHelper);
         }
 
-        private void OnDownloadStart(object sender, GameFramework.Download.DownloadStartEventArgs e)
+        private void onDownloadStart(object sender, GameFramework.Download.DownloadStartEventArgs e)
         {
             mEventComponent.Fire(this, DownloadStartEventArgs.Create(e));
         }
 
-        private void OnDownloadUpdate(object sender, GameFramework.Download.DownloadUpdateEventArgs e)
+        private void onDownloadUpdate(object sender, GameFramework.Download.DownloadUpdateEventArgs e)
         {
             mEventComponent.Fire(this, DownloadUpdateEventArgs.Create(e));
         }
 
-        private void OnDownloadSuccess(object sender, GameFramework.Download.DownloadSuccessEventArgs e)
+        private void onDownloadSuccess(object sender, GameFramework.Download.DownloadSuccessEventArgs e)
         {
             mEventComponent.Fire(this, DownloadSuccessEventArgs.Create(e));
         }
 
-        private void OnDownloadFailure(object sender, GameFramework.Download.DownloadFailureEventArgs e)
+        private void onDownloadFailure(object sender, GameFramework.Download.DownloadFailureEventArgs e)
         {
-            Log.Warning("Download failure, download serial id '{0}', download path '{1}', download uri '{2}', error message '{3}'.", e.SerialId, e.DownloadPath, e.DownloadUri, e.ErrorMessage);
+            Log.Warning("Download failure, download serial id '{0}', download path '{1}', download uri '{2}', error message '{3}'.", e.SerialID, e.DownloadPath, e.DownloadURI, e.ErrorMessage);
             mEventComponent.Fire(this, DownloadFailureEventArgs.Create(e));
         }
     }

@@ -4,49 +4,51 @@ using UnityEngine;
 
 public class UnitState
 {
-    public bool IsSuperArmour;
-    public bool IsDamaged;
-    public bool IsAttackingTower;
+    public bool bIsSuperArmour;
+    public bool bIsDamaged;
+    public bool bIsAttackingTower;
 
-    public bool IsSkillActivaion;
-    public bool IsTargetingSkill;
+    public bool bIsSkillActivaion;
+    public bool bIsTargetingSkill;
 
-    public bool IsActionDelay;
-    public bool IsDeath;
-    public bool IsPossibleSummonState;
-    public bool IsSummonState;
+    public bool bIsActionDelay;
+    public bool bIsDeath;
+    public bool bIsPossibleSummonState;
+    public bool bIsSummonState;
 
-    public bool IsLobbyMove;
-    public bool IsLobbyStartMove;
-    public bool IsLobbyBackMove;
+    public bool bIsLobbyMove;
+    public bool bIsLobbyStartMove;
+    public bool bIsLobbyBackMove;
 
     public void InitializedUnitState(ObjectData objectData)
     {
-        InitializeAITypes();
+        initializeAITypes();
         InitializeLobbyMove();
         SetTypeSuperArmour(objectData);
     }
-    private void InitializeAITypes()
+    private void initializeAITypes()
     {
-        IsDamaged = false;
-        IsAttackingTower = false;
-        IsSkillActivaion = false;
-        IsTargetingSkill = false;
-        IsActionDelay = false;
-        IsDeath = false;          
-        IsPossibleSummonState = true;
-        IsSummonState = false;
+        bIsDamaged = false;
+        bIsAttackingTower = false;
+        bIsSkillActivaion = false;
+        bIsTargetingSkill = false;
+        bIsActionDelay = false;
+        bIsDeath = false;
+        bIsPossibleSummonState = true;
+        bIsSummonState = false;
     }
     public void InitializeLobbyMove()
     {
-        if(!IsLobbyMove)
-            IsLobbyMove = false;
+        if (!bIsLobbyMove)
+        {
+            bIsLobbyMove = false;
+        }
 
-        IsLobbyStartMove = false;
-        IsLobbyBackMove = false;
+        bIsLobbyStartMove = false;
+        bIsLobbyBackMove = false;
     }
     public void SetTypeSuperArmour(ObjectData objectData)
     {
-        IsSuperArmour = objectData.TypeSuperArmour;
+        bIsSuperArmour = objectData.TypeSuperArmour;
     }
 }

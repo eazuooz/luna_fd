@@ -5,7 +5,7 @@ using UnityEngine;
 
 public class ItemData : ScriptableObject
 {
-    public enum ItemType
+    public enum EItemType
     {
         MATERIAL,
         RELICS,
@@ -16,15 +16,16 @@ public class ItemData : ScriptableObject
 
 
 
-    [Header("¸®¼Ò½º")]
+    [Header("ï¿½ï¿½ï¿½Ò½ï¿½")]
     //public GameObject resource;
     public GameObject cunnectPrefab;
     public Texture itemImage;
     public Texture IconImage;
 
-    [Header("¾ÆÀÌÅÛ ±âº» »çÇ×")]
-    public ItemType type;
-    public bool isActive;
+    [Header("ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½âº» ï¿½ï¿½ï¿½ï¿½")]
+    public EItemType type;
+    [UnityEngine.Serialization.FormerlySerializedAs("isActive")]
+    public bool bActive;
     public string itemName;
     [Multiline] public string itemDiscription;
     public int itemNumber;
@@ -41,7 +42,7 @@ public class ItemData : ScriptableObject
 
 
 
-    //[Header("´É·ÂÄ¡")]
+    //[Header("ï¿½É·ï¿½Ä¡")]
 
 
 }

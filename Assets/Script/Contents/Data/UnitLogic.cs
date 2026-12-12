@@ -9,1145 +9,1402 @@ using UnityGameFramework.Runtime;
 
 namespace Luna.Gameplay
 {
-public partial class UnitLogic : EntityLogicBase
-{
-    public enum eAttackSoundType
+    public partial class UnitLogic : EntityLogicBase
     {
-        DEFAULT = -1,
-        SWORD = 0,
-        MACE = 1,
-        ARROW = 10,
-        MAGIC = 11,
-        THROW = 12,
-    }
-
-    private GameObject lunaAssetBundle;
-    public GameObject LunaAssetBundle
-    {
-        set { lunaAssetBundle = value; }
-    }
-    public LunaAssetBundle GetLunaAssetBundle()
-    {
-        return lunaAssetBundle.GetComponent<LunaAssetBundle>();
-    }
-
-    public UnitData Data { get; private set; }
-    public UnitView View { get; private set; }
-    public SkeletonAnimation Animation { get; private set; }
-    public bool IsStatusDataLoadComplete => Data != null && Available && !IsHiding;
-    public ObjectData objectData => Data != null ? Data.Definition : View != null ? View.Definition : null;
-    public AudioSource AudioSource;
-    public AudioClip AttackSoundClip;
-    public GameObject AttackEffectPrefab;
-    private int healthBarId;
-    private int playerAuraEffectId;
-    private float playerAuraMoveBonus;
-    public eAttackSoundType AttackSoundType = eAttackSoundType.DEFAULT;
-    public string UnitName => objectData.UnitName;
-    public int Level => Data.Level;
-    public eHitPriority hitPriority => objectData.hitPriority;
-    public eUltState ultState { get => Data.Rank; set => Data.Rank = value; }
-    public eUnitSide UnitSide => Data.Side;
-    public eUnitType UnitType => objectData.UnitType;
-    public bool IsBossCategory => UnitType == eUnitType.Boss || UnitType == eUnitType.TowerAndBoss;
-    public eUnitAttackType UnitAttackType => objectData.UnitAttackType;
-    public Coefficient coefficient => Data.Coefficients;
-    public Stat stat => Data.Stats;
-    public UnitState unitState => Data.State;
-    [HideInInspector] public List<GameObject> ProjecttileCreateLocations;
-    [HideInInspector] public GameObject ProjecttileArrivalLocation;
-    public GameObject AttackTarget
-    {
-        get { var target = Data != null ? LunaSpawn.Find<UnitLogic>(Data.TargetId) : null; return target != null && !target.IsHiding ? target.gameObject : null; }
-        set { if (Data != null) Data.TargetId = value != null && From(value) != null ? From(value).ID : 0; }
-    }
-    public UnitLogic Target => Data != null ? LunaSpawn.Find<UnitLogic>(Data.TargetId) : null;
-    public static UnitLogic From(GameObject instance) => instance != null ? instance.GetComponent<Entity>()?.Logic as UnitLogic : null;
-    public static UnitLogic Find(int entityId) => LunaSpawn.Find<UnitLogic>(entityId);
-    private static readonly HashSet<UnitLogic> activeUnits = new HashSet<UnitLogic>();
-    public static IEnumerable<UnitLogic> ActiveUnits => activeUnits;
-    [HideInInspector] public float LobbyDistance;
-    [HideInInspector] public float HealthBarHpPoint;
-
-
-
-
-    public float warfRange;
-    public bool isWarf; // 순간이동 - 로엔, 클레어
-    public bool isStun;// 스턴, 경직
-    public bool isStunAttack;
-    public float nextStunDuring;
-
-    private bool SkillTrigger_Roni = false;
-    private bool SkillTrigger_Rose = false;
-    private bool SkillTrigger_Roen1 = false;
-    private bool SkillTrigger_Roen2 = false;
-    private bool SkillTrigger_Roen3 = false;
-    private bool SkillTrigger_Elena = false;
-
-    private bool curGrowUp; // 거대화 - 티라
-    private bool curGrowDown; // 축소 - 티라
-    private bool isPochiBarrier;
-    private bool isPochiBarrier_ForPlayer;
-    private bool isBleeding; // 출혈
-    private bool isPoisoning; // 중독
-    private bool isBerserk; // 광폭화
-    private bool iSBeleifWave;
-    private bool isSerenBlessing;
-    private bool isLoneBlessing;
-    private bool curRoenSkill;// Roen Skill and Ult
-    private bool curInvincible;
-    private bool curStealth;
-    private bool curKnockback;
-    private bool curStun;
-    private bool skillSuperArmour;
-    private float barrierReflect;
-    private float playerBarrierReduction;
-    private float curseSeverity;
-    private float growUpRemaining, growDownRemaining;
-    private Vector3 normalScale;
-    public float CurseSeverity => curseSeverity;
-    public bool HasPochiBarrier => isPochiBarrier;
-    public bool IsBerserk => isBerserk;
-    public bool IsBleeding => isBleeding;
-    public bool IsPoisoning => isPoisoning;
-    public bool IsInvincible => curInvincible;
-    public bool IsStealthed => curStealth;
-
-
-
-    private BuffImp buffImp = new BuffImp();
-    public BuffImp BuffImp
-    {
-        get { return buffImp; }
-    }
-
-
-
-    
-
-    
-    public void ReleaseData()
-    {
-        ResetEquipmentModifiers();
-        BuffImp.BuffIconOff();
-        LunaSpawn.Cancel(healthBarId); healthBarId = 0;
-        LunaSpawn.Cancel(playerAuraEffectId); playerAuraEffectId = 0;
-        playerAuraMoveBonus = 0f;
-        if (AudioSource != null) { AudioSource.Stop(); LunaSession.Current?.ObjectSounds.Remove(AudioSource); }
-    }
-    private void InitializeSpawnState()
-    {
-        ResetEquipmentModifiers();
-        curseSeverity = 0f;
-        InitializeCoefficentValues();
-        LoadObjectData();
-        ConnectHealthBar();
-        SetPosition_Attack_Target();
-        SetAudioSource();
-        InitializeStatusCondition();
-        BuffImp.UnitGameObject = gameObject;
-        BuffImp.BuffIconInit();
-
-
-
-    }
-    void LoadObjectData() // 스크립터블오브젝트 내부 스테이터스 로드
-    {
-        if (objectData != null)
+        public enum EAttackSoundType
         {
-            InitalizeLunaAssetBundle();
-            InitializeUnitStats();
-
-        }
-    }
-    private void InitalizeLunaAssetBundle()
-    {
-        lunaAssetBundle = Resources.Load<GameObject>("LunaAssetBundle");
-    }
-    
-    
-    void InitializeCoefficentValues() // 스테이터스 계수 초기화
-    {
-        coefficient.HP = Data.HealthMultiplier;
-        coefficient.MP = 1.0f;
-        coefficient.Stamina = 1.0f;
-        coefficient.AttackDamage = Data.AttackMultiplier;
-        coefficient.SkillPoint = 1.0f;
-        coefficient.Armour = Data.ArmourMultiplier;
-        coefficient.AttackSpeed = 1.0f;
-        coefficient.MoveSpeed = 1.0f;
-
-        stat.AttackAvoidance = 0.0f;
-        stat.SkillAvoidance = 0.0f;
-        stat.DebuffAvoidance = 0.0f;
-        stat.StunResistance = 0f;
-        stat.SkillResistance = 0f;
-    }
-    void InitializeUnitStats()
-    {
-        stat.Hp = (objectData.Hp + (Level - 1) * objectData.LevelUpHpPoint) * coefficient.HP;
-        stat.Mp = objectData.GetCurrentLevelMP_Value(coefficient.MP);
-        stat.Stamina = Mathf.Max(0f, objectData.Stamina * coefficient.Stamina);
-        stat.AttackSpeed = objectData.GetAttackOnceBySecond_Value(coefficient.AttackSpeed * equipmentSpeedMultiplier);
-        stat.MoveSpeed = MoveSpeedFromSpawnData();
-        stat.Armour = (objectData.Armour + (Level - 1) * objectData.LevelUpArmourPoint) * coefficient.Armour;
-        stat.AttackDamage = (Data.BaseAttackDamageOverride ?? (objectData.AttackDamage + (Level - 1) * objectData.LevelUpAttPoint)) * coefficient.AttackDamage * equipmentAttackMultiplier;
-        stat.AttackRange = objectData.GetAttackRange_Value();
-
-        stat.SkillResistance = Mathf.Clamp01(objectData.SkillResistance);
-        stat.CriticalActuationProbability = objectData.CriticalProbability;
-        stat.CriticalMultiples = objectData.CriticalMultiples;
-
-        stat.SpawnDelayTime = objectData.SpawnDelayTime;
-        stat.AttackDelayTime = 0.0f;
-
-        LobbyDistance = 0.0f;
-        HealthBarHpPoint = 0.0f;
-
-        stat.ReflectPercentForBoss = 0.0f;
-        stat.ReflectPowerForBoss = 0.0f;
-        stat.ArmourPercentForBoss = 0.0f;
-        stat.AttackPercentForBoss = 0.0f;
-
-        unitState.InitializedUnitState(objectData);
-    }
-
-    void InitializeStatusCondition()
-    {
-        deathNotificationSent = false;
-        AttackTarget = null;
-        unitState.IsSkillActivaion = false;
-        unitState.IsActionDelay = false;
-        unitState.IsDamaged = false;
-        unitState.IsDeath = false;
-        unitState.IsSummonState = true;
-        stat.AttackDelayTime = 0.0f;
-        isPochiBarrier = false;
-        isPochiBarrier_ForPlayer = false;
-        isBleeding = false;
-        isPoisoning = false;
-        curGrowUp = false;
-        curGrowDown = false;
-        curStealth = false;
-        curInvincible = false;
-        curRoenSkill = false;
-        isWarf = false;
-        warfRange = 0.0f;
-        isStun = false;
-        isStunAttack = false;
-        isBerserk = false;
-        iSBeleifWave = false;
-        isSerenBlessing = false;
-        isLoneBlessing = false;
-        nextStunDuring = 0.0f;
-        curStun = false;
-        curKnockback = false;
-        skillSuperArmour = false;
-        barrierReflect = 0f;
-        playerBarrierReduction = 0f;
-        growUpRemaining = growDownRemaining = 0f;
-        normalScale = transform.localScale;
-
-
-        SkillTrigger_Roni = false;
-        SkillTrigger_Rose = false;
-        SkillTrigger_Roen1 = false;
-        SkillTrigger_Roen2 = false;
-        SkillTrigger_Roen3 = false;
-        SkillTrigger_Elena = false;
-
-        SkeletonAnimationInitialize();
-    }
-
-    private void SkeletonAnimationInitialize()
-    {
-        SkeletonAnimation skeletonAnimation
-            = transform.Find("Sprite").GetComponent<SkeletonAnimation>();
-        if (skeletonAnimation != null)
-            skeletonAnimation.skeleton.SetColor(Color.white);
-    }
-    
-
-    void ConnectHealthBar()
-    {
-        HealthBarHpPoint = stat.Hp;
-        if (Data.InitialMode == UnitSpawnMode.Preview) return;
-        var prefab = UnitSide == eUnitSide.Enemy ? GetLunaAssetBundle().HealthBarEnemy : GetLunaAssetBundle().HealthBarAlly;
-        healthBarId = LunaEffects.ShowHealthBar(prefab, ID, transform.position);
-    }
-
-    void SetPosition_Attack_Target()
-    {
-        InitializeProjecttileCreateLocation();
-        InitializeProjecttileArrivalLocation();
-    }
-
-    private void InitializeProjecttileCreateLocation()
-    {
-        ProjecttileCreateLocations = new List<GameObject>();
-        string[] attackPoses = { "AttackPos", "AttackPos2", "AttackPos3" };
-
-        foreach (string attackPos in attackPoses)
-        {
-            Transform attackPosTr = transform.Find(attackPos);
-            if (attackPosTr == null)
-                continue;
-
-            ProjecttileCreateLocations.Add(attackPosTr.gameObject);
+            DEFAULT = -1,
+            SWORD = 0,
+            MACE = 1,
+            ARROW = 10,
+            MAGIC = 11,
+            THROW = 12,
         }
 
-        if (ProjecttileCreateLocations.Count == 0)
+        private GameObject mLunaAssetBundle;
+        public GameObject LunaAssetBundle
         {
-            ProjecttileCreateLocations.Add(gameObject);
-        }
-    }
-    private void InitializeProjecttileArrivalLocation()
-    {
-        ProjecttileArrivalLocation = null;
-
-        Transform attackPosTr = transform.Find("TargetPos");
-        if (attackPosTr)
-        {
-            ProjecttileArrivalLocation = transform.Find("TargetPos").gameObject;
-        }
-        else
-        {
-            ProjecttileArrivalLocation = transform.Find("Sprite").gameObject;
-        }
-    }
-
-    void SetAudioSource()
-    {
-        if (AudioSource == null)
-            AudioSource = gameObject.AddComponent<AudioSource>();
-        AudioSource.volume = Defined.EffectVolumeSize;
-
-        if (!LunaSession.Current.ObjectSounds.Contains(AudioSource))
-        {
-            LunaSession.Current.ObjectSounds.Add(AudioSource);
-        }
-    }
-
-    public void PlayOneSound(AudioClip _clip)
-    {
-        if (AudioSource == null || _clip == null) return;
-        AudioSource.PlayOneShot(_clip);
-    }
-
-    public void GetAttackSound()
-    {
-        if (AttackSoundType == eAttackSoundType.DEFAULT)
-            return;
-        else
-        {
-            switch (AttackSoundType)
+            set
             {
-                case eAttackSoundType.SWORD:
-                    AttackSoundClip = GetLunaAssetBundle().RandomSwordSound();
-                    break;
-                case eAttackSoundType.MACE:
-                    break;
-                case eAttackSoundType.ARROW:
-                    AttackSoundClip = GetLunaAssetBundle().RandomArrowSound();
-                    break;
-                case eAttackSoundType.MAGIC:
-                    break;
-                case eAttackSoundType.THROW:
-                    AttackSoundClip = GetLunaAssetBundle().RandomThrowSound();
-                    break;
-                default:
-                    break;
+                mLunaAssetBundle = value;
             }
         }
-    }
-
-
-
-    #region StatusChange
-    public void Heal(float healing) // ��
-    {
-        if (healing >= 0)
+        public LunaAssetBundle GetLunaAssetBundle()
         {
-            stat.Hp += healing;
-
-            if (stat.Hp > HealthBarHpPoint)
-                stat.Hp = HealthBarHpPoint;
-        }
-    }
-
-    public enum eDamageType
-    {
-        NORMAL = 0,
-        BLEED = 1,
-        POISON = 2,
-        REFLECT = 3,
-    }
-
-    public void Attack(GameObject striker, float damage, bool critical = false, bool isSkill = false, eDamageType damageType = eDamageType.NORMAL)
-    {
-        if (Data == null || IsHiding || stat.Hp <= 0f || damage <= 0f || float.IsNaN(damage) || float.IsInfinity(damage)) return;
-        if (LunaDeveloperMode.PreventsDamage(this)) return;
-        var attacker = From(striker);
-        if (attacker != null && (attacker.Data == null || attacker.Data.RoundId != Data.RoundId)) return;
-        if (striker == gameObject && !isSkill) return;
-        if (damageType == eDamageType.NORMAL) damage = GetDamage(damage);
-        if (UnitSide == eUnitSide.Allied) damage *= 1f - HeroPartyEffects.DamageReductionForRound(Data.RoundId);
-        if (isSkill && damageType == eDamageType.NORMAL) damage *= 1f - Mathf.Clamp01(stat.SkillResistance);
-        if (isPochiBarrier)
-        {
-            if (damageType != eDamageType.REFLECT && attacker != null && attacker != this && barrierReflect > 0f)
-                attacker.Attack(gameObject, damage * barrierReflect, false, false, eDamageType.REFLECT);
-            return;
-        }
-        if (isPochiBarrier_ForPlayer) damage *= 1f - playerBarrierReduction;
-        BossDamageSetting(striker, ref damage, damageType != eDamageType.REFLECT);
-        if (damageType == eDamageType.NORMAL && Defined.CanProbability(isSkill ? stat.SkillAvoidance : stat.AttackAvoidance)) return;
-        if (damage <= 0f) return;
-        if (!unitState.IsSuperArmour && critical) unitState.IsDamaged = true;
-        stat.Hp = Mathf.Max(0f, stat.Hp - damage);
-        LunaEffects.ShowDamageText(GetLunaAssetBundle().DamageText.gameObject, ID, damage, critical);
-        GameObject hit = damageType == eDamageType.BLEED ? GetLunaAssetBundle().BleedEffect
-            : attacker != null && attacker.AttackEffectPrefab != null && !isSkill ? attacker.AttackEffectPrefab : GetLunaAssetBundle().NormalHit;
-        LunaEffects.Show(hit, ProjecttileArrivalLocation.transform.position, ID, true);
-    }
-
-    private void BossDamageSetting(GameObject striker, ref float damage, bool allowReflection)
-    {
-        var attacker = From(striker);
-        if (attacker == null) return;
-        if (allowReflection && attacker != this && Defined.CanProbability(stat.ReflectPercentForBoss))
-            attacker.Attack(gameObject, damage * stat.ReflectPowerForBoss, false, false, eDamageType.REFLECT);
-        if (attacker.IsBossCategory) damage *= 1f - Mathf.Clamp01(stat.ArmourPercentForBoss * 0.01f);
-        if (IsBossCategory) damage *= 1f + Mathf.Max(0f, attacker.stat.AttackPercentForBoss * 0.01f);
-    }
-
-    private float GetDamage(float damage)
-    {
-        return Mathf.Max(1f, damage - Mathf.Max(0f, stat.Armour));
-    }
-
-    
-    public void DeathRelease()
-    {
-        LunaEffects.Show(UnitType == eUnitType.Tower ? GetLunaAssetBundle().TowerDeath : GetLunaAssetBundle().NormalDeath, transform.position, roundId: Data.RoundId);
-    }
-
-    
-    #endregion
-
-    #region Skill
-
-
-    public void GrowUp(float duration)
-    {
-        growUpRemaining = Mathf.Max(growUpRemaining, duration);
-        curGrowUp = true;
-    }
-    public void GrowDownSkill(float duration)
-    {
-        if (!Debuff()) return;
-        growDownRemaining = Mathf.Max(growDownRemaining, duration);
-        curGrowDown = true;
-    }
-    private void UpdateGrowth(float elapsed)
-    {
-        if (!curGrowUp && !curGrowDown) return;
-        growUpRemaining = Mathf.Max(0f, growUpRemaining - elapsed);
-        growDownRemaining = Mathf.Max(0f, growDownRemaining - elapsed);
-        float scale = (growUpRemaining > 0f ? 1.5f : 1f) * (growDownRemaining > 0f ? 0.65f : 1f);
-        transform.localScale = Vector3.MoveTowards(transform.localScale, normalScale * scale, elapsed * normalScale.magnitude);
-        if (growUpRemaining == 0f && growDownRemaining == 0f && transform.localScale == normalScale)
-            curGrowUp = curGrowDown = false;
-    }
-
-    public void StartWarf(float range)
-    {
-        isWarf = true;
-        warfRange = objectData.AttackRange * 1.5f;
-
-        if (stat.AttackRange < range)
-        {
-            stat.AttackRange = range;
-        }
-    }
-
-    public void EndWarf()
-    {
-        isWarf = false;
-        warfRange = 0.0f;
-        stat.AttackRange = objectData.AttackRange;
-        if (this is Clare && ultState >= eUltState.STAR5) StartWarf(3f);
-    }
-
-
-    public void TakePochiBarrier(float duration, float reflectFraction = 0f)
-    {
-        barrierReflect = Mathf.Max(barrierReflect, Mathf.Clamp01(reflectFraction));
-        if (isPochiBarrier) return;
-        isPochiBarrier = true;
-        StartCoroutine(Barrier(duration, false));
-    }
-    public void TakePochiBarrier_ForPlayer(float duration, float reduction = 0.5f)
-    {
-        if (isPochiBarrier_ForPlayer) return;
-        isPochiBarrier_ForPlayer = true;
-        playerBarrierReduction = Mathf.Clamp01(reduction);
-        StartCoroutine(Barrier(duration, true));
-    }
-    private IEnumerator Barrier(float duration, bool partial)
-    {
-        var data = EffectData.Create(ProjecttileArrivalLocation.transform.position, ID, true, Data.RoundId);
-        data.Animation = "normal"; data.Loop = true; data.Lifetime = duration;
-        int effectId = LunaSpawn.Show<EffectLogic>(GetLunaAssetBundle().pochiBarrierEffect, data);
-        yield return new WaitForSeconds(duration);
-        LunaSpawn.Cancel(effectId);
-        if (partial) { isPochiBarrier_ForPlayer = false; playerBarrierReduction = 0f; }
-        else { isPochiBarrier = false; barrierReflect = 0f; }
-    }
-
-    public void TakeBleeding(float tickDamage, float duration)
-    {
-        if (!isBleeding && Debuff())
-        {
-            isBleeding = true;
-            StartCoroutine(Bleeding_Proceed(tickDamage, (int)duration));
-        }
-    }
-
-    IEnumerator Bleeding_Proceed(float tickDamage, int tick)
-    {
-        for (int i = 0; i < tick; i++)
-        {
-            yield return new WaitForSeconds(1.0f);
-            Attack(gameObject, tickDamage, false, true, eDamageType.BLEED);
+            return mLunaAssetBundle.GetComponent<LunaAssetBundle>();
         }
 
-        isBleeding = false;
-    }
-
-
-    public void TakePoisoning(float tickDamage, float duration)
-    {
-        if (!isPoisoning && Debuff())
+        public UnitData Data
         {
-            isPoisoning = true;
-            StartCoroutine(Poisoning_Proceed(tickDamage, (int)duration));
+            get; private set;
         }
-    }
-
-    IEnumerator Poisoning_Proceed(float tickDamage, int tick)
-    {
-        for (int i = 0; i < tick; i++)
+        public UnitView View
         {
-            yield return new WaitForSeconds(1.0f);
-            Attack(gameObject, tickDamage, false, true, eDamageType.POISON);
+            get; private set;
+        }
+        public SkeletonAnimation Animation
+        {
+            get; private set;
+        }
+        public bool IsStatusDataLoadComplete => Data != null && IsAvailable && !IsHiding;
+        public ObjectData objectData => Data != null ? Data.Definition : View != null ? View.Definition : null;
+        public AudioSource AudioSource;
+        public AudioClip AttackSoundClip;
+        public GameObject AttackEffectPrefab;
+        private int mHealthBarID;
+        private int mPlayerAuraEffectID;
+        private float mPlayerAuraMoveBonus;
+        public EAttackSoundType AttackSoundType = EAttackSoundType.DEFAULT;
+        public string UnitName => objectData.UnitName;
+        public int Level => Data.Level;
+        public EHitPriority hitPriority => objectData.hitPriority;
+        public EUltState ultState
+        {
+            get => Data.Rank; set => Data.Rank = value;
+        }
+        public EUnitSide UnitSide => Data.Side;
+        public EUnitType UnitType => objectData.UnitType;
+        public bool IsBossCategory => UnitType == EUnitType.Boss || UnitType == EUnitType.TowerAndBoss;
+        public EUnitAttackType UnitAttackType => objectData.UnitAttackType;
+        public Coefficient coefficient => Data.Coefficients;
+        public Stat stat => Data.Stats;
+        public UnitState unitState => Data.State;
+        [HideInInspector] public List<GameObject> ProjecttileCreateLocations;
+        [HideInInspector] public GameObject ProjecttileArrivalLocation;
+        public GameObject AttackTarget
+        {
+            get
+            {
+                UnitLogic target = Data != null ? LunaSpawn.FindOrNull<UnitLogic>(Data.TargetID) : null;
+                return target != null && !target.IsHiding ? target.gameObject : null;
+            }
+            set
+            {
+                if (Data != null)
+                {
+                    Data.TargetID = value != null && From(value) != null ? From(value).ID : 0;
+                }
+            }
+        }
+        public UnitLogic Target => Data != null ? LunaSpawn.FindOrNull<UnitLogic>(Data.TargetID) : null;
+        public static UnitLogic From(GameObject instance) => instance != null ? instance.GetComponent<Entity>()?.Logic as UnitLogic : null;
+        public static UnitLogic FindOrNull(int entityID) => LunaSpawn.FindOrNull<UnitLogic>(entityID);
+        private static readonly HashSet<UnitLogic> mActiveUnits = new HashSet<UnitLogic>();
+        public static IEnumerable<UnitLogic> ActiveUnits => mActiveUnits;
+        [HideInInspector] public float LobbyDistance;
+        [HideInInspector] public float HealthBarHpPoint;
+
+
+
+
+        public float warfRange;
+        [UnityEngine.Serialization.FormerlySerializedAs("isWarf")]
+        public bool bIsWarf; // 순간이동 - 로엔, 클레어
+        [UnityEngine.Serialization.FormerlySerializedAs("isStun")]
+        public bool bIsStun;// 스턴, 경직
+        [UnityEngine.Serialization.FormerlySerializedAs("isStunAttack")]
+        public bool bIsStunAttack;
+        public float nextStunDuring;
+
+        private bool mbSkillTrigger_Roni = false;
+        private bool mbSkillTrigger_Rose = false;
+        private bool mbSkillTrigger_Roen1 = false;
+        private bool mbSkillTrigger_Roen2 = false;
+        private bool mbSkillTrigger_Roen3 = false;
+        private bool mbSkillTrigger_Elena = false;
+
+        private bool mbCurGrowUp; // 거대화 - 티라
+        private bool mbCurGrowDown; // 축소 - 티라
+        private bool mbIsPochiBarrier;
+        private bool mbIsPochiBarrier_ForPlayer;
+        private bool mbIsBleeding; // 출혈
+        private bool mbIsPoisoning; // 중독
+        private bool mbIsBerserk; // 광폭화
+        private bool mbISBeleifWave;
+        private bool mbIsSerenBlessing;
+        private bool mbIsLoneBlessing;
+        private bool mbCurRoenSkill;// Roen Skill and Ult
+        private bool mbCurInvincible;
+        private bool mbCurStealth;
+        private bool mbCurKnockback;
+        private bool mbCurStun;
+        private bool mbSkillSuperArmour;
+        private float mBarrierReflect;
+        private float mPlayerBarrierReduction;
+        private float mCurseSeverity;
+        private float mGrowUpRemaining;
+        private float mGrowDownRemaining;
+        private Vector3 mNormalScale;
+        public float CurseSeverity => mCurseSeverity;
+        public bool HasPochiBarrier => mbIsPochiBarrier;
+        public bool IsBerserk => mbIsBerserk;
+        public bool IsBleeding => mbIsBleeding;
+        public bool IsPoisoning => mbIsPoisoning;
+        public bool IsInvincible => mbCurInvincible;
+        public bool IsStealthed => mbCurStealth;
+
+
+
+        private readonly BuffImp mBuffImp = new BuffImp();
+        public BuffImp BuffImp
+        {
+            get
+            {
+                return mBuffImp;
+            }
         }
 
-        isPoisoning = false;
-    }
 
 
-    public void TakeBerserkMode(float duration, float extraStatBonus = 0f)
-    {
-        if (hitPriority == eHitPriority.TOWER)
-            return;
 
-        if (isBerserk == false)
+
+
+        public void ReleaseData()
         {
-            isBerserk = true;
-            BuffImp.AddBuff(eBuffType.ATKSPEED, duration);
-            BuffImp.AddBuff(eBuffType.MOVESPEED, duration);
-            float extra = Mathf.Max(0f, extraStatBonus);
-            StartCoroutine(Berserk_Proceed(duration, 0.5f + extra, 1f + extra));
+            resetEquipmentModifiers();
+            BuffImp.BuffIconOff();
+            LunaSpawn.Cancel(mHealthBarID);
+            mHealthBarID = 0;
+            LunaSpawn.Cancel(mPlayerAuraEffectID);
+            mPlayerAuraEffectID = 0;
+            mPlayerAuraMoveBonus = 0f;
+            if (AudioSource != null)
+            {
+                AudioSource.Stop();
+                LunaSession.Current?.ObjectSounds.Remove(AudioSource);
+            }
         }
-    }
-
-    IEnumerator Berserk_Proceed(float duration, float attackSpeedBonus, float moveSpeedBonus)
-    {
-        int effect = LunaEffects.Show(GetLunaAssetBundle().BerserkEffect, transform.position, ID, true);
-        coefficient.AttackSpeed += attackSpeedBonus;
-        coefficient.MoveSpeed += moveSpeedBonus;
-        RefreshSuperArmour(); RefreshTint(); StatusAfterReady();
-        yield return new WaitForSeconds(duration);
-        coefficient.AttackSpeed -= attackSpeedBonus;
-        coefficient.MoveSpeed -= moveSpeedBonus;
-        isBerserk = false;
-        RefreshSuperArmour(); RefreshTint(); StatusAfterReady();
-        LunaSpawn.Cancel(effect);
-    }
-
-    public void SetSkillSuperArmour(bool value) { skillSuperArmour = value; RefreshSuperArmour(); }
-    private void RefreshSuperArmour() { unitState.IsSuperArmour = objectData.TypeSuperArmour || isBerserk || skillSuperArmour; }
-    private void RefreshTint()
-    {
-        var sprite = transform.Find("Sprite");
-        var ani = sprite != null ? sprite.GetComponent<SkeletonAnimation>() : null;
-        if (ani == null || ani.Skeleton == null) return;
-        Color color = isBerserk ? Color.black : (iSBeleifWave || isSerenBlessing || isLoneBlessing ? Color.gray : Color.white);
-        if (curStealth) color.a = 0.5f;
-        ani.Skeleton.SetColor(color);
-    }
-
-
-
-    public void TakeBeleifWaveMode(float duration, float attackBonus = 0.15f)
-    {
-        if (hitPriority == eHitPriority.TOWER)
-            return;
-
-        if (iSBeleifWave == false)
+        private void initializeSpawnState()
         {
-            iSBeleifWave = true;
-            BuffImp.AddBuff(eBuffType.ATTACK, duration);
-            StartCoroutine(BeleifWave_Proceed(duration, Mathf.Max(0f, attackBonus)));
+            resetEquipmentModifiers();
+            mCurseSeverity = 0f;
+            initializeCoefficentValues();
+            loadObjectData();
+            connectHealthBar();
+            setPosition_Attack_Target();
+            setAudioSource();
+            initializeStatusCondition();
+            BuffImp.UnitGameObject = gameObject;
+            BuffImp.BuffIconInit();
+
+
+
         }
-    }
-    IEnumerator BeleifWave_Proceed(float duration, float attackBonus)
-    {
-        int tmpEffect = LunaEffects.Show(GetLunaAssetBundle().beleifWaveEffect, transform.position, ID, true);
-
-        RefreshTint();
-        coefficient.AttackDamage += attackBonus;
-
-        StatusAfterReady();
-
-
-        yield return new WaitForSeconds(duration);
+        void loadObjectData() // 스크립터블오브젝트 내부 스테이터스 로드
         {
-            iSBeleifWave = false;
-            coefficient.AttackDamage -= attackBonus;
-            RefreshTint();
+            if (objectData != null)
+            {
+                initalizeLunaAssetBundle();
+                initializeUnitStats();
 
+            }
+        }
+        private void initalizeLunaAssetBundle()
+        {
+            mLunaAssetBundle = Resources.Load<GameObject>("LunaAssetBundle");
+        }
+
+
+        void initializeCoefficentValues() // 스테이터스 계수 초기화
+        {
+            coefficient.HP = Data.HealthMultiplier;
+            coefficient.MP = 1.0f;
+            coefficient.Stamina = 1.0f;
+            coefficient.AttackDamage = Data.AttackMultiplier;
+            coefficient.SkillPoint = 1.0f;
+            coefficient.Armour = Data.ArmourMultiplier;
+            coefficient.AttackSpeed = 1.0f;
+            coefficient.MoveSpeed = 1.0f;
+
+            stat.AttackAvoidance = 0.0f;
+            stat.SkillAvoidance = 0.0f;
+            stat.DebuffAvoidance = 0.0f;
+            stat.StunResistance = 0f;
+            stat.SkillResistance = 0f;
+        }
+        void initializeUnitStats()
+        {
+            stat.Hp = (objectData.Hp + (Level - 1) * objectData.LevelUpHpPoint) * coefficient.HP;
+            stat.Mp = objectData.GetCurrentLevelMP_Value(coefficient.MP);
+            stat.Stamina = Mathf.Max(0f, objectData.Stamina * coefficient.Stamina);
+            stat.AttackSpeed = objectData.GetAttackOnceBySecond_Value(coefficient.AttackSpeed * mEquipmentSpeedMultiplier);
+            stat.MoveSpeed = moveSpeedFromSpawnData();
+            stat.Armour = (objectData.Armour + (Level - 1) * objectData.LevelUpArmourPoint) * coefficient.Armour;
+            stat.AttackDamage = ((((Data.BaseAttackDamageOverride) is { } coalescedValue1) ? (float)coalescedValue1 : (float)((objectData.AttackDamage + (Level - 1) * objectData.LevelUpAttPoint)))) * coefficient.AttackDamage * mEquipmentAttackMultiplier;
+            stat.AttackRange = objectData.GetAttackRange_Value();
+
+            stat.SkillResistance = Mathf.Clamp01(objectData.SkillResistance);
+            stat.CriticalActuationProbability = objectData.CriticalProbability;
+            stat.CriticalMultiples = objectData.CriticalMultiples;
+
+            stat.SpawnDelayTime = objectData.SpawnDelayTime;
+            stat.AttackDelayTime = 0.0f;
+
+            LobbyDistance = 0.0f;
+            HealthBarHpPoint = 0.0f;
+
+            stat.ReflectPercentForBoss = 0.0f;
+            stat.ReflectPowerForBoss = 0.0f;
+            stat.ArmourPercentForBoss = 0.0f;
+            stat.AttackPercentForBoss = 0.0f;
+
+            unitState.InitializedUnitState(objectData);
+        }
+
+        void initializeStatusCondition()
+        {
+            mbDeathNotificationSent = false;
+            AttackTarget = null;
+            unitState.bIsSkillActivaion = false;
+            unitState.bIsActionDelay = false;
+            unitState.bIsDamaged = false;
+            unitState.bIsDeath = false;
+            unitState.bIsSummonState = true;
+            stat.AttackDelayTime = 0.0f;
+            mbIsPochiBarrier = false;
+            mbIsPochiBarrier_ForPlayer = false;
+            mbIsBleeding = false;
+            mbIsPoisoning = false;
+            mbCurGrowUp = false;
+            mbCurGrowDown = false;
+            mbCurStealth = false;
+            mbCurInvincible = false;
+            mbCurRoenSkill = false;
+            bIsWarf = false;
+            warfRange = 0.0f;
+            bIsStun = false;
+            bIsStunAttack = false;
+            mbIsBerserk = false;
+            mbISBeleifWave = false;
+            mbIsSerenBlessing = false;
+            mbIsLoneBlessing = false;
+            nextStunDuring = 0.0f;
+            mbCurStun = false;
+            mbCurKnockback = false;
+            mbSkillSuperArmour = false;
+            mBarrierReflect = 0f;
+            mPlayerBarrierReduction = 0f;
+            mGrowUpRemaining = mGrowDownRemaining = 0f;
+            mNormalScale = transform.localScale;
+
+
+            mbSkillTrigger_Roni = false;
+            mbSkillTrigger_Rose = false;
+            mbSkillTrigger_Roen1 = false;
+            mbSkillTrigger_Roen2 = false;
+            mbSkillTrigger_Roen3 = false;
+            mbSkillTrigger_Elena = false;
+
+            skeletonAnimationInitialize();
+        }
+
+        private void skeletonAnimationInitialize()
+        {
+            SkeletonAnimation skeletonAnimation
+                = transform.Find("Sprite").GetComponent<SkeletonAnimation>();
+            if (skeletonAnimation != null)
+            {
+                skeletonAnimation.skeleton.SetColor(Color.white);
+            }
+        }
+
+
+        void connectHealthBar()
+        {
+            HealthBarHpPoint = stat.Hp;
+            if (Data.InitialMode == EUnitSpawnMode.Preview)
+            {
+                return;
+            }
+
+            GameObject prefab = UnitSide == EUnitSide.Enemy ? GetLunaAssetBundle().HealthBarEnemy : GetLunaAssetBundle().HealthBarAlly;
+            mHealthBarID = LunaEffects.ShowHealthBar(prefab, ID, transform.position);
+        }
+
+        void setPosition_Attack_Target()
+        {
+            initializeProjecttileCreateLocation();
+            initializeProjecttileArrivalLocation();
+        }
+
+        private void initializeProjecttileCreateLocation()
+        {
+            ProjecttileCreateLocations = new List<GameObject>();
+            string[] attackPoses = { "AttackPos", "AttackPos2", "AttackPos3" };
+
+            foreach (string attackPos in attackPoses)
+            {
+                Transform attackPosTr = transform.Find(attackPos);
+                if (attackPosTr == null)
+                {
+                    continue;
+                }
+
+                ProjecttileCreateLocations.Add(attackPosTr.gameObject);
+            }
+
+            if (ProjecttileCreateLocations.Count == 0)
+            {
+                ProjecttileCreateLocations.Add(gameObject);
+            }
+        }
+        private void initializeProjecttileArrivalLocation()
+        {
+            ProjecttileArrivalLocation = null;
+
+            Transform attackPosTr = transform.Find("TargetPos");
+            if (attackPosTr)
+            {
+                ProjecttileArrivalLocation = transform.Find("TargetPos").gameObject;
+            }
+            else
+            {
+                ProjecttileArrivalLocation = transform.Find("Sprite").gameObject;
+            }
+        }
+
+        void setAudioSource()
+        {
+            if (AudioSource == null)
+            {
+                AudioSource = gameObject.AddComponent<AudioSource>();
+            }
+
+            AudioSource.volume = Defined.EffectVolumeSize;
+
+            if (!LunaSession.Current.ObjectSounds.Contains(AudioSource))
+            {
+                LunaSession.Current.ObjectSounds.Add(AudioSource);
+            }
+        }
+
+        public void PlayOneSound(AudioClip _clip)
+        {
+            if (AudioSource == null || _clip == null)
+            {
+                return;
+            }
+
+            AudioSource.PlayOneShot(_clip);
+        }
+
+        public void GetAttackSound()
+        {
+            if (AttackSoundType == EAttackSoundType.DEFAULT)
+            {
+                return;
+            }
+            else
+            {
+                switch (AttackSoundType)
+                {
+                    case EAttackSoundType.SWORD:
+                        AttackSoundClip = GetLunaAssetBundle().RandomSwordSoundOrNull();
+                        break;
+                    case EAttackSoundType.MACE:
+                        break;
+                    case EAttackSoundType.ARROW:
+                        AttackSoundClip = GetLunaAssetBundle().RandomArrowSoundOrNull();
+                        break;
+                    case EAttackSoundType.MAGIC:
+                        break;
+                    case EAttackSoundType.THROW:
+                        AttackSoundClip = GetLunaAssetBundle().RandomThrowSoundOrNull();
+                        break;
+                    default:
+                        break;
+                }
+            }
+        }
+
+
+
+        #region StatusChange
+        public void Heal(float healing) // ��
+        {
+            if (healing >= 0)
+            {
+                stat.Hp += healing;
+
+                if (stat.Hp > HealthBarHpPoint)
+                {
+                    stat.Hp = HealthBarHpPoint;
+                }
+            }
+        }
+
+        public enum EDamageType
+        {
+            NORMAL = 0,
+            BLEED = 1,
+            POISON = 2,
+            REFLECT = 3,
+        }
+
+        public void AttackRecursive(GameObject striker, float damage, bool bCritical = false, bool bSkill = false, EDamageType damageType = EDamageType.NORMAL)
+        {
+            if (Data == null || IsHiding || stat.Hp <= 0f || damage <= 0f || float.IsNaN(damage) || float.IsInfinity(damage))
+            {
+                return;
+            }
+
+            if (LunaDeveloperMode.PreventsDamage(this))
+            {
+                return;
+            }
+
+            UnitLogic attacker = From(striker);
+            if (attacker != null && (attacker.Data == null || attacker.Data.RoundID != Data.RoundID))
+            {
+                return;
+            }
+
+            if (striker == gameObject && !bSkill)
+            {
+                return;
+            }
+
+            if (damageType == EDamageType.NORMAL)
+            {
+                damage = getDamage(damage);
+            }
+
+            if (UnitSide == EUnitSide.Allied)
+            {
+                damage *= 1f - HeroPartyEffects.DamageReductionForRound(Data.RoundID);
+            }
+
+            if (bSkill && damageType == EDamageType.NORMAL)
+            {
+                damage *= 1f - Mathf.Clamp01(stat.SkillResistance);
+            }
+
+            if (mbIsPochiBarrier)
+            {
+                if (damageType != EDamageType.REFLECT && attacker != null && attacker != this && mBarrierReflect > 0f)
+                {
+                    attacker.AttackRecursive(gameObject, damage * mBarrierReflect, false, false, EDamageType.REFLECT);
+                }
+
+                return;
+            }
+            if (mbIsPochiBarrier_ForPlayer)
+            {
+                damage *= 1f - mPlayerBarrierReduction;
+            }
+
+            bossDamageSetting(striker, ref damage, damageType != EDamageType.REFLECT);
+            if (damageType == EDamageType.NORMAL && Defined.CanProbability(bSkill ? stat.SkillAvoidance : stat.AttackAvoidance))
+            {
+                return;
+            }
+
+            if (damage <= 0f)
+            {
+                return;
+            }
+
+            if (!unitState.bIsSuperArmour && bCritical)
+            {
+                unitState.bIsDamaged = true;
+            }
+
+            stat.Hp = Mathf.Max(0f, stat.Hp - damage);
+            LunaEffects.ShowDamageText(GetLunaAssetBundle().DamageText.gameObject, ID, damage, bCritical);
+            GameObject hit = damageType == EDamageType.BLEED ? GetLunaAssetBundle().BleedEffect
+                : attacker != null && attacker.AttackEffectPrefab != null && !bSkill ? attacker.AttackEffectPrefab : GetLunaAssetBundle().NormalHit;
+            LunaEffects.Show(hit, ProjecttileArrivalLocation.transform.position, ID, true);
+        }
+
+        private void bossDamageSetting(GameObject striker, ref float damage, bool bAllowReflection)
+        {
+            UnitLogic attacker = From(striker);
+            if (attacker == null)
+            {
+                return;
+            }
+
+            if (bAllowReflection && attacker != this && Defined.CanProbability(stat.ReflectPercentForBoss))
+            {
+                attacker.AttackRecursive(gameObject, damage * stat.ReflectPowerForBoss, false, false, EDamageType.REFLECT);
+            }
+
+            if (attacker.IsBossCategory)
+            {
+                damage *= 1f - Mathf.Clamp01(stat.ArmourPercentForBoss * 0.01f);
+            }
+
+            if (IsBossCategory)
+            {
+                damage *= 1f + Mathf.Max(0f, attacker.stat.AttackPercentForBoss * 0.01f);
+            }
+        }
+
+        private float getDamage(float damage)
+        {
+            return Mathf.Max(1f, damage - Mathf.Max(0f, stat.Armour));
+        }
+
+
+        public void DeathRelease()
+        {
+            LunaEffects.Show(UnitType == EUnitType.Tower ? GetLunaAssetBundle().TowerDeath : GetLunaAssetBundle().NormalDeath, transform.position, roundID: Data.RoundID);
+        }
+
+
+        #endregion
+
+        #region Skill
+
+
+        public void GrowUp(float duration)
+        {
+            mGrowUpRemaining = Mathf.Max(mGrowUpRemaining, duration);
+            mbCurGrowUp = true;
+        }
+        public void GrowDownSkill(float duration)
+        {
+            if (!Debuff())
+            {
+                return;
+            }
+
+            mGrowDownRemaining = Mathf.Max(mGrowDownRemaining, duration);
+            mbCurGrowDown = true;
+        }
+        private void updateGrowth(float elapsed)
+        {
+            if (!mbCurGrowUp && !mbCurGrowDown)
+            {
+                return;
+            }
+
+            mGrowUpRemaining = Mathf.Max(0f, mGrowUpRemaining - elapsed);
+            mGrowDownRemaining = Mathf.Max(0f, mGrowDownRemaining - elapsed);
+            float scale = (mGrowUpRemaining > 0f ? 1.5f : 1f) * (mGrowDownRemaining > 0f ? 0.65f : 1f);
+            transform.localScale = Vector3.MoveTowards(transform.localScale, mNormalScale * scale, elapsed * mNormalScale.magnitude);
+            if (mGrowUpRemaining == 0f && mGrowDownRemaining == 0f && transform.localScale == mNormalScale)
+            {
+                mbCurGrowUp = mbCurGrowDown = false;
+            }
+        }
+
+        public void StartWarf(float range)
+        {
+            bIsWarf = true;
+            warfRange = objectData.AttackRange * 1.5f;
+
+            if (stat.AttackRange < range)
+            {
+                stat.AttackRange = range;
+            }
+        }
+
+        public void EndWarf()
+        {
+            bIsWarf = false;
+            warfRange = 0.0f;
+            stat.AttackRange = objectData.AttackRange;
+            if (this is Clare && ultState >= EUltState.STAR5)
+            {
+                StartWarf(3f);
+            }
+        }
+
+
+        public void TakePochiBarrier(float duration, float reflectFraction = 0f)
+        {
+            mBarrierReflect = Mathf.Max(mBarrierReflect, Mathf.Clamp01(reflectFraction));
+            if (mbIsPochiBarrier)
+            {
+                return;
+            }
+
+            mbIsPochiBarrier = true;
+            StartCoroutine(barrier(duration, false));
+        }
+        public void TakePochiBarrier_ForPlayer(float duration, float reduction = 0.5f)
+        {
+            if (mbIsPochiBarrier_ForPlayer)
+            {
+                return;
+            }
+
+            mbIsPochiBarrier_ForPlayer = true;
+            mPlayerBarrierReduction = Mathf.Clamp01(reduction);
+            StartCoroutine(barrier(duration, true));
+        }
+        private IEnumerator barrier(float duration, bool bPartial)
+        {
+            EffectData data = EffectData.Create(ProjecttileArrivalLocation.transform.position, ID, true, Data.RoundID);
+            data.Animation = "normal";
+            data.bLoop = true;
+            data.Lifetime = duration;
+            int effectID = LunaSpawn.Show<EffectLogic>(GetLunaAssetBundle().pochiBarrierEffect, data);
+            yield return new WaitForSeconds(duration);
+            LunaSpawn.Cancel(effectID);
+            if (bPartial)
+            {
+                mbIsPochiBarrier_ForPlayer = false;
+                mPlayerBarrierReduction = 0f;
+            }
+            else
+            {
+                mbIsPochiBarrier = false;
+                mBarrierReflect = 0f;
+            }
+        }
+
+        public void TakeBleeding(float tickDamage, float duration)
+        {
+            if (!mbIsBleeding && Debuff())
+            {
+                mbIsBleeding = true;
+                StartCoroutine(bleeding_Proceed(tickDamage, (int)duration));
+            }
+        }
+
+        IEnumerator bleeding_Proceed(float tickDamage, int tick)
+        {
+            for (int i = 0; i < tick; i++)
+            {
+                yield return new WaitForSeconds(1.0f);
+                AttackRecursive(gameObject, tickDamage, false, true, EDamageType.BLEED);
+            }
+
+            mbIsBleeding = false;
+        }
+
+
+        public void TakePoisoning(float tickDamage, float duration)
+        {
+            if (!mbIsPoisoning && Debuff())
+            {
+                mbIsPoisoning = true;
+                StartCoroutine(poisoning_Proceed(tickDamage, (int)duration));
+            }
+        }
+
+        IEnumerator poisoning_Proceed(float tickDamage, int tick)
+        {
+            for (int i = 0; i < tick; i++)
+            {
+                yield return new WaitForSeconds(1.0f);
+                AttackRecursive(gameObject, tickDamage, false, true, EDamageType.POISON);
+            }
+
+            mbIsPoisoning = false;
+        }
+
+
+        public void TakeBerserkMode(float duration, float extraStatBonus = 0f)
+        {
+            if (hitPriority == EHitPriority.TOWER)
+            {
+                return;
+            }
+
+            if (mbIsBerserk == false)
+            {
+                mbIsBerserk = true;
+                BuffImp.AddBuff(EBuffType.ATKSPEED, duration);
+                BuffImp.AddBuff(EBuffType.MOVESPEED, duration);
+                float extra = Mathf.Max(0f, extraStatBonus);
+                StartCoroutine(berserk_Proceed(duration, 0.5f + extra, 1f + extra));
+            }
+        }
+
+        IEnumerator berserk_Proceed(float duration, float attackSpeedBonus, float moveSpeedBonus)
+        {
+            int effect = LunaEffects.Show(GetLunaAssetBundle().BerserkEffect, transform.position, ID, true);
+            coefficient.AttackSpeed += attackSpeedBonus;
+            coefficient.MoveSpeed += moveSpeedBonus;
+            refreshSuperArmour();
+            refreshTint();
+            StatusAfterReady();
+            yield return new WaitForSeconds(duration);
+            coefficient.AttackSpeed -= attackSpeedBonus;
+            coefficient.MoveSpeed -= moveSpeedBonus;
+            mbIsBerserk = false;
+            refreshSuperArmour();
+            refreshTint();
+            StatusAfterReady();
+            LunaSpawn.Cancel(effect);
+        }
+
+        public void SetSkillSuperArmour(bool value)
+        {
+            mbSkillSuperArmour = value;
+            refreshSuperArmour();
+        }
+        private void refreshSuperArmour()
+        {
+            unitState.bIsSuperArmour = objectData.TypeSuperArmour || mbIsBerserk || mbSkillSuperArmour;
+        }
+        private void refreshTint()
+        {
+            Transform sprite = transform.Find("Sprite");
+            SkeletonAnimation ani = sprite != null ? sprite.GetComponent<SkeletonAnimation>() : null;
+            if (ani == null || ani.Skeleton == null)
+            {
+                return;
+            }
+
+            Color color = mbIsBerserk ? Color.black : (mbISBeleifWave || mbIsSerenBlessing || mbIsLoneBlessing ? Color.gray : Color.white);
+            if (mbCurStealth)
+            {
+                color.a = 0.5f;
+            }
+
+            ani.Skeleton.SetColor(color);
+        }
+
+
+
+        public void TakeBeleifWaveMode(float duration, float attackBonus = 0.15f)
+        {
+            if (hitPriority == EHitPriority.TOWER)
+            {
+                return;
+            }
+
+            if (mbISBeleifWave == false)
+            {
+                mbISBeleifWave = true;
+                BuffImp.AddBuff(EBuffType.ATTACK, duration);
+                StartCoroutine(beleifWave_Proceed(duration, Mathf.Max(0f, attackBonus)));
+            }
+        }
+        IEnumerator beleifWave_Proceed(float duration, float attackBonus)
+        {
+            int tmpEffect = LunaEffects.Show(GetLunaAssetBundle().beleifWaveEffect, transform.position, ID, true);
+
+            refreshTint();
+            coefficient.AttackDamage += attackBonus;
+
+            StatusAfterReady();
+
+
+            yield return new WaitForSeconds(duration);
+            {
+                mbISBeleifWave = false;
+                coefficient.AttackDamage -= attackBonus;
+                refreshTint();
+
+                StatusAfterReady();
+            }
+
+            LunaSpawn.Cancel(tmpEffect);
+            mbISBeleifWave = false;
+        }
+
+
+        public void TakeSerenBlessingMode(float duration, float avoidanceBonus = 25f)
+        {
+            if (hitPriority == EHitPriority.TOWER)
+            {
+                return;
+            }
+
+            if (mbIsSerenBlessing == false)
+            {
+                mbIsSerenBlessing = true;
+                StartCoroutine(serenBlessing_Proceed(duration, Mathf.Max(0f, avoidanceBonus)));
+            }
+        }
+        IEnumerator serenBlessing_Proceed(float duration, float avoidanceBonus)
+        {
+            int tmpEffect = LunaEffects.Show(GetLunaAssetBundle().serenBlessing, transform.position, ID, true);
+
+            refreshTint();
+
+            stat.AttackAvoidance += avoidanceBonus;
+            stat.SkillAvoidance += avoidanceBonus;
+            stat.DebuffAvoidance += avoidanceBonus;
+            StatusAfterReady();
+
+
+            yield return new WaitForSeconds(duration);
+            {
+                mbIsSerenBlessing = false;
+                refreshTint();
+                stat.AttackAvoidance -= avoidanceBonus;
+                stat.SkillAvoidance -= avoidanceBonus;
+                stat.DebuffAvoidance -= avoidanceBonus;
+
+                StatusAfterReady();
+            }
+
+            LunaSpawn.Cancel(tmpEffect);
+            mbIsSerenBlessing = false;
+        }
+
+
+
+        public void TakeLoneBlessingMode(float duration, float armourBonus = 1f)
+        {
+            if (hitPriority == EHitPriority.TOWER)
+            {
+                return;
+            }
+
+            if (mbIsLoneBlessing == false)
+            {
+                mbIsLoneBlessing = true;
+                BuffImp.AddBuff(EBuffType.DEFENSE, duration);
+                StartCoroutine(loneBlessing_Proceed(duration, Mathf.Max(0f, armourBonus)));
+            }
+        }
+        IEnumerator loneBlessing_Proceed(float duration, float armourBonus)
+        {
+            int tmpEffect = LunaEffects.Show(GetLunaAssetBundle().loneBlessing, transform.position, ID, true);
+
+            refreshTint();
+
+            coefficient.Armour += armourBonus;
+            StatusAfterReady();
+
+
+            yield return new WaitForSeconds(duration);
+            {
+                mbIsLoneBlessing = false;
+                refreshTint();
+                coefficient.Armour -= armourBonus;
+                StatusAfterReady();
+            }
+
+            LunaSpawn.Cancel(tmpEffect);
+            mbIsLoneBlessing = false;
+        }
+
+
+
+
+
+        public void TakeStun(float duration)
+        {
+            if (unitState.bIsDeath == true)
+            {
+                return;
+            }
+
+            if (hitPriority == EHitPriority.TOWER)
+            {
+                return;
+            }
+
+            if (!mbCurStun && Debuff() && !Defined.CanProbability(stat.StunResistance))
+            {
+                mbCurStun = true;
+                StartCoroutine(stun_Proceed(duration));
+            }
+        }
+
+        IEnumerator stun_Proceed(float duration)
+        {
+            int tmpEffect = LunaEffects.Show(GetLunaAssetBundle().StunEffect, transform.position, ID, true);
+
+            float tmpSpeed = stat.MoveSpeed;
+            {
+                bIsStun = true;
+            }
+
+            yield return new WaitForSeconds(duration);
+            {
+                bIsStun = false;
+            }
+
+            LunaSpawn.Cancel(tmpEffect);
+            mbCurStun = false;
+        }
+
+        //// stun, KnockBack
+
+
+        public void TakeNuckbackMovement()
+        {
+            if (hitPriority == EHitPriority.TOWER)
+            {
+                return;
+            }
+
+            if (mbCurKnockback == false)
+            {
+                mbCurKnockback = true;
+                StartCoroutine(knuckback_Proceed());
+            }
+        }
+
+        IEnumerator knuckback_Proceed()
+        {
+            float groundY = transform.position.y;
+            float horizontal = UnitSide == EUnitSide.Enemy ? 0.3f : -0.3f;
+            float velocity = 3f;
+            do
+            {
+                velocity -= 4.5f * Time.deltaTime;
+                LunaCombat.Move(this, new Vector3(horizontal, velocity, 0f) * Time.deltaTime);
+                yield return null;
+            } while (transform.position.y > groundY && !unitState.bIsDeath);
+            transform.position = LunaCombat.ClampPosition(this, new Vector3(transform.position.x, groundY, transform.position.z));
+            mbCurKnockback = false;
+        }
+
+        /////////////////////////// Stealth , invincible
+
+
+        public void Stealth(float duration)
+        {
+            if (mbCurStealth == false)
+            {
+                mbCurStealth = true;
+                StartCoroutine(stealth_Proceed(duration));
+            }
+        }
+
+        IEnumerator stealth_Proceed(float duration)
+        {
+            stat.AttackAvoidance += 100f;
+            stat.SkillAvoidance += 100f;
+            stat.DebuffAvoidance += 100f;
+            refreshTint();
+            yield return new WaitForSeconds(duration);
+            stat.AttackAvoidance -= 100f;
+            stat.SkillAvoidance -= 100f;
+            stat.DebuffAvoidance -= 100f;
+            mbCurStealth = false;
+            refreshTint();
+        }
+
+
+        public void Invincible(float duration)
+        {
+            if (mbCurInvincible == false)
+            {
+                mbCurInvincible = true;
+                StartCoroutine(invincible_Proceed(duration));
+            }
+        }
+
+        IEnumerator invincible_Proceed(float duration)
+        {
+            stat.AttackAvoidance += 100f;
+            stat.SkillAvoidance += 100f;
+            stat.DebuffAvoidance += 100f;
+            if (duration <= 0f)
+            {
+                yield break; // Permanent for this spawn; reset by Ready on reuse.
+            }
+
+            yield return new WaitForSeconds(duration);
+            stat.AttackAvoidance -= 100f;
+            stat.SkillAvoidance -= 100f;
+            stat.DebuffAvoidance -= 100f;
+            mbCurInvincible = false;
+        }
+
+
+
+        public void RoenSkill(float duration)
+        {
+            if (mbCurRoenSkill == false)
+            {
+                mbCurRoenSkill = true;
+                BuffImp.AddBuff(EBuffType.ATKSPEED, duration);
+                StartCoroutine(roenSkill_Proceed(duration));
+            }
+        }
+
+        IEnumerator roenSkill_Proceed(float duration)
+        {
+            {
+                coefficient.AttackSpeed += 0.4f;
+                StatusAfterReady();
+            }
+            yield return new WaitForSeconds(duration);
+            {
+                coefficient.AttackSpeed -= 0.4f;
+                StatusAfterReady();
+            }
+
+            mbCurRoenSkill = false;
+        }
+        /////////////////////////// trigger <-리팩토링필수
+
+
+
+        /////////////////////////// Debuff
+
+
+
+        public void Curse()
+        {
+            if (!Debuff())
+            {
+                return;
+            }
+
+            mCurseSeverity = Mathf.Min(80f, mCurseSeverity + 20f);
+            StatusAfterReady();
+        }
+        public void CleanseCurse(float percentagePoints)
+        {
+            mCurseSeverity = Mathf.Max(0f, mCurseSeverity - Mathf.Max(0f, percentagePoints));
             StatusAfterReady();
         }
 
-        LunaSpawn.Cancel(tmpEffect);
-        iSBeleifWave = false;
-    }
 
-
-    public void TakeSerenBlessingMode(float duration, float avoidanceBonus = 25f)
-    {
-        if (hitPriority == eHitPriority.TOWER)
-            return;
-
-        if (isSerenBlessing == false)
+        public bool Debuff()
         {
-            isSerenBlessing = true;
-            StartCoroutine(SerenBlessing_Proceed(duration, Mathf.Max(0f, avoidanceBonus)));
-        }
-    }
-    IEnumerator SerenBlessing_Proceed(float duration, float avoidanceBonus)
-    {
-        int tmpEffect = LunaEffects.Show(GetLunaAssetBundle().serenBlessing, transform.position, ID, true);
-
-        RefreshTint();
-
-        stat.AttackAvoidance += avoidanceBonus;
-        stat.SkillAvoidance += avoidanceBonus;
-        stat.DebuffAvoidance += avoidanceBonus;
-        StatusAfterReady();
-
-
-        yield return new WaitForSeconds(duration);
-        {
-            isSerenBlessing = false;
-            RefreshTint();
-            stat.AttackAvoidance -= avoidanceBonus;
-            stat.SkillAvoidance -= avoidanceBonus;
-            stat.DebuffAvoidance -= avoidanceBonus;
-
-            StatusAfterReady();
+            return gameObject.activeInHierarchy && !unitState.bIsDeath && stat.Hp > 0f && !Defined.CanProbability(stat.DebuffAvoidance);
         }
 
-        LunaSpawn.Cancel(tmpEffect);
-        isSerenBlessing = false;
-    }
 
+        ///////////////////////////
 
-
-    public void TakeLoneBlessingMode(float duration, float armourBonus = 1f)
-    {
-        if (hitPriority == eHitPriority.TOWER)
-            return;
-
-        if (isLoneBlessing == false)
+        public void MultipleAttackDamage(float multiple)
         {
-            isLoneBlessing = true;
-            BuffImp.AddBuff(eBuffType.DEFENSE, duration);
-            StartCoroutine(LoneBlessing_Proceed(duration, Mathf.Max(0f, armourBonus)));
+            stat.AttackDamage *= multiple;
         }
-    }
-    IEnumerator LoneBlessing_Proceed(float duration, float armourBonus)
-    {
-        int tmpEffect = LunaEffects.Show(GetLunaAssetBundle().loneBlessing, transform.position, ID, true);
+        //public void MultipleSkillDamage(float multiple)
+        //{
+        //    stat.SkillDamage *= multiple;
+        //}
 
-        RefreshTint();
-
-        coefficient.Armour += armourBonus;
-        StatusAfterReady();
-
-
-        yield return new WaitForSeconds(duration);
+        public void MultipleArmour(float multiple)
         {
-            isLoneBlessing = false;
-            RefreshTint();
-            coefficient.Armour -= armourBonus;
-            StatusAfterReady();
+            stat.Armour *= multiple;
+        }
+        public void MultipleAttackSpeed(float multiple)
+        {
+            stat.AttackSpeed *= multiple;
         }
 
-        LunaSpawn.Cancel(tmpEffect);
-        isLoneBlessing = false;
-    }
+        #endregion
 
-
-
-
-
-    public void TakeStun(float duration)
-    {
-        if (unitState.IsDeath == true)
-            return;
-
-        if (hitPriority == eHitPriority.TOWER)
-            return;
-
-        if (!curStun && Debuff() && !Defined.CanProbability(stat.StunResistance))
+        public void ConfirmSkillTriger()
         {
-            curStun = true;
-            StartCoroutine(Stun_Proceed(duration));
-        }
-    }
-
-    IEnumerator Stun_Proceed(float duration)
-    {
-        int tmpEffect = LunaEffects.Show(GetLunaAssetBundle().StunEffect, transform.position, ID, true);
-
-        float tmpSpeed = stat.MoveSpeed;
-        {
-            isStun = true;
-        }
-
-        yield return new WaitForSeconds(duration);
-        {
-            isStun = false;
-        }
-
-        LunaSpawn.Cancel(tmpEffect);
-        curStun = false;
-    }
-
-    //// stun, KnockBack
-
-
-    public void TakeNuckbackMovement()
-    {
-        if (hitPriority == eHitPriority.TOWER)
-            return;
-
-        if (curKnockback == false)
-        {
-            curKnockback = true;
-            StartCoroutine(Knuckback_Proceed());
-        }
-    }
-
-    IEnumerator Knuckback_Proceed()
-    {
-        float groundY = transform.position.y;
-        float horizontal = UnitSide == eUnitSide.Enemy ? 0.3f : -0.3f;
-        float velocity = 3f;
-        do
-        {
-            velocity -= 4.5f * Time.deltaTime;
-            LunaCombat.Move(this, new Vector3(horizontal, velocity, 0f) * Time.deltaTime);
-            yield return null;
-        } while (transform.position.y > groundY && !unitState.IsDeath);
-        transform.position = LunaCombat.ClampPosition(this, new Vector3(transform.position.x, groundY, transform.position.z));
-        curKnockback = false;
-    }
-
-    /////////////////////////// Stealth , invincible
-
-
-    public void Stealth(float duration)
-    {
-        if (curStealth == false)
-        {
-            curStealth = true;
-            StartCoroutine(Stealth_Proceed(duration));
-        }
-    }
-
-    IEnumerator Stealth_Proceed(float duration)
-    {
-        stat.AttackAvoidance += 100f; stat.SkillAvoidance += 100f; stat.DebuffAvoidance += 100f;
-        RefreshTint();
-        yield return new WaitForSeconds(duration);
-        stat.AttackAvoidance -= 100f; stat.SkillAvoidance -= 100f; stat.DebuffAvoidance -= 100f;
-        curStealth = false;
-        RefreshTint();
-    }
-
-
-    public void Invincible(float duration)
-    {
-        if (curInvincible == false)
-        {
-            curInvincible = true;
-            StartCoroutine(Invincible_Proceed(duration));
-        }
-    }
-
-    IEnumerator Invincible_Proceed(float duration)
-    {
-        stat.AttackAvoidance += 100f; stat.SkillAvoidance += 100f; stat.DebuffAvoidance += 100f;
-        if (duration <= 0f) yield break; // Permanent for this spawn; reset by Ready on reuse.
-        yield return new WaitForSeconds(duration);
-        stat.AttackAvoidance -= 100f; stat.SkillAvoidance -= 100f; stat.DebuffAvoidance -= 100f;
-        curInvincible = false;
-    }
-
-
-
-    public void RoenSkill(float duration)
-    {
-        if (curRoenSkill == false)
-        {
-            curRoenSkill = true;
-            BuffImp.AddBuff(eBuffType.ATKSPEED, duration);
-            StartCoroutine(RoenSkill_Proceed(duration));
-        }
-    }
-
-    IEnumerator RoenSkill_Proceed(float duration)
-    {
-        {
-            coefficient.AttackSpeed += 0.4f;
-            StatusAfterReady();
-        }
-        yield return new WaitForSeconds(duration);
-        {
-            coefficient.AttackSpeed -= 0.4f;
-            StatusAfterReady();
-        }
-
-        curRoenSkill = false;
-    }
-    /////////////////////////// trigger <-리팩토링필수
-
-
-
-    /////////////////////////// Debuff
-
-
-
-    public void Curse()
-    {
-        if (!Debuff()) return;
-        curseSeverity = Mathf.Min(80f, curseSeverity + 20f);
-        StatusAfterReady();
-    }
-    public void CleanseCurse(float percentagePoints)
-    {
-        curseSeverity = Mathf.Max(0f, curseSeverity - Mathf.Max(0f, percentagePoints));
-        StatusAfterReady();
-    }
-
-
-    public bool Debuff()
-    {
-        return gameObject.activeInHierarchy && !unitState.IsDeath && stat.Hp > 0f && !Defined.CanProbability(stat.DebuffAvoidance);
-    }
-
-
-    ///////////////////////////
-
-    public void MultipleAttackDamage(float multiple)
-    {
-        stat.AttackDamage *= multiple;
-    }
-    //public void MultipleSkillDamage(float multiple)
-    //{
-    //    stat.SkillDamage *= multiple;
-    //}
-
-    public void MultipleArmour(float multiple)
-    {
-        stat.Armour *= multiple;
-    }
-    public void MultipleAttackSpeed(float multiple)
-    {
-        stat.AttackSpeed *= multiple;
-    }
-
-    #endregion
-
-    public void ConfirmSkillTriger()
-    {
-        bool active = LunaCombat.IsInCombat(this);
-        bool roni = active && HeroPartyEffects.Has<Roni>(eUltState.ULT2, Data.RoundId);
-        bool rose = active && HeroPartyEffects.Has<Rose>(eUltState.ULT2, Data.RoundId);
-        bool roen1 = active && HeroPartyEffects.Has<Roen>(eUltState.STAR5, Data.RoundId);
-        bool roen2 = active && HeroPartyEffects.Has<Roen>(eUltState.ULT1, Data.RoundId);
-        bool roen3 = active && HeroPartyEffects.Has<Roen>(eUltState.ULT2, Data.RoundId);
-        bool elena = active && HeroPartyEffects.Has<Elena>(eUltState.ULT1, Data.RoundId);
-        if (SkillTrigger_Roni == false && roni == true)
-        {
-            SkillTrigger_Roni = true;
-
-            if (UnitSide == eUnitSide.Allied && UnitAttackType == eUnitAttackType.Closed)
+            bool bActive = LunaCombat.IsInCombat(this);
+            bool bRoni = bActive && HeroPartyEffects.Has<Roni>(EUltState.ULT2, Data.RoundID);
+            bool bRose = bActive && HeroPartyEffects.Has<Rose>(EUltState.ULT2, Data.RoundID);
+            bool bRoen1 = bActive && HeroPartyEffects.Has<Roen>(EUltState.STAR5, Data.RoundID);
+            bool bRoen2 = bActive && HeroPartyEffects.Has<Roen>(EUltState.ULT1, Data.RoundID);
+            bool bRoen3 = bActive && HeroPartyEffects.Has<Roen>(EUltState.ULT2, Data.RoundID);
+            bool bElena = bActive && HeroPartyEffects.Has<Elena>(EUltState.ULT1, Data.RoundID);
+            if (mbSkillTrigger_Roni == false && bRoni == true)
             {
-                coefficient.HP += 0.1f;
-                HpAfterReady();
+                mbSkillTrigger_Roni = true;
+
+                if (UnitSide == EUnitSide.Allied && UnitAttackType == EUnitAttackType.Closed)
+                {
+                    coefficient.HP += 0.1f;
+                    HpAfterReady();
+                }
             }
-        }
-        else if (SkillTrigger_Roni == true && roni == false)
-        {
-            SkillTrigger_Roni = false;
-
-            if (UnitSide == eUnitSide.Allied && UnitAttackType == eUnitAttackType.Closed)
+            else if (mbSkillTrigger_Roni == true && bRoni == false)
             {
-                coefficient.HP -= 0.1f;
-                HpAfterReady();
+                mbSkillTrigger_Roni = false;
+
+                if (UnitSide == EUnitSide.Allied && UnitAttackType == EUnitAttackType.Closed)
+                {
+                    coefficient.HP -= 0.1f;
+                    HpAfterReady();
+                }
+            }
+
+            if (mbSkillTrigger_Rose == false && bRose == true)
+            {
+                mbSkillTrigger_Rose = true;
+
+                if (UnitSide == EUnitSide.Enemy && objectData.IsAirborne)
+                {
+                    coefficient.AttackDamage -= 0.1f;
+                    StatusAfterReady();
+                }
+            }
+            else if (mbSkillTrigger_Rose == true && bRose == false)
+            {
+                mbSkillTrigger_Rose = false;
+
+                if (UnitSide == EUnitSide.Enemy && objectData.IsAirborne)
+                {
+                    coefficient.AttackDamage += 0.1f;
+                    StatusAfterReady();
+                }
+            }
+
+            if (mbSkillTrigger_Roen1 == false && bRoen1 == true)
+            {
+                mbSkillTrigger_Roen1 = true;
+
+                if (UnitSide == EUnitSide.Allied && UnitType == EUnitType.Hero && objectData.IsOffensiveHero)
+                {
+                    coefficient.AttackSpeed += 0.15f;
+                    StatusAfterReady();
+                }
+            }
+            else if (mbSkillTrigger_Roen1 == true && bRoen1 == false)
+            {
+                mbSkillTrigger_Roen1 = false;
+
+                if (UnitSide == EUnitSide.Allied && UnitType == EUnitType.Hero && objectData.IsOffensiveHero)
+                {
+                    coefficient.AttackSpeed -= 0.15f;
+                    StatusAfterReady();
+                }
+            }
+
+            if (mbSkillTrigger_Roen2 == false && bRoen2 == true)
+            {
+                mbSkillTrigger_Roen2 = true;
+
+                if (UnitSide == EUnitSide.Allied && UnitAttackType == EUnitAttackType.Closed)
+                {
+                    stat.AttackAvoidance += 5.0f; //무슨회피율?
+                }
+            }
+            else if (mbSkillTrigger_Roen2 == true && bRoen2 == false)
+            {
+                mbSkillTrigger_Roen2 = false;
+
+                if (UnitSide == EUnitSide.Allied && UnitAttackType == EUnitAttackType.Closed)
+                {
+                    stat.AttackAvoidance -= 5.0f; //무슨회피율?
+                }
+            }
+
+            if (mbSkillTrigger_Roen3 == false && bRoen3 == true)
+            {
+                mbSkillTrigger_Roen3 = true;
+
+                if (UnitSide == EUnitSide.Allied && UnitAttackType == EUnitAttackType.Closed && hitPriority != EHitPriority.TOWER)
+                {
+                    StartWarf(4.0f);
+                }
+            }
+            else if (mbSkillTrigger_Roen3 == true && bRoen3 == false)
+            {
+                mbSkillTrigger_Roen3 = false;
+
+                if (UnitSide == EUnitSide.Allied && UnitAttackType == EUnitAttackType.Closed && hitPriority != EHitPriority.TOWER)
+                {
+                    EndWarf();
+                }
+            }
+
+            if (mbSkillTrigger_Elena == false && bElena == true)
+            {
+                mbSkillTrigger_Elena = true;
+
+                if (UnitSide == EUnitSide.Allied)
+                {
+                    coefficient.Armour += 0.08f;
+                    StatusAfterReady();
+                }
+            }
+            else if (mbSkillTrigger_Elena == true && bElena == false)
+            {
+                mbSkillTrigger_Elena = false;
+
+                if (UnitSide == EUnitSide.Allied)
+                {
+                    coefficient.Armour -= 0.08f;
+                    StatusAfterReady();
+                }
             }
         }
 
-        if (SkillTrigger_Rose == false && rose == true)
+        public void HpAfterReady()
         {
-            SkillTrigger_Rose = true;
+            float tmpHp = HealthBarHpPoint > 0f ? Mathf.Clamp01(stat.Hp / HealthBarHpPoint) : 1f;
 
-            if (UnitSide == eUnitSide.Enemy && objectData.IsAirborne)
-            {
-                coefficient.AttackDamage -= 0.1f;
-                StatusAfterReady();
-            }
-        }
-        else if (SkillTrigger_Rose == true && rose == false)
-        {
-            SkillTrigger_Rose = false;
-
-            if (UnitSide == eUnitSide.Enemy && objectData.IsAirborne)
-            {
-                coefficient.AttackDamage += 0.1f;
-                StatusAfterReady();
-            }
+            HealthBarHpPoint = Mathf.Max(1f, (objectData.Hp + (Level - 1) * objectData.LevelUpHpPoint) * coefficient.HP);
+            stat.Hp = tmpHp * HealthBarHpPoint;
         }
 
-        if (SkillTrigger_Roen1 == false && roen1 == true)
+        private float moveSpeedFromSpawnData()
         {
-            SkillTrigger_Roen1 = true;
-
-            if (UnitSide == eUnitSide.Allied && UnitType == eUnitType.Hero && objectData.IsOffensiveHero)
+            float multiplier = coefficient.MoveSpeed;
+            if (float.IsNaN(multiplier) || float.IsInfinity(multiplier))
             {
-                coefficient.AttackSpeed += 0.15f;
-                StatusAfterReady();
+                multiplier = 1f;
             }
-        }
-        else if (SkillTrigger_Roen1 == true && roen1 == false)
-        {
-            SkillTrigger_Roen1 = false;
 
-            if (UnitSide == eUnitSide.Allied && UnitType == eUnitType.Hero && objectData.IsOffensiveHero)
-            {
-                coefficient.AttackSpeed -= 0.15f;
-                StatusAfterReady();
-            }
+            return Data.BaseMoveSpeed * Mathf.Max(0f, multiplier) * (UnitSide == EUnitSide.Enemy ? -1f : 1f);
         }
 
-        if (SkillTrigger_Roen2 == false && roen2 == true)
+        public void StatusAfterReady()
         {
-            SkillTrigger_Roen2 = true;
-
-            if (UnitSide == eUnitSide.Allied && UnitAttackType == eUnitAttackType.Closed)
-            {
-                stat.AttackAvoidance += 5.0f; //무슨회피율?
-            }
-        }
-        else if (SkillTrigger_Roen2 == true && roen2 == false)
-        {
-            SkillTrigger_Roen2 = false;
-
-            if (UnitSide == eUnitSide.Allied && UnitAttackType == eUnitAttackType.Closed)
-            {
-                stat.AttackAvoidance -= 5.0f; //무슨회피율?
-            }
+            // status afterupdate
+            stat.Stamina = Mathf.Max(0f, objectData.Stamina * coefficient.Stamina);
+            stat.AttackSpeed = objectData.GetAttackOnceBySecond_Value(coefficient.AttackSpeed * mEquipmentSpeedMultiplier);
+            stat.MoveSpeed = moveSpeedFromSpawnData() * (1f - mCurseSeverity / 100f);
+            stat.Armour = (objectData.Armour + (Level - 1) * objectData.LevelUpArmourPoint) * coefficient.Armour * (1f - mCurseSeverity / 100f);
+            stat.AttackDamage = ((((Data.BaseAttackDamageOverride) is { } coalescedValue2) ? (float)coalescedValue2 : (float)((objectData.AttackDamage + (Level - 1) * objectData.LevelUpAttPoint)))) * coefficient.AttackDamage * mEquipmentAttackMultiplier;
         }
 
-        if (SkillTrigger_Roen3 == false && roen3 == true)
+        protected override void OnInit(object userData)
         {
-            SkillTrigger_Roen3 = true;
-
-            if (UnitSide == eUnitSide.Allied && UnitAttackType == eUnitAttackType.Closed && hitPriority != eHitPriority.TOWER)
+            base.OnInit(userData);
+            View = GetComponent<UnitView>();
+            if (View == null)
             {
-                StartWarf(4.0f);
+                throw new System.InvalidOperationException("Unit entity has no authored UnitView.");
+            }
+
+            Animation = GetComponentInChildren<SkeletonAnimation>(true);
+            if (Animation != null)
+            {
+                Animation.AnimationState.Event += handleAnimationEvent;
+                Animation.AnimationState.Complete += handleAnimationComplete;
             }
         }
-        else if (SkillTrigger_Roen3 == true && roen3 == false)
+        protected override void OnShow(object userData)
         {
-            SkillTrigger_Roen3 = false;
-
-            if (UnitSide == eUnitSide.Allied && UnitAttackType == eUnitAttackType.Closed && hitPriority != eHitPriority.TOWER)
+            base.OnShow(userData);
+            Data = userData as UnitData;
+            if (Data == null || Data.Definition == null)
             {
-                EndWarf();
+                throw new System.InvalidOperationException("UnitLogic requires UnitData.");
+            }
+
+            AttackEffectPrefab = View.AttackEffectPrefab;
+            AttackSoundClip = View.AttackSoundClip;
+            AttackSoundType = (EAttackSoundType)View.AttackSoundType;
+            int requestedTargetID = Data.TargetID;
+            initializeSpawnState();
+            Data.TargetID = requestedTargetID;
+            unitState.bIsLobbyMove = Data.InitialMode != EUnitSpawnMode.Battle;
+            mRemainingLifetime = Data.Lifetime;
+            ResetAnimation();
+            ConfigureUnitForSpawn();
+            if (Data.InvincibleSeconds != 0f)
+            {
+                Invincible(Mathf.Max(0f, Data.InvincibleSeconds));
+            }
+
+            if (Data.BerserkSeconds > 0f)
+            {
+                TakeBerserkMode(Data.BerserkSeconds);
+            }
+
+            mActiveUnits.Add(this);
+            if (Data.InitialMode != EUnitSpawnMode.Preview)
+            {
+                CreateCombatFsm();
             }
         }
-
-        if (SkillTrigger_Elena == false && elena == true)
+        protected virtual void ConfigureUnitForSpawn()
         {
-            SkillTrigger_Elena = true;
-
-            if (UnitSide == eUnitSide.Allied)
+        }
+        protected virtual void OnUnitHidden()
+        {
+        }
+        private float mRemainingLifetime;
+        protected override void OnUpdate(float elapsed, float realElapsed)
+        {
+            base.OnUpdate(elapsed, realElapsed);
+            if (Data == null || IsHiding)
             {
-                coefficient.Armour += 0.08f;
-                StatusAfterReady();
+                return;
+            }
+
+            if (mRemainingLifetime > 0f && (mRemainingLifetime -= elapsed) <= 0f)
+            {
+                SafeHide();
+                return;
+            }
+            ConfirmSkillTriger();
+            updateGrowth(elapsed);
+            BuffImp.Tick(elapsed);
+            updatePlayerAura();
+            if (!unitState.bIsLobbyMove && stat.Hp > 0f)
+            {
+                if (!unitState.bIsSkillActivaion && stat.Stamina > 0f)
+                {
+                    stat.Mp = Mathf.Min(100f, stat.Mp + elapsed * 100f / stat.Stamina);
+                }
+
+                if (unitState.bIsActionDelay && !bIsStun)
+                {
+                    stat.AttackDelayTime += elapsed;
+                    if (stat.AttackDelayTime >= 0f)
+                    {
+                        unitState.bIsActionDelay = false;
+                    }
+                }
+                if (UnitSide == EUnitSide.Enemy && Target != null)
+                {
+                    float distance = transform.position.x - Target.transform.position.x;
+                    if (distance > 0f && distance < 0.5f)
+                    {
+                        LunaCombat.Move(this, Vector3.right * elapsed);
+                    }
+                }
             }
         }
-        else if (SkillTrigger_Elena == true && elena == false)
+        private void updatePlayerAura()
         {
-            SkillTrigger_Elena = false;
-
-            if (UnitSide == eUnitSide.Allied)
+            mPlayerAuraMoveBonus = 0f;
+            GameObject playerObject = LunaSession.Current.LunaPlayer;
+            UnitLogic player = From(playerObject);
+            bool bEligible = UnitSide == EUnitSide.Allied && (UnitType == EUnitType.Hero || UnitType == EUnitType.Soldier)
+                && LunaCombat.IsInCombat(this) && LunaCombat.IsAlive(playerObject)
+                && player.Data.RoundID == Data.RoundID;
+            int auraLevel = bEligible ? player.Data.AuraLevel : 0;
+            float range = 2f + Defined.ADD_AURORA_RANGE_VALUE * auraLevel;
+            if (bEligible && Vector3.Distance(transform.position, playerObject.transform.position) < range)
             {
-                coefficient.Armour -= 0.08f;
-                StatusAfterReady();
+                mPlayerAuraMoveBonus = Mathf.Max(0, auraLevel - 1) * 0.15f;
+                if (mPlayerAuraEffectID == 0 && GetLunaAssetBundle().MiniPlayerEffectForUnit != null)
+                {
+                    GameObject prefab = GetLunaAssetBundle().MiniPlayerEffectForUnit;
+                    EffectData effect = EffectData.Create(transform.position, ID, true, Data.RoundID);
+                    effect.bLoop = true;
+                    effect.Lifetime = 0f;
+                    mPlayerAuraEffectID = LunaSpawn.Show<EffectLogic>(prefab, effect);
+                }
+            }
+            else if (mPlayerAuraEffectID != 0)
+            {
+                LunaSpawn.Cancel(mPlayerAuraEffectID);
+                mPlayerAuraEffectID = 0;
+            }
+        }
+        protected override void OnHide(bool bShutdown, object userData)
+        {
+            try
+            {
+                DestroyCombatFsm();
+                StopAllCoroutines();
+                OnUnitHidden();
+            }
+            finally
+            {
+                mActiveUnits.Remove(this);
+                try
+                {
+                    ReleaseData();
+                }
+                finally { Data = null; base.OnHide(bShutdown, userData); }
+            }
+        }
+        protected override void OnRecycle()
+        {
+            try
+            {
+                DestroyCombatFsm();
+            }
+            finally
+            {
+                StopAllCoroutines();
+                mActiveUnits.Remove(this);
+                try
+                {
+                    ReleaseData();
+                }
+                finally { Data = null; base.OnRecycle(); }
             }
         }
     }
-
-    public void HpAfterReady()
-    {
-        float tmpHp = HealthBarHpPoint > 0f ? Mathf.Clamp01(stat.Hp / HealthBarHpPoint) : 1f;
-
-        HealthBarHpPoint = Mathf.Max(1f, (objectData.Hp + (Level - 1) * objectData.LevelUpHpPoint) * coefficient.HP);
-        stat.Hp = tmpHp * HealthBarHpPoint;
-    }
-
-    private float MoveSpeedFromSpawnData()
-    {
-        float multiplier = coefficient.MoveSpeed;
-        if (float.IsNaN(multiplier) || float.IsInfinity(multiplier)) multiplier = 1f;
-        return Data.BaseMoveSpeed * Mathf.Max(0f, multiplier) * (UnitSide == eUnitSide.Enemy ? -1f : 1f);
-    }
-
-    public void StatusAfterReady()
-    {
-        // status afterupdate
-        stat.Stamina = Mathf.Max(0f, objectData.Stamina * coefficient.Stamina);
-        stat.AttackSpeed = objectData.GetAttackOnceBySecond_Value(coefficient.AttackSpeed * equipmentSpeedMultiplier);
-        stat.MoveSpeed = MoveSpeedFromSpawnData() * (1f - curseSeverity / 100f);
-        stat.Armour = (objectData.Armour + (Level - 1) * objectData.LevelUpArmourPoint) * coefficient.Armour * (1f - curseSeverity / 100f);
-        stat.AttackDamage = (Data.BaseAttackDamageOverride ?? (objectData.AttackDamage + (Level - 1) * objectData.LevelUpAttPoint)) * coefficient.AttackDamage * equipmentAttackMultiplier;
-    }
-
-    protected override void OnInit(object userData)
-    {
-        base.OnInit(userData);
-        View = GetComponent<UnitView>();
-        if (View == null) throw new System.InvalidOperationException("Unit entity has no authored UnitView.");
-        Animation = GetComponentInChildren<SkeletonAnimation>(true);
-        if (Animation != null)
-        {
-            Animation.AnimationState.Event += HandleAnimationEvent;
-            Animation.AnimationState.Complete += HandleAnimationComplete;
-        }
-    }
-    protected override void OnShow(object userData)
-    {
-        base.OnShow(userData);
-        Data = userData as UnitData;
-        if (Data == null || Data.Definition == null) throw new System.InvalidOperationException("UnitLogic requires UnitData.");
-        AttackEffectPrefab = View.AttackEffectPrefab; AttackSoundClip = View.AttackSoundClip;
-        AttackSoundType = (eAttackSoundType)View.AttackSoundType;
-        int requestedTargetId = Data.TargetId;
-        InitializeSpawnState();
-        Data.TargetId = requestedTargetId;
-        unitState.IsLobbyMove = Data.InitialMode != UnitSpawnMode.Battle;
-        remainingLifetime = Data.Lifetime;
-        ResetAnimation();
-        ConfigureUnitForSpawn();
-        if (Data.InvincibleSeconds != 0f) Invincible(Mathf.Max(0f, Data.InvincibleSeconds));
-        if (Data.BerserkSeconds > 0f) TakeBerserkMode(Data.BerserkSeconds);
-        activeUnits.Add(this);
-        if (Data.InitialMode != UnitSpawnMode.Preview) CreateCombatFsm();
-    }
-    protected virtual void ConfigureUnitForSpawn() { }
-    protected virtual void OnUnitHidden() { }
-    private float remainingLifetime;
-    protected override void OnUpdate(float elapsed, float realElapsed)
-    {
-        base.OnUpdate(elapsed, realElapsed);
-        if (Data == null || IsHiding) return;
-        if (remainingLifetime > 0f && (remainingLifetime -= elapsed) <= 0f) { SafeHide(); return; }
-        ConfirmSkillTriger(); UpdateGrowth(elapsed); BuffImp.Tick(elapsed);
-        UpdatePlayerAura();
-        if (!unitState.IsLobbyMove && stat.Hp > 0f)
-        {
-            if (!unitState.IsSkillActivaion && stat.Stamina > 0f) stat.Mp = Mathf.Min(100f, stat.Mp + elapsed * 100f / stat.Stamina);
-            if (unitState.IsActionDelay && !isStun)
-            {
-                stat.AttackDelayTime += elapsed;
-                if (stat.AttackDelayTime >= 0f) unitState.IsActionDelay = false;
-            }
-            if (UnitSide == eUnitSide.Enemy && Target != null)
-            {
-                float distance = transform.position.x - Target.transform.position.x;
-                if (distance > 0f && distance < 0.5f) LunaCombat.Move(this, Vector3.right * elapsed);
-            }
-        }
-    }
-    private void UpdatePlayerAura()
-    {
-        playerAuraMoveBonus = 0f;
-        var playerObject = LunaSession.Current.LunaPlayer;
-        var player = From(playerObject);
-        bool eligible = UnitSide == eUnitSide.Allied && (UnitType == eUnitType.Hero || UnitType == eUnitType.Soldier)
-            && LunaCombat.IsInCombat(this) && LunaCombat.IsAlive(playerObject)
-            && player.Data.RoundId == Data.RoundId;
-        int auraLevel = eligible ? player.Data.AuraLevel : 0;
-        float range = 2f + Defined.AddAuroraRangeValue * auraLevel;
-        if (eligible && Vector3.Distance(transform.position, playerObject.transform.position) < range)
-        {
-            playerAuraMoveBonus = Mathf.Max(0, auraLevel - 1) * 0.15f;
-            if (playerAuraEffectId == 0 && GetLunaAssetBundle().MiniPlayerEffectForUnit != null)
-            {
-                var prefab = GetLunaAssetBundle().MiniPlayerEffectForUnit;
-                var effect = EffectData.Create(transform.position, ID, true, Data.RoundId);
-                effect.Loop = true; effect.Lifetime = 0f;
-                playerAuraEffectId = LunaSpawn.Show<EffectLogic>(prefab, effect);
-            }
-        }
-        else if (playerAuraEffectId != 0)
-        {
-            LunaSpawn.Cancel(playerAuraEffectId); playerAuraEffectId = 0;
-        }
-    }
-    protected override void OnHide(bool isShutdown, object userData)
-    {
-        try
-        {
-            DestroyCombatFsm();
-            StopAllCoroutines();
-            OnUnitHidden();
-        }
-        finally
-        {
-            activeUnits.Remove(this);
-            try { ReleaseData(); }
-            finally { Data = null; base.OnHide(isShutdown, userData); }
-        }
-    }
-    protected override void OnRecycle()
-    {
-        try { DestroyCombatFsm(); }
-        finally
-        {
-            StopAllCoroutines();
-            activeUnits.Remove(this);
-            try { ReleaseData(); }
-            finally { Data = null; base.OnRecycle(); }
-        }
-    }
-}
 }

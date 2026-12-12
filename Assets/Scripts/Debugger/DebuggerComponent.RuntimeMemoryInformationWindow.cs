@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -21,10 +21,10 @@ namespace UnityGameFramework.Runtime
     {
         private sealed partial class RuntimeMemoryInformationWindow<T> : ScrollableDebuggerWindowBase where T : UnityEngine.Object
         {
-            private const int ShowSampleCount = 300;
+            private const int SHOW_SAMPLE_COUNT = 300;
 
             private readonly List<Sample> mSamples = new List<Sample>();
-            private readonly Comparison<Sample> mSampleComparer = SampleComparer;
+            private readonly Comparison<Sample> mSampleComparer = sampleComparer;
             private DateTime mSampleTime = DateTime.MinValue;
             private long mSampleSize = 0L;
             private long mDuplicateSampleSize = 0L;
@@ -38,7 +38,7 @@ namespace UnityGameFramework.Runtime
                 {
                     if (GUILayout.Button(Utility.Text.Format("Take Sample for {0}", typeName), GUILayout.Height(30f)))
                     {
-                        TakeSample();
+                        takeSample();
                     }
 
                     if (mSampleTime <= DateTime.MinValue)
@@ -72,14 +72,14 @@ namespace UnityGameFramework.Runtime
                         {
                             GUILayout.BeginHorizontal();
                             {
-                                GUILayout.Label(mSamples[i].Highlight ? Utility.Text.Format("<color=yellow>{0}</color>", mSamples[i].Name) : mSamples[i].Name);
-                                GUILayout.Label(mSamples[i].Highlight ? Utility.Text.Format("<color=yellow>{0}</color>", mSamples[i].Type) : mSamples[i].Type, GUILayout.Width(240f));
-                                GUILayout.Label(mSamples[i].Highlight ? Utility.Text.Format("<color=yellow>{0}</color>", GetByteLengthString(mSamples[i].Size)) : GetByteLengthString(mSamples[i].Size), GUILayout.Width(80f));
+                                GUILayout.Label(mSamples[i].IsHighlighted ? Utility.Text.Format("<color=yellow>{0}</color>", mSamples[i].Name) : mSamples[i].Name);
+                                GUILayout.Label(mSamples[i].IsHighlighted ? Utility.Text.Format("<color=yellow>{0}</color>", mSamples[i].Type) : mSamples[i].Type, GUILayout.Width(240f));
+                                GUILayout.Label(mSamples[i].IsHighlighted ? Utility.Text.Format("<color=yellow>{0}</color>", GetByteLengthString(mSamples[i].Size)) : GetByteLengthString(mSamples[i].Size), GUILayout.Width(80f));
                             }
                             GUILayout.EndHorizontal();
 
                             count++;
-                            if (count >= ShowSampleCount)
+                            if (count >= SHOW_SAMPLE_COUNT)
                             {
                                 break;
                             }
@@ -89,7 +89,7 @@ namespace UnityGameFramework.Runtime
                 GUILayout.EndVertical();
             }
 
-            private void TakeSample()
+            private void takeSample()
             {
                 mSampleTime = DateTime.UtcNow;
                 mSampleSize = 0L;
@@ -116,14 +116,14 @@ namespace UnityGameFramework.Runtime
                 {
                     if (mSamples[i].Name == mSamples[i - 1].Name && mSamples[i].Type == mSamples[i - 1].Type && mSamples[i].Size == mSamples[i - 1].Size)
                     {
-                        mSamples[i].Highlight = true;
+                        mSamples[i].IsHighlighted = true;
                         mDuplicateSampleSize += mSamples[i].Size;
                         mDuplicateSimpleCount++;
                     }
                 }
             }
 
-            private static int SampleComparer(Sample a, Sample b)
+            private static int sampleComparer(Sample a, Sample b)
             {
                 int result = b.Size.CompareTo(a.Size);
                 if (result != 0)

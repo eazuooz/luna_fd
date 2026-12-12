@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -21,7 +21,7 @@ namespace UnityGameFramework.Runtime
     {
         private WWW mWWW = null;
         private int mLastDownloadedSize = 0;
-        private bool mDisposed = false;
+        private bool mbDisposed = false;
 
         private EventHandler<DownloadAgentHelperUpdateBytesEventArgs> mDownloadAgentHelperUpdateBytesEventHandler = null;
         private EventHandler<DownloadAgentHelperUpdateLengthEventArgs> mDownloadAgentHelperUpdateLengthEventHandler = null;
@@ -76,7 +76,7 @@ namespace UnityGameFramework.Runtime
             }
         }
 
-        public override void Download(string downloadUri, object userData)
+        public override void Download(string downloadURI, object userData)
         {
             if (mDownloadAgentHelperUpdateBytesEventHandler == null || mDownloadAgentHelperUpdateLengthEventHandler == null || mDownloadAgentHelperCompleteEventHandler == null || mDownloadAgentHelperErrorEventHandler == null)
             {
@@ -84,10 +84,10 @@ namespace UnityGameFramework.Runtime
                 return;
             }
 
-            mWWW = new WWW(downloadUri);
+            mWWW = new WWW(downloadURI);
         }
 
-        public override void Download(string downloadUri, long fromPosition, object userData)
+        public override void Download(string downloadURI, long fromPosition, object userData)
         {
             if (mDownloadAgentHelperUpdateBytesEventHandler == null || mDownloadAgentHelperUpdateLengthEventHandler == null || mDownloadAgentHelperCompleteEventHandler == null || mDownloadAgentHelperErrorEventHandler == null)
             {
@@ -100,10 +100,10 @@ namespace UnityGameFramework.Runtime
                 { "Range", Utility.Text.Format("bytes={0}-", fromPosition) }
             };
 
-            mWWW = new WWW(downloadUri, null, header);
+            mWWW = new WWW(downloadURI, null, header);
         }
 
-        public override void Download(string downloadUri, long fromPosition, long toPosition, object userData)
+        public override void Download(string downloadURI, long fromPosition, long toPosition, object userData)
         {
             if (mDownloadAgentHelperUpdateBytesEventHandler == null || mDownloadAgentHelperUpdateLengthEventHandler == null || mDownloadAgentHelperCompleteEventHandler == null || mDownloadAgentHelperErrorEventHandler == null)
             {
@@ -116,7 +116,7 @@ namespace UnityGameFramework.Runtime
                 { "Range", Utility.Text.Format("bytes={0}-{1}", fromPosition, toPosition) }
             };
 
-            mWWW = new WWW(downloadUri, null, header);
+            mWWW = new WWW(downloadURI, null, header);
         }
 
         public override void Reset()
@@ -136,14 +136,14 @@ namespace UnityGameFramework.Runtime
             GC.SuppressFinalize(this);
         }
 
-        protected virtual void Dispose(bool disposing)
+        protected virtual void Dispose(bool bDisposing)
         {
-            if (mDisposed)
+            if (mbDisposed)
             {
                 return;
             }
 
-            if (disposing)
+            if (bDisposing)
             {
                 if (mWWW != null)
                 {
@@ -152,7 +152,7 @@ namespace UnityGameFramework.Runtime
                 }
             }
 
-            mDisposed = true;
+            mbDisposed = true;
         }
 
         private void Update()
@@ -183,7 +183,7 @@ namespace UnityGameFramework.Runtime
 
             if (!string.IsNullOrEmpty(mWWW.error))
             {
-                DownloadAgentHelperErrorEventArgs dodwnloadAgentHelperErrorEventArgs = DownloadAgentHelperErrorEventArgs.Create(mWWW.error.StartsWith(RangeNotSatisfiableErrorCode.ToString(), StringComparison.Ordinal), mWWW.error);
+                DownloadAgentHelperErrorEventArgs dodwnloadAgentHelperErrorEventArgs = DownloadAgentHelperErrorEventArgs.Create(mWWW.error.StartsWith(RANGE_NOT_SATISFIABLE_ERROR_CODE.ToString(), StringComparison.Ordinal), mWWW.error);
                 mDownloadAgentHelperErrorEventHandler(this, dodwnloadAgentHelperErrorEventArgs);
                 ReferencePool.Release(dodwnloadAgentHelperErrorEventArgs);
             }

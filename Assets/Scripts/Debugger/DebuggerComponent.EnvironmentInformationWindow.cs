@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -24,14 +24,14 @@ namespace UnityGameFramework.Runtime
 
             public override void Initialize(params object[] args)
             {
-                mBaseComponent = GameEntry.GetComponent<BaseComponent>();
+                mBaseComponent = GameEntry.GetComponentOrNull<BaseComponent>();
                 if (mBaseComponent == null)
                 {
                     Log.Fatal("Base component is invalid.");
                     return;
                 }
 
-                mResourceComponent = GameEntry.GetComponent<ResourceComponent>();
+                mResourceComponent = GameEntry.GetComponentOrNull<ResourceComponent>();
                 if (mResourceComponent == null)
                 {
                     Log.Fatal("Resource component is invalid.");
@@ -53,7 +53,7 @@ namespace UnityGameFramework.Runtime
 #endif
                     DrawItem("Game Framework Version", Version.GameFrameworkVersion);
                     DrawItem("Game Version", Utility.Text.Format("{0} ({1})", Version.GameVersion, Version.InternalGameVersion));
-                    DrawItem("Resource Version", mBaseComponent.EditorResourceMode ? "Unavailable in editor resource mode" : (string.IsNullOrEmpty(mResourceComponent.ApplicableGameVersion) ? "Unknown" : Utility.Text.Format("{0} ({1})", mResourceComponent.ApplicableGameVersion, mResourceComponent.InternalResourceVersion)));
+                    DrawItem("Resource Version", mBaseComponent.IsEditorResourceMode ? "Unavailable in editor resource mode" : (string.IsNullOrEmpty(mResourceComponent.ApplicableGameVersion) ? "Unknown" : Utility.Text.Format("{0} ({1})", mResourceComponent.ApplicableGameVersion, mResourceComponent.InternalResourceVersion)));
                     DrawItem("Application Version", Application.version);
                     DrawItem("Unity Version", Application.unityVersion);
                     DrawItem("Platform", Application.platform.ToString());

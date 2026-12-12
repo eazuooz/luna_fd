@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -16,7 +16,7 @@ namespace UnityGameFramework.Editor
 {
     internal sealed class HelperInfo<T> where T : MonoBehaviour
     {
-        private const string CustomOptionName = "<Custom>";
+        private const string CUSTOM_OPTION_NAME = "<Custom>";
 
         private readonly string mName;
 
@@ -43,7 +43,7 @@ namespace UnityGameFramework.Editor
 
         public void Draw()
         {
-            string displayName = FieldNameForDisplay(mName);
+            string displayName = fieldNameForDisplay(mName);
             int selectedIndex = EditorGUILayout.Popup(Utility.Text.Format("{0} Helper", displayName), mHelperTypeNameIndex, mHelperTypeNames);
             if (selectedIndex != mHelperTypeNameIndex)
             {
@@ -65,7 +65,7 @@ namespace UnityGameFramework.Editor
         {
             List<string> helperTypeNameList = new List<string>
             {
-                CustomOptionName
+                CUSTOM_OPTION_NAME
             };
 
             helperTypeNameList.AddRange(Type.GetRuntimeTypeNames(typeof(T)));
@@ -83,7 +83,7 @@ namespace UnityGameFramework.Editor
             }
         }
 
-        private string FieldNameForDisplay(string fieldName)
+        private string fieldNameForDisplay(string fieldName)
         {
             if (string.IsNullOrEmpty(fieldName))
             {

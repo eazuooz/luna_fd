@@ -11,11 +11,11 @@ namespace Luna.Gameplay
         public AudioSource DoorSound;
         public Transform LobbySparkles;
         public Transform[] ScrollingPlates = Array.Empty<Transform>();
-        public WanderingDemonBinding[] WanderingDemons = Array.Empty<WanderingDemonBinding>();
+        public SWanderingDemonBinding[] WanderingDemons = Array.Empty<SWanderingDemonBinding>();
         public UnitView[] Emitters = Array.Empty<UnitView>();
     }
     [Serializable]
-    public struct WanderingDemonBinding
+    public struct SWanderingDemonBinding
     {
         public Transform Root;
         public SkeletonAnimation Animation;

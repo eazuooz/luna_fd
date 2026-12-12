@@ -7,18 +7,23 @@ namespace Luna.Gameplay
 {
     public static class LunaEconomy
     {
-        public const int StartingGold = 700;
-        public const int SingleDrawGold = 420;
-        public const int BundleDrawGold = 3800;
-        public const int HeroChance = 35;
-        public const int DeckFocusChance = 70;
-        public const int UnitMaxLevel = 20;
-        public const int SkillMaxLevel = 20;
-        public static int SkillStoneCost(int level) => 2 * Mathf.Clamp(level, 1, SkillMaxLevel);
+        public const int STARTING_GOLD = 700;
+        public const int SINGLE_DRAW_GOLD = 420;
+        public const int BUNDLE_DRAW_GOLD = 3800;
+        public const int HERO_CHANCE = 35;
+        public const int DECK_FOCUS_CHANCE = 70;
+        public const int UNIT_MAX_LEVEL = 20;
+        public const int SKILL_MAX_LEVEL = 20;
+        public static int SkillStoneCost(int level) => 2 * Mathf.Clamp(level, 1, SKILL_MAX_LEVEL);
         public static bool TryLevelUpSkill(SkillData skill)
         {
-            if (skill == null || skill.level >= SkillMaxLevel ||
-                !LunaDataTable.Instance.itemTable.TryGetValue(1001, out var stones) || stones.itemCount < SkillStoneCost(skill.level)) return false;
+            ItemData stones;
+            if (skill == null || skill.level >= SKILL_MAX_LEVEL ||
+                !LunaDataTable.Instance.itemTable.TryGetValue(1001, out stones) || stones.itemCount < SkillStoneCost(skill.level))
+            {
+                return false;
+            }
+
             stones.itemCount -= SkillStoneCost(skill.level);
             skill.level++;
             return true;
@@ -26,9 +31,10 @@ namespace Luna.Gameplay
 
         public static bool TryEnhanceEquipment(EquipDesignItemData design, out string message)
         {
-            var data = LunaDataTable.Instance;
-            var rule = design == null ? null : LunaEquipmentEnhancements.Find(design.itemNumber);
-            if (rule == null || !data.itemTable.TryGetValue(rule.Id, out var registered) || registered != design)
+            LunaDataTable data = LunaDataTable.Instance;
+            LunaEquipmentEnhancementRow rule = design == null ? null : LunaEquipmentEnhancements.Find(design.itemNumber);
+            ItemData registered;
+            if (rule == null || !data.itemTable.TryGetValue(rule.ID, out registered) || registered != design)
             {
                 message = "강화할 수 없는 장비입니다.";
                 return false;
@@ -38,12 +44,13 @@ namespace Luna.Gameplay
                 message = "강화를 완료한 장비입니다.";
                 return false;
             }
-            if (LunaRuntimeData.DeveloperSessionActive)
+            if (LunaRuntimeData.IsDeveloperSessionActive)
             {
                 message = "개발자 모드를 종료한 뒤 강화할 수 있습니다.";
                 return false;
             }
-            if (!data.itemTable.TryGetValue(LunaEquipmentEnhancements.StoneId, out var stones) || stones.itemCount < rule.StoneCost)
+            ItemData stones;
+            if (!data.itemTable.TryGetValue(LunaEquipmentEnhancements.STONE_ID, out stones) || stones.itemCount < rule.StoneCost)
             {
                 message = "장비 강화석이 부족합니다.";
                 return false;
@@ -51,44 +58,56 @@ namespace Luna.Gameplay
 
             int previousRank = design.EnhancementRank;
             int previousStones = stones.itemCount;
-            bool saved = false;
+            bool bSaved = false;
             try
             {
                 design.EnhancementRank = rule.Rank;
                 stones.itemCount -= rule.StoneCost;
-                saved = LunaRuntimeData.SaveEquipmentEnhancement();
+                bSaved = LunaRuntimeData.SaveEquipmentEnhancement();
             }
             finally
             {
-                if (!saved)
+                if (!bSaved)
                 {
                     design.EnhancementRank = previousRank;
                     stones.itemCount = previousStones;
                 }
             }
-            message = saved ? "장비 강화가 완료되었습니다." : "저장할 수 없어 강화를 취소했습니다.";
-            return saved;
+            message = bSaved ? "장비 강화가 완료되었습니다." : "저장할 수 없어 강화를 취소했습니다.";
+            return bSaved;
         }
 
-        public static int UnitLevelCost(int level) => 550 + 150 * Mathf.Clamp(level, 1, UnitMaxLevel);
-        public static int RankCardCost(eUltState rank) => (int)rank < 5 ? (int)rank + 1 : 2 * (int)rank - 3;
-        public static int RankStoneCost(eUltState rank) => Mathf.Max(0, (int)rank - 4) * 2;
-        public static float RankCombatMultiplier(eUltState rank) => 1f + 0.05f * (Mathf.Clamp((int)rank, 1, 7) - 1);
+        public static int UnitLevelCost(int level) => 550 + 150 * Mathf.Clamp(level, 1, UNIT_MAX_LEVEL);
+        public static int RankCardCost(EUltState rank) => (int)rank < 5 ? (int)rank + 1 : 2 * (int)rank - 3;
+        public static int RankStoneCost(EUltState rank) => Mathf.Max(0, (int)rank - 4) * 2;
+        public static float RankCombatMultiplier(EUltState rank) => 1f + 0.05f * (Mathf.Clamp((int)rank, 1, 7) - 1);
         public static float TowerHealthMultiplier(int level) => 1f + 0.12f * (Mathf.Clamp(level, 1, 10) - 1);
 
         public static bool TryLevelUp(PlayerData profile, ObjectData unit)
         {
-            if (unit.Level >= UnitMaxLevel || !profile.TrySpendGold(UnitLevelCost(unit.Level))) return false;
+            if (unit.Level >= UNIT_MAX_LEVEL || !profile.TrySpendGold(UnitLevelCost(unit.Level)))
+            {
+                return false;
+            }
+
             unit.LevelUp();
             return true;
         }
 
         public static bool TryRankUp(PlayerData profile, ObjectData unit)
         {
-            if (unit.ultState >= eUltState.ULT2) return false;
+            if (unit.ultState >= EUltState.ULT2)
+            {
+                return false;
+            }
+
             int cards = RankCardCost(unit.ultState);
             int stones = RankStoneCost(unit.ultState);
-            if (unit.cardCount < cards || profile.StarStone < stones) return false;
+            if (unit.cardCount < cards || profile.StarStone < stones)
+            {
+                return false;
+            }
+
             unit.cardCount -= cards;
             profile.StarStone -= stones;
             unit.RankUp();
@@ -102,26 +121,32 @@ namespace Luna.Gameplay
             player.RewardGold = (int)Math.Min(int.MaxValue, (long)player.RewardGold + credit);
         }
 
-        public static bool TryDraw(bool bundle, out string message)
+        public static bool TryDraw(bool bBundle, out string message)
         {
-            var data = LunaDataTable.Instance;
-            var profile = data.playerData;
-            bool starter = bundle && profile.IsBegining;
-            int cost = starter ? 0 : bundle ? BundleDrawGold : SingleDrawGold;
+            LunaDataTable data = LunaDataTable.Instance;
+            PlayerData profile = data.playerData;
+            bool bStarter = bBundle && profile.bBeginning;
+            int cost = bStarter ? 0 : bBundle ? BUNDLE_DRAW_GOLD : SINGLE_DRAW_GOLD;
             if (profile.Gold < cost)
-            { message = "골드가 부족합니다."; return false; }
+            {
+                message = "골드가 부족합니다.";
+                return false;
+            }
 
-            var heroes = AvailableNames(data.heroTable, data.UnitTable);
-            var soldiers = AvailableNames(data.soliderTable, data.UnitTable);
+            string[] heroes = availableNames(data.heroTable, data.UnitTable);
+            string[] soldiers = availableNames(data.soliderTable, data.UnitTable);
             if (heroes.Length < 5 || soldiers.Length == 0)
+            {
                 throw new InvalidOperationException("The card shop has an incomplete unit catalogue.");
-            var deckHeroes = profile.UnitNamesInDeck.Where(heroes.Contains).Distinct().ToArray();
-            var deckSoldiers = profile.UnitNamesInDeck.Where(soldiers.Contains).Distinct().ToArray();
+            }
+
+            string[] deckHeroes = profile.UnitNamesInDeck.Where(heroes.Contains).Distinct().ToArray();
+            string[] deckSoldiers = profile.UnitNamesInDeck.Where(soldiers.Contains).Distinct().ToArray();
             var picks = new List<string>();
-            if (starter)
+            if (bStarter)
             {
                 picks.AddRange(deckHeroes.Take(4));
-                var remaining = heroes.Where(name => !picks.Contains(name)).ToList();
+                List<string> remaining = heroes.Where(name => !picks.Contains(name)).ToList();
                 while (picks.Count < 5)
                 {
                     int index = UnityEngine.Random.Range(0, remaining.Count);
@@ -131,30 +156,49 @@ namespace Luna.Gameplay
             }
             else
             {
-                int count = bundle ? 10 : 1;
+                int count = bBundle ? 10 : 1;
                 for (int i = 0; i < count; i++)
                 {
-                    bool hero = bundle && i == 0 || UnityEngine.Random.Range(0, 100) < HeroChance;
-                    var all = hero ? heroes : soldiers;
-                    var deck = hero ? deckHeroes : deckSoldiers;
-                    var pool = deck.Length != 0 && UnityEngine.Random.Range(0, 100) < DeckFocusChance ? deck : all;
+                    bool bHero = bBundle && i == 0 || UnityEngine.Random.Range(0, 100) < HERO_CHANCE;
+                    string[] all = bHero ? heroes : soldiers;
+                    string[] deck = bHero ? deckHeroes : deckSoldiers;
+                    string[] pool = deck.Length != 0 && UnityEngine.Random.Range(0, 100) < DECK_FOCUS_CHANCE ? deck : all;
                     picks.Add(pool[UnityEngine.Random.Range(0, pool.Length)]);
                 }
             }
 
-            var awards = picks.GroupBy(name => name).ToArray();
-            var newUnits = awards.Where(group => !LunaUIPresentation.Owned(data.UnitTable[group.Key])).Select(group => group.Key).ToArray();
+            IGrouping<string, string>[] awards = picks.GroupBy(name => name).ToArray();
+            string[] newUnits = awards.Where(group => !LunaUIPresentation.Owned(data.UnitTable[group.Key])).Select(group => group.Key).ToArray();
             if (awards.Any(group => data.UnitTable[group.Key].cardCount > int.MaxValue - group.Count()))
-            { message = "보유 카드 한도에 도달했습니다."; return false; }
+            {
+                message = "보유 카드 한도에 도달했습니다.";
+                return false;
+            }
 
             profile.TrySpendGold(cost);
-            if (starter) profile.IsBegining = false;
-            foreach (var group in awards) data.UnitTable[group.Key].cardCount += group.Count();
+            if (bStarter)
+            {
+                profile.bBeginning = false;
+            }
+
+            foreach (IGrouping<string, string> group in awards)
+            {
+                data.UnitTable[group.Key].cardCount += group.Count();
+            }
+
             if (!LunaRuntimeData.SaveNow())
             {
                 profile.Gold += cost;
-                if (starter) profile.IsBegining = true;
-                foreach (var group in awards) data.UnitTable[group.Key].cardCount -= group.Count();
+                if (bStarter)
+                {
+                    profile.bBeginning = true;
+                }
+
+                foreach (IGrouping<string, string> group in awards)
+                {
+                    data.UnitTable[group.Key].cardCount -= group.Count();
+                }
+
                 message = "저장할 수 없어 소환을 취소했습니다.";
                 return false;
             }
@@ -162,12 +206,16 @@ namespace Luna.Gameplay
             data.LotteryResult.Clear();
             data.LotteryResult.AddRange(picks);
             data.LotteryNewUnits.Clear();
-            foreach (string name in newUnits) data.LotteryNewUnits.Add(name);
+            foreach (string name in newUnits)
+            {
+                data.LotteryNewUnits.Add(name);
+            }
+
             message = string.Empty;
             return true;
         }
 
-        private static string[] AvailableNames(string[] names, Dictionary<string, ObjectData> units) =>
+        private static string[] availableNames(string[] names, Dictionary<string, ObjectData> units) =>
             names.Where(name => !string.IsNullOrEmpty(name) && units.ContainsKey(name)).Distinct().ToArray();
     }
 }

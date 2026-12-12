@@ -13,27 +13,27 @@ public static class LunaUnitBalanceExporter
     public static void ExportInitialTable()
     {
         EnsureEditMode();
-        if (File.Exists(LunaUnitBalance.CsvAssetPath))
+        if (File.Exists(LunaUnitBalance.CSV_ASSET_PATH))
             throw new InvalidOperationException("UnitBalance.csv is already the balance authority. Initial export refuses to overwrite it. Use Sync New Unit Sources to add assets without replacing edited balance.");
         var sources = Sources();
-        var records = new List<string[]> { LunaUnitBalanceRow.Header };
+        var records = new List<string[]> { LunaUnitBalanceRow.HEADER };
         int id = 1;
         foreach (var source in sources)
             records.Add(LunaUnitBalanceRow.Capture(id++, source.Key, ResourcePath(source.Value), AssetDatabase.LoadAssetAtPath<ObjectData>(source.Value)));
         Write(records);
         ValidateTable();
-        Debug.Log("Exported " + sources.Count + " ObjectData assets and " + LunaUnitBalanceRow.BalanceFields.Length + " balance fields to the Game Framework unit CSV.");
+        Debug.Log("Exported " + sources.Count + " ObjectData assets and " + LunaUnitBalanceRow.BALANCE_FIELDS.Length + " balance fields to the Game Framework unit CSV.");
     }
 
     [MenuItem("Luna/Data/Sync New Unit Sources and Paths")]
     public static void SyncNewUnitsAndPaths()
     {
         EnsureEditMode();
-        var rows = LunaUnitBalanceRow.ParseDocument(File.ReadAllText(LunaUnitBalance.CsvAssetPath));
-        var records = LunaCsv.Read(File.ReadAllText(LunaUnitBalance.CsvAssetPath));
+        var rows = LunaUnitBalanceRow.ParseDocument(File.ReadAllText(LunaUnitBalance.CSV_ASSET_PATH));
+        var records = LunaCsv.Read(File.ReadAllText(LunaUnitBalance.CSV_ASSET_PATH));
         var sources = Sources();
         var existing = new HashSet<string>(StringComparer.Ordinal);
-        int nextId = rows.Max(row => row.Id) + 1;
+        int nextId = rows.Max(row => row.ID) + 1;
         for (int i = 0; i < rows.Count; i++)
         {
             var row = rows[i];
@@ -53,7 +53,7 @@ public static class LunaUnitBalanceExporter
     [MenuItem("Luna/Data/Validate Unit Balance CSV")]
     public static void ValidateTable()
     {
-        var rows = LunaUnitBalanceRow.ParseDocument(File.ReadAllText(LunaUnitBalance.CsvAssetPath));
+        var rows = LunaUnitBalanceRow.ParseDocument(File.ReadAllText(LunaUnitBalance.CSV_ASSET_PATH));
         var sources = Sources();
         if (rows.Count != sources.Count) throw new InvalidDataException("Unit CSV/source coverage differs: " + rows.Count + " rows / " + sources.Count + " ObjectData assets.");
         foreach (var row in rows)
@@ -89,7 +89,7 @@ public static class LunaUnitBalanceExporter
     {
         string text = string.Join("\n", records.Select(LunaCsv.WriteRow)) + "\n";
         LunaUnitBalanceRow.ParseDocument(text); // Verify complete CSV before touching its authoritative copy.
-        string path = Path.GetFullPath(LunaUnitBalance.CsvAssetPath);
+        string path = Path.GetFullPath(LunaUnitBalance.CSV_ASSET_PATH);
         Directory.CreateDirectory(Path.GetDirectoryName(path));
         string temporary = path + ".tmp";
         File.WriteAllText(temporary, text, new UTF8Encoding(false));
@@ -114,11 +114,11 @@ public sealed class LunaObjectDataEditor : Editor
 {
     public override void OnInspectorGUI()
     {
-        bool csvExists = File.Exists(LunaUnitBalance.CsvAssetPath);
+        bool csvExists = File.Exists(LunaUnitBalance.CSV_ASSET_PATH);
         if (csvExists)
         {
             EditorGUILayout.HelpBox("게임 밸런스 수치와 분류는 UnitBalance.csv가 원본입니다. 이 에셋은 이미지·프리팹·설명 참조를 유지합니다. 저장된 진행도는 실행 시 별도로 적용됩니다.", MessageType.Info);
-            if (GUILayout.Button("Open UnitBalance.csv")) AssetDatabase.OpenAsset(AssetDatabase.LoadAssetAtPath<TextAsset>(LunaUnitBalance.CsvAssetPath));
+            if (GUILayout.Button("Open UnitBalance.csv")) AssetDatabase.OpenAsset(AssetDatabase.LoadAssetAtPath<TextAsset>(LunaUnitBalance.CSV_ASSET_PATH));
         }
         serializedObject.Update();
         var property = serializedObject.GetIterator();
@@ -126,7 +126,7 @@ public sealed class LunaObjectDataEditor : Editor
         while (property.NextVisible(enter))
         {
             enter = false;
-            bool locked = property.name == "m_Script" || (csvExists && Array.IndexOf(LunaUnitBalanceRow.BalanceFields, property.name) >= 0);
+            bool locked = property.name == "m_Script" || (csvExists && Array.IndexOf(LunaUnitBalanceRow.BALANCE_FIELDS, property.name) >= 0);
             using (new EditorGUI.DisabledScope(locked)) EditorGUILayout.PropertyField(property, true);
         }
         serializedObject.ApplyModifiedProperties();

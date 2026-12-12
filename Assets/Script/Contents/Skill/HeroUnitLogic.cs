@@ -8,25 +8,42 @@ namespace Luna.Gameplay
     public class HeroUnitLogic : UnitLogic
     {
         protected UnitLogic status => this;
-        protected bool skill_In_Action;
-        protected bool skill_In_Move;
-        public bool IsRankReady { get; private set; }
-        public override bool HasAutomaticSkill => !skill_In_Action && stat.Stamina > 0f;
-        private sealed class Summon { public int Id; public GameObject Prefab; public bool Shown; }
-        private readonly List<Summon> summons = new List<Summon>();
+        protected bool bSkill_In_Action;
+        protected bool bSkill_In_Move;
+        public bool IsRankReady
+        {
+            get; private set;
+        }
+        public override bool HasAutomaticSkill => !bSkill_In_Action && stat.Stamina > 0f;
+        private sealed class Summon
+        {
+            public int ID; public GameObject Prefab; public bool bShown;
+        }
+        private readonly List<Summon> mSummons = new List<Summon>();
 
         protected override void ConfigureUnitForSpawn()
         {
             base.ConfigureUnitForSpawn();
             IsRankReady = false;
-            skill_In_Action = skill_In_Move = false;
+            bSkill_In_Action = bSkill_In_Move = false;
             switch (ultState)
             {
-                case eUltState.ULT2: ULT2(); break;
-                case eUltState.ULT1: ULT1(); break;
-                case eUltState.STAR5: STAR5(); break;
-                case eUltState.STAR4: case eUltState.STAR3: STAR3(); break;
-                default: STAR1(); break;
+                case EUltState.ULT2:
+                    ULT2();
+                    break;
+                case EUltState.ULT1:
+                    ULT1();
+                    break;
+                case EUltState.STAR5:
+                    STAR5();
+                    break;
+                case EUltState.STAR4:
+                case EUltState.STAR3:
+                    STAR3();
+                    break;
+                default:
+                    STAR1();
+                    break;
             }
             IsRankReady = true;
             HeroPartyEffects.Register(this);
@@ -34,66 +51,123 @@ namespace Luna.Gameplay
         protected override void OnUpdate(float elapsed, float realElapsed)
         {
             base.OnUpdate(elapsed, realElapsed);
-            if (!IsRankReady || !LunaCombat.IsInCombat(this)) return;
-            if (!skill_In_Action && unitState.IsSkillActivaion)
+            if (!IsRankReady || !LunaCombat.IsInCombat(this))
             {
-                unitState.IsSkillActivaion = false;
+                return;
+            }
+
+            if (!bSkill_In_Action && unitState.bIsSkillActivaion)
+            {
+                unitState.bIsSkillActivaion = false;
                 Skill();
             }
-            if (skill_In_Move) SkillMove();
+            if (bSkill_In_Move)
+            {
+                SkillMove();
+            }
         }
         protected override void OnUnitHidden()
         {
-            StopHeroEffects();
+            stopHeroEffects();
             base.OnUnitHidden();
         }
         protected override void OnUnitDying()
         {
-            StopHeroEffects();
+            stopHeroEffects();
             base.OnUnitDying();
         }
-        private void StopHeroEffects()
+        private void stopHeroEffects()
         {
             IsRankReady = false;
-            try { AfterDeath(); }
+            try
+            {
+                AfterDeath();
+            }
             finally
             {
                 HeroPartyEffects.Unregister(this);
-                foreach (var summon in summons) LunaSpawn.Cancel(summon.Id);
-                summons.Clear();
-                skill_In_Action = skill_In_Move = false;
+                foreach (Summon summon in mSummons)
+                {
+                    LunaSpawn.Cancel(summon.ID);
+                }
+
+                mSummons.Clear();
+                bSkill_In_Action = bSkill_In_Move = false;
             }
         }
         protected int CountSummons(GameObject prefab)
         {
-            summons.RemoveAll(item => item.Shown && LunaSpawn.Find<UnitLogic>(item.Id) == null);
+            mSummons.RemoveAll(item => item.bShown && LunaSpawn.FindOrNull<UnitLogic>(item.ID) == null);
             int count = 0;
-            foreach (var summon in summons) if (summon.Prefab == prefab) count++;
+            foreach (Summon summon in mSummons)
+            {
+                if (summon.Prefab == prefab)
+                {
+                    count++;
+                }
+            }
+
             return count;
         }
         protected int SpawnSummon(GameObject prefab, Vector3 position, Action<UnitData> configure = null, GameObject effect = null)
         {
-            if (prefab == null) throw new InvalidOperationException("Hero summon binding is missing: " + GetType().Name);
-            var data = UnitData.CreateFrom(prefab.GetComponent<UnitView>(), LunaCombat.ClampPosition(this, position));
-            data.OwnerId = ID; data.RoundId = Data.RoundId; data.Side = UnitSide;
+            if (prefab == null)
+            {
+                throw new InvalidOperationException("Hero summon binding is missing: " + GetType().Name);
+            }
+
+            UnitData data = UnitData.CreateFrom(prefab.GetComponent<UnitView>(), LunaCombat.ClampPosition(this, position));
+            data.OwnerID = ID;
+            data.RoundID = Data.RoundID;
+            data.Side = UnitSide;
             configure?.Invoke(data);
-            var summon = new Summon { Id = data.Id, Prefab = prefab };
-            summons.Add(summon); // Also count pending asynchronous requests against the live cap.
-            int ownerId = ID;
+            Summon initializedValue = new Summon();
+            initializedValue.ID = data.ID;
+            initializedValue.Prefab = prefab;
+            Summon summon = initializedValue;
+            mSummons.Add(summon); // Also count pending asynchronous requests against the live cap.
+            int ownerID = ID;
             return LunaSpawn.Show<UnitLogic>(prefab, data, actor =>
             {
-                summon.Shown = true;
-                if (ID != ownerId || Data == null || IsHiding) { actor.SafeHide(); return; }
-                if (effect != null) LunaEffects.Show(effect, actor.transform.position, actor.ID, true);
-            }, error => { summons.Remove(summon); Debug.LogError(error); });
+                summon.bShown = true;
+                if (ID != ownerID || Data == null || IsHiding)
+                {
+                    actor.SafeHide();
+                    return;
+                }
+                if (effect != null)
+                {
+                    LunaEffects.Show(effect, actor.transform.position, actor.ID, true);
+                }
+            }, error => { mSummons.Remove(summon); Debug.LogError(error); });
         }
-        public virtual void Skill() { }
-        public virtual void SkillMove() { }
-        public virtual void STAR1() { }
-        public virtual void STAR3() { STAR1(); }
-        public virtual void STAR5() { STAR3(); }
-        public virtual void ULT1() { STAR5(); }
-        public virtual void ULT2() { ULT1(); }
-        public virtual void AfterDeath() { }
+        public virtual void Skill()
+        {
+        }
+        public virtual void SkillMove()
+        {
+        }
+        public virtual void STAR1()
+        {
+        }
+        public virtual void STAR3()
+        {
+            STAR1();
+        }
+        public virtual void STAR5()
+        {
+            STAR3();
+        }
+        public virtual void ULT1()
+        {
+            STAR5();
+        }
+        public virtual void ULT2()
+        {
+            ULT1();
+        }
+        public virtual void AfterDeath()
+        {
+        }
     }
 }

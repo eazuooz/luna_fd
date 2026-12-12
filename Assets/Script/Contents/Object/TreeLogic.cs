@@ -4,24 +4,43 @@ namespace Luna.Gameplay
 {
     public sealed class TreeLogic : EntityLogicBase
     {
-        private SkeletonAnimation animation;
-        private float remainingDelay;
-        private bool started;
-        protected override void OnInit(object userData) { base.OnInit(userData); animation = GetComponentInChildren<SkeletonAnimation>(true); }
+        private SkeletonAnimation mAnimation;
+        private float mRemainingDelay;
+        private bool mbStarted;
+        protected override void OnInit(object userData)
+        {
+            base.OnInit(userData);
+            mAnimation = GetComponentInChildren<SkeletonAnimation>(true);
+        }
         protected override void OnShow(object userData)
         {
             base.OnShow(userData);
-            remainingDelay = (ID % 100) * 0.001f;
-            started = false;
-            if (animation != null) { animation.AnimationState.ClearTracks(); animation.Skeleton.SetToSetupPose(); }
+            mRemainingDelay = (ID % 100) * 0.001f;
+            mbStarted = false;
+            if (mAnimation != null)
+            {
+                mAnimation.AnimationState.ClearTracks();
+                mAnimation.Skeleton.SetToSetupPose();
+            }
         }
         protected override void OnUpdate(float elapsed, float realElapsed)
         {
             base.OnUpdate(elapsed, realElapsed);
-            if (IsHiding || started) return;
-            if ((remainingDelay -= elapsed) > 0f) return;
-            started = true;
-            if (animation != null) animation.AnimationState.SetAnimation(0, "Idle", true);
+            if (IsHiding || mbStarted)
+            {
+                return;
+            }
+
+            if ((mRemainingDelay -= elapsed) > 0f)
+            {
+                return;
+            }
+
+            mbStarted = true;
+            if (mAnimation != null)
+            {
+                mAnimation.AnimationState.SetAnimation(0, "Idle", true);
+            }
         }
     }
 }

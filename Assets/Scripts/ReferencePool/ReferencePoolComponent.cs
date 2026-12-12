@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -17,17 +17,17 @@ namespace UnityGameFramework.Runtime
     public sealed class ReferencePoolComponent : GameFrameworkComponent
     {
         [SerializeField]
-        private ReferenceStrictCheckType mEnableStrictCheck = ReferenceStrictCheckType.AlwaysEnable;
+        private EReferenceStrictCheckType mEnableStrictCheck = EReferenceStrictCheckType.AlwaysEnable;
 
-        public bool EnableStrictCheck
+        public bool IsStrictCheckEnabled
         {
             get
             {
-                return ReferencePool.EnableStrictCheck;
+                return ReferencePool.IsStrictCheckEnabled;
             }
             set
             {
-                ReferencePool.EnableStrictCheck = value;
+                ReferencePool.IsStrictCheckEnabled = value;
                 if (value)
                 {
                     Log.Info("Strict checking is enabled for the Reference Pool. It will drastically affect the performance.");
@@ -44,20 +44,20 @@ namespace UnityGameFramework.Runtime
         {
             switch (mEnableStrictCheck)
             {
-                case ReferenceStrictCheckType.AlwaysEnable:
-                    EnableStrictCheck = true;
+                case EReferenceStrictCheckType.AlwaysEnable:
+                    IsStrictCheckEnabled = true;
                     break;
 
-                case ReferenceStrictCheckType.OnlyEnableWhenDevelopment:
-                    EnableStrictCheck = Debug.isDebugBuild;
+                case EReferenceStrictCheckType.OnlyEnableWhenDevelopment:
+                    IsStrictCheckEnabled = Debug.isDebugBuild;
                     break;
 
-                case ReferenceStrictCheckType.OnlyEnableInEditor:
-                    EnableStrictCheck = Application.isEditor;
+                case EReferenceStrictCheckType.OnlyEnableInEditor:
+                    IsStrictCheckEnabled = Application.isEditor;
                     break;
 
                 default:
-                    EnableStrictCheck = false;
+                    IsStrictCheckEnabled = false;
                     break;
             }
         }

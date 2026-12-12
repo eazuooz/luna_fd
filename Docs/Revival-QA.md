@@ -1,5 +1,7 @@
 # 루나 복구 검수 — 현재 native 재작성
 
+2026-12-12 GameFramework 코딩 표준 적용과 후속 무음 회귀 검수는 [별도 검수표](GameFramework-Coding-Standard-2026-12-12.md)에 기록한다.
+
 2026-11-09 KST 현재, Unity `6000.6.0f1`, 브랜치 `codex/native-framework-hero-repair`. 아래 로그 시각/RunId는2026-11-08 UTC다.
 
 기본 30층, 던전, 카드·골드 경제를 구성한 다음의 검수는 별도 문서에 기록한다. 이 문서에는 구조 복구와 메모리 수정 당시의 실행을 남긴다. [레벨 디자인과 검수](Level-Design-QA.md)

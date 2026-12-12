@@ -7,30 +7,38 @@ public class Tira : HeroUnitLogic
 {
     // public AudioClip skillSound => View.GetSound("skillSound");
 
-    private float durationEnemy;
+    private float mDurationEnemy;
 
-    private bool triggerSkill_1;
-    private bool triggerSkill_2;
+    private bool mbTriggerSkill_1;
+    private bool mbTriggerSkill_2;
 
-    private float skillCount;
+    private float mSkillCount;
 
-    
+
 
     protected override void OnUpdate(float elapsed, float realElapsed)
     {
-        if (Data == null || IsHiding) return;
-        if (!LunaCombat.IsInCombat(this)) { base.OnUpdate(elapsed, realElapsed); return; }
-
-        if (status.unitState.IsLobbyMove == true)
+        if (Data == null || IsHiding)
         {
             return;
         }
 
-        if (triggerSkill_1 == true)
+        if (!LunaCombat.IsInCombat(this))
         {
-            skillCount -= Time.deltaTime;
+            base.OnUpdate(elapsed, realElapsed);
+            return;
+        }
 
-            if (skillCount < 0.0f)
+        if (status.unitState.bIsLobbyMove == true)
+        {
+            return;
+        }
+
+        if (mbTriggerSkill_1 == true)
+        {
+            mSkillCount -= Time.deltaTime;
+
+            if (mSkillCount < 0.0f)
             {
                 newSkill();
             }
@@ -40,12 +48,12 @@ public class Tira : HeroUnitLogic
 
     public override void STAR1()
     {
-        status.unitState.IsTargetingSkill = false;
-        durationEnemy = 4.0f;
-        triggerSkill_1 = false;
-        triggerSkill_2 = false;
+        status.unitState.bIsTargetingSkill = false;
+        mDurationEnemy = 4.0f;
+        mbTriggerSkill_1 = false;
+        mbTriggerSkill_2 = false;
 
-        skillCount = 20.0f;
+        mSkillCount = 20.0f;
     }
 
     public override void STAR3()
@@ -58,14 +66,14 @@ public class Tira : HeroUnitLogic
     {
         STAR3();
 
-        triggerSkill_1 = true;
+        mbTriggerSkill_1 = true;
     }
 
     public override void ULT1()
     {
         STAR5();
 
-        triggerSkill_2 = true;
+        mbTriggerSkill_2 = true;
     }
 
     public override void ULT2()
@@ -79,7 +87,7 @@ public class Tira : HeroUnitLogic
     {
         //status.PlayOneSound(skillSound);
 
-        if (triggerSkill_2 == true)
+        if (mbTriggerSkill_2 == true)
         {
             IdentifyFunc.PickingUnits((unit) =>
             {
@@ -100,9 +108,9 @@ public class Tira : HeroUnitLogic
         if (status.AttackTarget != null)
         {
             //   status.PlayOneSound(skillSound);
-            UnitLogic.From(status.AttackTarget).GrowDownSkill(durationEnemy);
+            UnitLogic.From(status.AttackTarget).GrowDownSkill(mDurationEnemy);
 
-            skillCount = 20.0f;
+            mSkillCount = 20.0f;
         }
     }
 }

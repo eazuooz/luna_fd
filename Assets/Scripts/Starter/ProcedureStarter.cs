@@ -1,6 +1,7 @@
 //------------------------------------------------------------
-// Game Framework (YamYamCoding Edition) - MIT License
+// Game Framework (YamYamCoding Edition)
 // Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -32,7 +33,7 @@ namespace UnityGameFramework.Runtime
 
             // Log.Info 는 로그 심볼(ENABLE_LOG)이 없으면 컴파일에서 빠진다. 처음 넣은 프로젝트에도
             // 보이도록 Unity 로그로 남긴다.
-            string otherProcedures = FindOtherProcedures();
+            string otherProcedures = findOtherProcedures();
             if (otherProcedures.Length == 0)
             {
                 Debug.Log("Game Framework is running (ProcedureStarter).\n"
@@ -47,13 +48,20 @@ namespace UnityGameFramework.Runtime
         }
 
         /// <summary>프로젝트에 있는 다른 절차의 이름. 없으면 빈 문자열.</summary>
-        private static string FindOtherProcedures()
+        private static string findOtherProcedures()
         {
             List<string> names = new List<string>();
             foreach (Type type in Utility.Assembly.GetTypes())
             {
-                if (type.IsAbstract || type == typeof(ProcedureStarter)) continue;
-                if (!typeof(ProcedureBase).IsAssignableFrom(type)) continue;
+                if (type.IsAbstract || type == typeof(ProcedureStarter))
+                {
+                    continue;
+                }
+
+                if (!typeof(ProcedureBase).IsAssignableFrom(type))
+                {
+                    continue;
+                }
 
                 names.Add(type.FullName);
             }

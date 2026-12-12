@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -15,18 +15,18 @@ namespace UnityGameFramework.Runtime
 {
     public sealed class UIForm : MonoBehaviour, IUIForm
     {
-        private int mSerialId;
+        private int mSerialID;
         private string mUIFormAssetName;
         private IUIGroup mUIGroup;
         private int mDepthInUIGroup;
-        private bool mPauseCoveredUIForm;
+        private bool mbPauseCoveredUIForm;
         private UIFormLogic mUIFormLogic;
 
-        public int SerialId
+        public int SerialID
         {
             get
             {
-                return mSerialId;
+                return mSerialID;
             }
         }
 
@@ -62,11 +62,11 @@ namespace UnityGameFramework.Runtime
             }
         }
 
-        public bool PauseCoveredUIForm
+        public bool ShouldPauseCoveredUIForm
         {
             get
             {
-                return mPauseCoveredUIForm;
+                return mbPauseCoveredUIForm;
             }
         }
 
@@ -78,15 +78,15 @@ namespace UnityGameFramework.Runtime
             }
         }
 
-        public void OnInit(int serialId, string uiFormAssetName, IUIGroup uiGroup, bool pauseCoveredUIForm, bool isNewInstance, object userData)
+        public void OnInit(int serialID, string uiFormAssetName, IUIGroup uiGroup, bool bPauseCoveredUIForm, bool bNewInstance, object userData)
         {
-            mSerialId = serialId;
+            mSerialID = serialID;
             mUIFormAssetName = uiFormAssetName;
             mUIGroup = uiGroup;
             mDepthInUIGroup = 0;
-            mPauseCoveredUIForm = pauseCoveredUIForm;
+            mbPauseCoveredUIForm = bPauseCoveredUIForm;
 
-            if (!isNewInstance)
+            if (!bNewInstance)
             {
                 return;
             }
@@ -104,7 +104,7 @@ namespace UnityGameFramework.Runtime
             }
             catch (Exception exception)
             {
-                Log.Error("UI form '[{0}]{1}' OnInit with exception '{2}'.", mSerialId, mUIFormAssetName, exception);
+                Log.Error("UI form '[{0}]{1}' OnInit with exception '{2}'.", mSerialID, mUIFormAssetName, exception);
             }
         }
 
@@ -116,12 +116,12 @@ namespace UnityGameFramework.Runtime
             }
             catch (Exception exception)
             {
-                Log.Error("UI form '[{0}]{1}' OnRecycle with exception '{2}'.", mSerialId, mUIFormAssetName, exception);
+                Log.Error("UI form '[{0}]{1}' OnRecycle with exception '{2}'.", mSerialID, mUIFormAssetName, exception);
             }
 
-            mSerialId = 0;
+            mSerialID = 0;
             mDepthInUIGroup = 0;
-            mPauseCoveredUIForm = true;
+            mbPauseCoveredUIForm = true;
         }
 
         public void OnOpen(object userData)
@@ -132,19 +132,19 @@ namespace UnityGameFramework.Runtime
             }
             catch (Exception exception)
             {
-                Log.Error("UI form '[{0}]{1}' OnOpen with exception '{2}'.", mSerialId, mUIFormAssetName, exception);
+                Log.Error("UI form '[{0}]{1}' OnOpen with exception '{2}'.", mSerialID, mUIFormAssetName, exception);
             }
         }
 
-        public void OnClose(bool isShutdown, object userData)
+        public void OnClose(bool bShutdown, object userData)
         {
             try
             {
-                mUIFormLogic.OnClose(isShutdown, userData);
+                mUIFormLogic.OnClose(bShutdown, userData);
             }
             catch (Exception exception)
             {
-                Log.Error("UI form '[{0}]{1}' OnClose with exception '{2}'.", mSerialId, mUIFormAssetName, exception);
+                Log.Error("UI form '[{0}]{1}' OnClose with exception '{2}'.", mSerialID, mUIFormAssetName, exception);
             }
         }
 
@@ -156,7 +156,7 @@ namespace UnityGameFramework.Runtime
             }
             catch (Exception exception)
             {
-                Log.Error("UI form '[{0}]{1}' OnPause with exception '{2}'.", mSerialId, mUIFormAssetName, exception);
+                Log.Error("UI form '[{0}]{1}' OnPause with exception '{2}'.", mSerialID, mUIFormAssetName, exception);
             }
         }
 
@@ -168,7 +168,7 @@ namespace UnityGameFramework.Runtime
             }
             catch (Exception exception)
             {
-                Log.Error("UI form '[{0}]{1}' OnResume with exception '{2}'.", mSerialId, mUIFormAssetName, exception);
+                Log.Error("UI form '[{0}]{1}' OnResume with exception '{2}'.", mSerialID, mUIFormAssetName, exception);
             }
         }
 
@@ -180,7 +180,7 @@ namespace UnityGameFramework.Runtime
             }
             catch (Exception exception)
             {
-                Log.Error("UI form '[{0}]{1}' OnCover with exception '{2}'.", mSerialId, mUIFormAssetName, exception);
+                Log.Error("UI form '[{0}]{1}' OnCover with exception '{2}'.", mSerialID, mUIFormAssetName, exception);
             }
         }
 
@@ -192,7 +192,7 @@ namespace UnityGameFramework.Runtime
             }
             catch (Exception exception)
             {
-                Log.Error("UI form '[{0}]{1}' OnReveal with exception '{2}'.", mSerialId, mUIFormAssetName, exception);
+                Log.Error("UI form '[{0}]{1}' OnReveal with exception '{2}'.", mSerialID, mUIFormAssetName, exception);
             }
         }
 
@@ -204,7 +204,7 @@ namespace UnityGameFramework.Runtime
             }
             catch (Exception exception)
             {
-                Log.Error("UI form '[{0}]{1}' OnRefocus with exception '{2}'.", mSerialId, mUIFormAssetName, exception);
+                Log.Error("UI form '[{0}]{1}' OnRefocus with exception '{2}'.", mSerialID, mUIFormAssetName, exception);
             }
         }
 
@@ -216,7 +216,7 @@ namespace UnityGameFramework.Runtime
             }
             catch (Exception exception)
             {
-                Log.Error("UI form '[{0}]{1}' OnUpdate with exception '{2}'.", mSerialId, mUIFormAssetName, exception);
+                Log.Error("UI form '[{0}]{1}' OnUpdate with exception '{2}'.", mSerialID, mUIFormAssetName, exception);
             }
         }
 
@@ -229,7 +229,7 @@ namespace UnityGameFramework.Runtime
             }
             catch (Exception exception)
             {
-                Log.Error("UI form '[{0}]{1}' OnDepthChanged with exception '{2}'.", mSerialId, mUIFormAssetName, exception);
+                Log.Error("UI form '[{0}]{1}' OnDepthChanged with exception '{2}'.", mSerialID, mUIFormAssetName, exception);
             }
         }
     }

@@ -5,35 +5,43 @@ using UnityEngine;
 
 public class Pring : HeroUnitLogic
 {
-    public GameObject skillEffect => View.GetPrefab("skillEffect");
-    public AudioClip skillSound => View.GetSound("skillSound");
+    public GameObject skillEffect => View.GetPrefabOrNull("skillEffect");
+    public AudioClip skillSound => View.GetSoundOrNull("skillSound");
 
-    private float skillDamage;
-    private float coefSkill_1;
-    private bool triggerSkill_1;
+    private float mSkillDamage;
+    private float mCoefSkill_1;
+    private bool mbTriggerSkill_1;
 
-    
+
 
     protected override void OnUpdate(float elapsed, float realElapsed)
     {
-        if (Data == null || IsHiding) return;
-        if (!LunaCombat.IsInCombat(this)) { base.OnUpdate(elapsed, realElapsed); return; }
-
-        if (status.unitState.IsLobbyMove == true)
+        if (Data == null || IsHiding)
         {
             return;
         }
 
-        skillDamage = 1380f;
+        if (!LunaCombat.IsInCombat(this))
+        {
+            base.OnUpdate(elapsed, realElapsed);
+            return;
+        }
+
+        if (status.unitState.bIsLobbyMove == true)
+        {
+            return;
+        }
+
+        mSkillDamage = 1380f;
         base.OnUpdate(elapsed, realElapsed);
     }
 
     public override void STAR1()
     {
-        status.unitState.IsTargetingSkill = false;
-        skillDamage = 1380f;
-        coefSkill_1 = 1.0f;
-        triggerSkill_1 = false;
+        status.unitState.bIsTargetingSkill = false;
+        mSkillDamage = 1380f;
+        mCoefSkill_1 = 1.0f;
+        mbTriggerSkill_1 = false;
     }
 
     public override void STAR3()
@@ -44,14 +52,14 @@ public class Pring : HeroUnitLogic
         status.HpAfterReady();
     }
 
-    public override void STAR5() 
+    public override void STAR5()
     {
         STAR3();
 
-        coefSkill_1 = 4.0f;
+        mCoefSkill_1 = 4.0f;
     }
 
-    public override void ULT1() 
+    public override void ULT1()
     {
         STAR5();
 
@@ -62,7 +70,7 @@ public class Pring : HeroUnitLogic
     {
         ULT1();
 
-        triggerSkill_1 = true;
+        mbTriggerSkill_1 = true;
     }
 
     public override void Skill()
@@ -70,14 +78,14 @@ public class Pring : HeroUnitLogic
         status.PlayOneSound(skillSound);
 
         float healingRange = 7.0f;
-        if (triggerSkill_1 == true && Defined.CanProbability(20))
+        if (mbTriggerSkill_1 == true && Defined.CanProbability(20))
         {
             IdentifyFunc.PickingUnits((unit) =>
             {
                 if (IdentifyFunc.IsInDistance(gameObject, unit, healingRange))
                 {
-                    Defined.EffectCreate(skillEffect, unit, Defined.eEffectPosition.TARGET, true);
-                    UnitLogic.From(unit).Heal(skillDamage * coefSkill_1);
+                    Defined.EffectCreate(skillEffect, unit, Defined.EEffectPosition.TARGET, true);
+                    UnitLogic.From(unit).Heal(mSkillDamage * mCoefSkill_1);
                 }
             }, IdentifyFunc.IsAlly, IdentifyFunc.IsHero);
         }
@@ -87,8 +95,8 @@ public class Pring : HeroUnitLogic
             {
                 if (IdentifyFunc.IsInDistance(gameObject, unit, healingRange))
                 {
-                    Defined.EffectCreate(skillEffect, unit,Defined.eEffectPosition.TARGET, true);
-                    UnitLogic.From(unit).Heal(skillDamage * coefSkill_1);
+                    Defined.EffectCreate(skillEffect, unit, Defined.EEffectPosition.TARGET, true);
+                    UnitLogic.From(unit).Heal(mSkillDamage * mCoefSkill_1);
                 }
             }, IdentifyFunc.IsAlly, IdentifyFunc.IsNotTower, unit => IdentifyFunc.IsInDistance(gameObject, unit, healingRange) && UnitLogic.From(unit).stat.Hp < UnitLogic.From(unit).HealthBarHpPoint);
         }

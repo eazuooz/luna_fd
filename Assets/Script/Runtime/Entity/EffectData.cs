@@ -4,45 +4,66 @@ namespace Luna.Gameplay
 {
     public class EffectData : LunaEntityData
     {
-        public bool FollowOwner;
+        public bool bFollowOwner;
         public Vector3 Offset;
         public string Animation = "normal";
         public float Lifetime = 15f;
-        public bool Loop;
+        public bool bLoop;
         public float ScaleMultiplier = 1f;
-        public static EffectData Create(Vector3 position, int ownerId = 0, bool attach = false, int roundId = 0)
+        public static EffectData Create(Vector3 position, int ownerID = 0, bool bAttach = false, int roundID = 0)
         {
-            var data = Create<EffectData>();
-            data.Position = position; data.OwnerId = ownerId; data.FollowOwner = attach; data.RoundId = roundId;
-            var owner = LunaSpawn.Find<EntityLogicBase>(ownerId);
+            EffectData data = Create<EffectData>();
+            data.Position = position;
+            data.OwnerID = ownerID;
+            data.bFollowOwner = bAttach;
+            data.RoundID = roundID;
+            EntityLogicBase owner = LunaSpawn.FindOrNull<EntityLogicBase>(ownerID);
             if (owner != null)
             {
                 data.Offset = position - owner.CachedTransform.position;
-                if (roundId == 0) data.RoundId = owner.SpawnData.RoundId;
+                if (roundID == 0)
+                {
+                    data.RoundID = owner.SpawnData.RoundID;
+                }
             }
             return data;
         }
         public override void Clear()
         {
-            base.Clear(); FollowOwner = Loop = false; Offset = Vector3.zero;
-            Animation = "normal"; Lifetime = 15f; ScaleMultiplier = 1f;
+            base.Clear();
+            bFollowOwner = bLoop = false;
+            Offset = Vector3.zero;
+            Animation = "normal";
+            Lifetime = 15f;
+            ScaleMultiplier = 1f;
         }
     }
     public sealed class HealthBarData : LunaEntityData
     {
-        public static HealthBarData Create(int ownerId, Vector3 position)
+        public static HealthBarData Create(int ownerID, Vector3 position)
         {
-            var data = Create<HealthBarData>(); data.OwnerId = ownerId; data.Position = position;
-            var owner = LunaSpawn.Find<EntityLogicBase>(ownerId);
-            if (owner != null) data.RoundId = owner.SpawnData.RoundId;
+            HealthBarData data = Create<HealthBarData>();
+            data.OwnerID = ownerID;
+            data.Position = position;
+            EntityLogicBase owner = LunaSpawn.FindOrNull<EntityLogicBase>(ownerID);
+            if (owner != null)
+            {
+                data.RoundID = owner.SpawnData.RoundID;
+            }
+
             return data;
         }
     }
     public sealed class DamageTextData : LunaEntityData
     {
         public float Value;
-        public bool Critical;
-        public bool Recovery;
-        public override void Clear() { base.Clear(); Value = 0f; Critical = Recovery = false; }
+        public bool bCritical;
+        public bool bRecovery;
+        public override void Clear()
+        {
+            base.Clear();
+            Value = 0f;
+            bCritical = bRecovery = false;
+        }
     }
 }

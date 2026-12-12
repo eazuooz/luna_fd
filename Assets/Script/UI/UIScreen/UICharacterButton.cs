@@ -10,44 +10,56 @@ using UnityEngine.UI;
 
 public class UICharacterButton : MonoBehaviour
 {
-    private ObjectData observed;
-    private void OnDestroy() { if (observed != null) observed.Changed -= OnResponse; }
+    private ObjectData mObserved;
+    private void OnDestroy()
+    {
+        if (mObserved != null)
+        {
+            mObserved.Changed -= OnResponse;
+        }
+    }
     public GameObject characterObj;
-    private GameObject characterUI;
-    private GameObject characterBg;
-    private GameObject instCharBg;
-    private GameObject instCharacterUI;
+    private GameObject mCharacterUI;
+    private GameObject mCharacterBg;
+    private GameObject mInstCharBg;
+    private GameObject mInstCharacterUI;
 
-    private GameObject[] starts;
-    private string prefabDir;
+    private GameObject[] mStarts;
+    private string mPrefabDir;
     public GameObject CharacterUI
     {
-        get { return characterUI; }
+        get
+        {
+            return mCharacterUI;
+        }
     }
     public GameObject CharacterBg
     {
-        get { return characterBg; }
+        get
+        {
+            return mCharacterBg;
+        }
     }
 
 
     public void OnResponse(object obj)
     {
-        UpdateStarImgae();
-        UpdateCardCount();
-        UpdateLevelText();
+        updateStarImgae();
+        updateCardCount();
+        updateLevelText();
     }
 
-    public void SetCharacterPrefab(eUnitType type, string name)
+    public void SetCharacterPrefab(EUnitType type, string name)
     {
         switch (type)
         {
-            case eUnitType.Hero:
+            case EUnitType.Hero:
                 {
                     characterObj
                         = Resources.Load<GameObject>("Prefabs/01Heroes/" + name);
                 }
                 break;
-            case eUnitType.Soldier:
+            case EUnitType.Soldier:
                 {
                     characterObj
                         = Resources.Load<GameObject>("Prefabs/02Soldiers/" + name);
@@ -61,14 +73,16 @@ public class UICharacterButton : MonoBehaviour
     public void SetUICharacter(string charName)
     {
         if (characterObj == null)
-            return ;
+        {
+            return;
+        }
 
-        prefabDir = "Prefabs/09UI/UICharcter/";
-        prefabDir += charName + "UI";
-        characterUI =
-            Resources.Load(prefabDir) as GameObject;
+        mPrefabDir = "Prefabs/09UI/UICharcter/";
+        mPrefabDir += charName + "UI";
+        mCharacterUI =
+            Resources.Load(mPrefabDir) as GameObject;
 
-        if (characterUI == null)
+        if (mCharacterUI == null)
         {
             Debug.Log(charName + "prefab is not found\n");
         }
@@ -76,126 +90,142 @@ public class UICharacterButton : MonoBehaviour
 
     public void InstantiateUIObject()
     {
-        if (characterUI == null)
+        if (mCharacterUI == null)
         {
-            Debug.LogWarning("Character UI prefab is not assigned: " + prefabDir);
+            Debug.LogWarning("Character UI prefab is not assigned: " + mPrefabDir);
 
             return;
         }
 
-        instCharacterUI = Instantiate(characterUI, transform.position, Quaternion.identity, transform);
+        mInstCharacterUI = Instantiate(mCharacterUI, transform.position, Quaternion.identity, transform);
 
-        if (instCharacterUI == null)
+        if (mInstCharacterUI == null)
         {
-            Debug.Log(characterUI.name + "is not found\n");
+            Debug.Log(mCharacterUI.name + "is not found\n");
         }
 
-        instCharacterUI.transform.SetParent(gameObject.transform);
-        instCharacterUI.transform.localScale = characterUI.transform.localScale;
-        instCharacterUI.transform.position = gameObject.transform.position;
-        instCharacterUI.transform.localPosition = new Vector2(0.0f, -30.0f);
-        
+        mInstCharacterUI.transform.SetParent(gameObject.transform);
+        mInstCharacterUI.transform.localScale = mCharacterUI.transform.localScale;
+        mInstCharacterUI.transform.position = gameObject.transform.position;
+        mInstCharacterUI.transform.localPosition = new Vector2(0.0f, -30.0f);
+
     }
 
     public void SetBGImageInfo(int fontSize = 20)
     {
-        ObjectData objData = instCharacterUI.GetComponent<UnitView>().Data;
-        if (observed != null) observed.Changed -= OnResponse;
-        observed = LunaDataTable.Instance.UnitTable[objData.engName];
-        observed.Changed += OnResponse;
+        ObjectData objData = mInstCharacterUI.GetComponent<UnitView>().Data;
+        if (mObserved != null)
+        {
+            mObserved.Changed -= OnResponse;
+        }
 
-        prefabDir = "Prefabs/09UI/";
-        prefabDir += "CharacterUIBackground";
+        mObserved = LunaDataTable.Instance.UnitTable[objData.engName];
+        mObserved.Changed += OnResponse;
 
-        characterBg =
-            Resources.Load(prefabDir) as GameObject;
+        mPrefabDir = "Prefabs/09UI/";
+        mPrefabDir += "CharacterUIBackground";
 
-        instCharBg = Instantiate(characterBg);
+        mCharacterBg =
+            Resources.Load(mPrefabDir) as GameObject;
 
-        instCharBg.transform.SetParent(gameObject.transform);
-        instCharBg.transform.localScale = Vector3.one;
-        instCharBg.transform.position = gameObject.transform.position;
+        mInstCharBg = Instantiate(mCharacterBg);
 
-        starts = new GameObject[5];
+        mInstCharBg.transform.SetParent(gameObject.transform);
+        mInstCharBg.transform.localScale = Vector3.one;
+        mInstCharBg.transform.position = gameObject.transform.position;
+
+        mStarts = new GameObject[5];
         for (int i = 0; i < 5; i++)
         {
             GameObject starObj
-                = LunaUIViews.FindChildObject(instCharBg, "StarImage" + i.ToString());
+                = LunaUIViews.FindChildObjectOrNull(mInstCharBg, "StarImage" + i.ToString());
 
-            starts[i] = starObj;
-            starts[i].SetActive(false);
+            mStarts[i] = starObj;
+            mStarts[i].SetActive(false);
         }
 
         if (!LunaUIPresentation.Owned(objData))
         {
-            instCharacterUI.transform.Find("SkeletonGraphic").GetComponent<SkeletonGraphic>().color
+            mInstCharacterUI.transform.Find("SkeletonGraphic").GetComponent<SkeletonGraphic>().color
                 = Color.black;
         }
 
 
-        Transform charTr = instCharBg.transform.Find("NameText");
+        Transform charTr = mInstCharBg.transform.Find("NameText");
         Text charText = charTr.GetComponent<Text>();
         charText.fontSize = fontSize;
-        charText.text = instCharacterUI.GetComponent<UnitView>().Data.UnitName;
-        int characterLevel = characterUI.GetComponent<UnitView>().Data.Level;
+        charText.text = mInstCharacterUI.GetComponent<UnitView>().Data.UnitName;
+        int characterLevel = mCharacterUI.GetComponent<UnitView>().Data.Level;
         charText.text += " LV";
         charText.text += characterLevel.ToString();
-        charText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); charText.fontSize = 16;
-        charText.rectTransform.anchoredPosition = new Vector2(0f, -58f); charText.rectTransform.sizeDelta = new Vector2(150f, 36f);
-        charText.resizeTextForBestFit = true; charText.resizeTextMinSize = 12; charText.resizeTextMaxSize = 16;
+        charText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        charText.fontSize = 16;
+        charText.rectTransform.anchoredPosition = new Vector2(0f, -58f);
+        charText.rectTransform.sizeDelta = new Vector2(150f, 36f);
+        charText.resizeTextForBestFit = true;
+        charText.resizeTextMinSize = 12;
+        charText.resizeTextMaxSize = 16;
         charText.alignment = TextAnchor.MiddleCenter;
 
         Text cardCountText
-            = LunaUIViews.FindComponentByChildObject<Text>(instCharBg, "CardText");
+            = LunaUIViews.FindComponentByChildObject<Text>(mInstCharBg, "CardText");
 
         LunaUIPresentation.CardQuantity(cardCountText, objData.cardCount);
         LunaUIPresentation.Label(transform, "UnitRole", LunaUIPresentation.Role(objData), new Vector2(0f, -80f), new Vector2(150f, 20f), 12, TextAnchor.MiddleCenter);
 
-        int starLength = (int)instCharacterUI.GetComponent<UnitView>().Data.ultState;
+        int starLength = (int)mInstCharacterUI.GetComponent<UnitView>().Data.ultState;
         for (int i = 0; i < starLength; i++)
         {
             if (i > 4)
+            {
                 break;
+            }
 
-            starts[i].SetActive(true);
+            mStarts[i].SetActive(true);
         }
     }
-    public void SetEquipped(bool equipped)
+    public void SetEquipped(bool bEquipped)
     {
-        var label = transform.Find("UnitRole")?.GetComponent<Text>();
-        if (label == null) return;
-        var data = characterUI.GetComponent<UnitView>().Data;
-        label.text = (equipped ? "편성 · " : LunaUIPresentation.Owned(data) ? "보유 · " : "미보유 · ") + (data.AttackRange >= 3f ? "원거리" : "근접");
+        Text label = transform.Find("UnitRole")?.GetComponent<Text>();
+        if (label == null)
+        {
+            return;
+        }
+
+        ObjectData data = mCharacterUI.GetComponent<UnitView>().Data;
+        label.text = (bEquipped ? "편성 · " : LunaUIPresentation.Owned(data) ? "보유 · " : "미보유 · ") + (data.AttackRange >= 3f ? "원거리" : "근접");
     }
-    void UpdateLevelText()
+    void updateLevelText()
     {
-        Transform charTr = instCharBg.transform.Find("NameText");
+        Transform charTr = mInstCharBg.transform.Find("NameText");
 
         Text charText = charTr.GetComponent<Text>();
 
-        charText.text = instCharacterUI.GetComponent<UnitView>().Data.UnitName;
+        charText.text = mInstCharacterUI.GetComponent<UnitView>().Data.UnitName;
         //charText.text = charText.text.Remove(charText.text.Length-2, 2);
         charText.text += " LV";
-        charText.text += characterUI.GetComponent<UnitView>().Data.Level;
+        charText.text += mCharacterUI.GetComponent<UnitView>().Data.Level;
     }
 
-    void UpdateStarImgae()
+    void updateStarImgae()
     {
-        int starLength = (int)instCharacterUI.GetComponent<UnitView>().Data.ultState;
+        int starLength = (int)mInstCharacterUI.GetComponent<UnitView>().Data.ultState;
         for (int i = 0; i < starLength; i++)
         {
             if (i > 4)
+            {
                 break;
+            }
 
-            starts[i].SetActive(true);
+            mStarts[i].SetActive(true);
         }
     }
 
-    void UpdateCardCount()
+    void updateCardCount()
     {
-        Text cardText 
+        Text cardText
             = LunaUIViews.FindComponentByChildObject<Text>(gameObject, "CardText");
 
-        LunaUIPresentation.CardQuantity(cardText, characterUI.GetComponent<UnitView>().Data.cardCount);
+        LunaUIPresentation.CardQuantity(cardText, mCharacterUI.GetComponent<UnitView>().Data.cardCount);
     }
 }

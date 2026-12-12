@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -35,7 +35,7 @@ namespace UnityGameFramework.Editor
                 FsmBase[] fsms = t.GetAllFsms();
                 foreach (FsmBase fsm in fsms)
                 {
-                    DrawFsm(fsm);
+                    drawFsm(fsm);
                 }
             }
 
@@ -46,7 +46,7 @@ namespace UnityGameFramework.Editor
         {
         }
 
-        private void DrawFsm(FsmBase fsm)
+        private void drawFsm(FsmBase fsm)
         {
             EditorGUILayout.LabelField(fsm.FullName, fsm.IsRunning ? Utility.Text.Format("{0}, {1:F1} s", fsm.CurrentStateName, fsm.CurrentStateTime) : (fsm.IsDestroyed ? "Destroyed" : "Not Running"));
         }

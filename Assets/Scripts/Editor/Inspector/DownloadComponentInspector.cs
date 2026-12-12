@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -24,7 +24,7 @@ namespace UnityGameFramework.Editor
         private SerializedProperty mTimeout = null;
         private SerializedProperty mFlushSize = null;
 
-        private HelperInfo<DownloadAgentHelperBase> mDownloadAgentHelperInfo = new HelperInfo<DownloadAgentHelperBase>("DownloadAgent");
+        private readonly HelperInfo<DownloadAgentHelperBase> mDownloadAgentHelperInfo = new HelperInfo<DownloadAgentHelperBase>("DownloadAgent");
 
         public override void OnInspectorGUI()
         {
@@ -70,7 +70,7 @@ namespace UnityGameFramework.Editor
 
             if (EditorApplication.isPlaying && IsPrefabInHierarchy(t.gameObject))
             {
-                EditorGUILayout.LabelField("Paused", t.Paused.ToString());
+                EditorGUILayout.LabelField("Paused", t.IsPaused.ToString());
                 EditorGUILayout.LabelField("Total Agent Count", t.TotalAgentCount.ToString());
                 EditorGUILayout.LabelField("Free Agent Count", t.FreeAgentCount.ToString());
                 EditorGUILayout.LabelField("Working Agent Count", t.WorkingAgentCount.ToString());
@@ -78,12 +78,12 @@ namespace UnityGameFramework.Editor
                 EditorGUILayout.LabelField("Current Speed", t.CurrentSpeed.ToString());
                 EditorGUILayout.BeginVertical("box");
                 {
-                    TaskInfo[] downloadInfos = t.GetAllDownloadInfos();
+                    STaskInfo[] downloadInfos = t.GetAllDownloadInfos();
                     if (downloadInfos.Length > 0)
                     {
-                        foreach (TaskInfo downloadInfo in downloadInfos)
+                        foreach (STaskInfo downloadInfo in downloadInfos)
                         {
-                            DrawDownloadInfo(downloadInfo);
+                            drawDownloadInfo(downloadInfo);
                         }
 
                         if (GUILayout.Button("Export CSV Data"))
@@ -96,9 +96,9 @@ namespace UnityGameFramework.Editor
                                     int index = 0;
                                     string[] data = new string[downloadInfos.Length + 1];
                                     data[index++] = "Download Path,Serial Id,Tag,Priority,Status";
-                                    foreach (TaskInfo downloadInfo in downloadInfos)
+                                    foreach (STaskInfo downloadInfo in downloadInfos)
                                     {
-                                        data[index++] = Utility.Text.Format("{0},{1},{2},{3},{4}", downloadInfo.Description, downloadInfo.SerialId, downloadInfo.Tag ?? string.Empty, downloadInfo.Priority, downloadInfo.Status);
+                                        data[index++] = Utility.Text.Format("{0},{1},{2},{3},{4}", downloadInfo.Description, downloadInfo.SerialID, (downloadInfo.Tag != null ? downloadInfo.Tag : string.Empty), downloadInfo.Priority, downloadInfo.Status);
                                     }
 
                                     File.WriteAllLines(exportFileName, data, Encoding.UTF8);
@@ -128,7 +128,7 @@ namespace UnityGameFramework.Editor
         {
             base.OnCompileComplete();
 
-            RefreshTypeNames();
+            refreshTypeNames();
         }
 
         private void OnEnable()
@@ -140,15 +140,15 @@ namespace UnityGameFramework.Editor
 
             mDownloadAgentHelperInfo.Init(serializedObject);
 
-            RefreshTypeNames();
+            refreshTypeNames();
         }
 
-        private void DrawDownloadInfo(TaskInfo downloadInfo)
+        private void drawDownloadInfo(STaskInfo downloadInfo)
         {
-            EditorGUILayout.LabelField(downloadInfo.Description, Utility.Text.Format("[SerialId]{0} [Tag]{1} [Priority]{2} [Status]{3}", downloadInfo.SerialId, downloadInfo.Tag ?? "<None>", downloadInfo.Priority, downloadInfo.Status));
+            EditorGUILayout.LabelField(downloadInfo.Description, Utility.Text.Format("[SerialId]{0} [Tag]{1} [Priority]{2} [Status]{3}", downloadInfo.SerialID, (downloadInfo.Tag != null ? downloadInfo.Tag : "<None>"), downloadInfo.Priority, downloadInfo.Status));
         }
 
-        private void RefreshTypeNames()
+        private void refreshTypeNames()
         {
             mDownloadAgentHelperInfo.Refresh();
             serializedObject.ApplyModifiedProperties();

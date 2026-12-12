@@ -6,135 +6,172 @@ using UnityEngine;
 
 public sealed partial class LunaNativeValidation
 {
-    private IEnumerator GearOrderContracts()
+    private IEnumerator gearOrderContracts()
     {
-        yield return EnsureFixtureLobby();
-        var progression = LunaDataTable.Instance.playerData;
-        var oldSkin = progression.SkinType;
+        yield return ensureFixtureLobby();
+        PlayerData progression = LunaDataTable.Instance.playerData;
+        PlayerData.ELunaSkin oldSkin = progression.SkinType;
         float oldScale = Time.timeScale;
         try
         {
             Time.timeScale = 4f;
-            foreach (var skin in new[] { PlayerData.eLunaSkin.SkullAx, PlayerData.eLunaSkin.Slime })
-            foreach (bool buffFirst in new[] { false, true })
+            foreach (PlayerData.ELunaSkin skin in new[] { PlayerData.ELunaSkin.SkullAx, PlayerData.ELunaSkin.Slime })
             {
-                string label = "equipment-order-" + skin + (buffFirst ? "-buff-before-gear" : "-gear-before-buff");
-                if (!Includes("buffs", label)) continue;
-                BeginCase("buffs", label);
-                int round = NewFixtureRound();
-                try
+                foreach (bool bBuffFirst in new[] { false, true })
                 {
-                    progression.SkinType = skin;
-                    var targetPrefab = Resources.Load<GameObject>("Prefabs/02Soldiers/PorongSword");
-                    var targetData = UnitData.CreateFrom(targetPrefab.GetComponent<UnitView>(), Vector3.zero);
-                    targetData.RoundId = round; targetData.Side = eUnitSide.Allied; targetData.InitialMode = UnitSpawnMode.Staged;
-                    UnitLogic target = null;
-                    yield return ShowFixture<UnitLogic>(targetPrefab, targetData, actor => target = actor);
-                    HoldAutomaticActions(target);
-                    float baselineAttack = target.stat.AttackDamage, baselineInterval = target.stat.AttackSpeed;
-                    if (buffFirst) { target.TakeBeleifWaveMode(5f); target.TakeBerserkMode(5f); }
-
-                    var playerPrefab = LunaSession.Current.Players[(int)skin];
-                    var playerData = UnitData.CreateFrom(playerPrefab.GetComponent<UnitView>(), Vector3.left * 3f);
-                    playerData.RoundId = round; playerData.Side = eUnitSide.Allied; playerData.InitialMode = UnitSpawnMode.Staged;
-                    PlayerLogic player = null;
-                    yield return ShowFixture<PlayerLogic>(playerPrefab, playerData, actor => player = actor);
-                    HoldAutomaticActions(player);
-                    float attackFactor = player.Abilities.Loadout.Equipment.Where(gear => gear.name == "LunaEquipmentSkullSword").Aggregate(1f, (product, gear) => product * (1f + gear.coefficient / 100f));
-                    float speedFactor = player.Abilities.Loadout.Equipment.Where(gear => gear.name == "LunaEquipmentSlimeShield").Aggregate(1f, (product, gear) => product * (1f + gear.coefficient / 100f));
-                    Require(attackFactor > 1f || speedFactor > 1f, "Equipment-order fixture has no actual attack/speed equipment.");
-                    if (!buffFirst) { target.TakeBeleifWaveMode(5f); target.TakeBerserkMode(5f); }
-                    RequireEquipmentStats(target, baselineAttack * 1.15f * attackFactor, baselineInterval / (1.5f * speedFactor), "gear + both timed buffs");
-                    Require(Mathf.Abs(target.coefficient.AttackDamage - 1.15f) < 0.0001f && Mathf.Abs(target.coefficient.AttackSpeed - 1.5f) < 0.0001f,
-                        "Equipment mutated the additive timed-buff coefficients.");
-
-                    int ownerId = player.ID;
-                    if (!buffFirst)
+                    string label = "equipment-order-" + skin + (bBuffFirst ? "-buff-before-gear" : "-gear-before-buff");
+                    if (!includes("buffs", label))
                     {
-                        player.stat.Hp = 0f; player.BeginDeath();
-                        RequireEquipmentStats(target, baselineAttack * 1.15f, baselineInterval / 1.5f, "owner death with both buffs still active");
-                        Require(target.IsBerserk, "Owner death cancelled an independently owned recipient buff.");
+                        continue;
                     }
-                    yield return Until(() => !target.IsBerserk && Mathf.Abs(target.coefficient.AttackDamage - 1f) < 0.0001f, "Natural equipment-overlap buff expiry", 8f);
-                    RequireEquipmentStats(target, baselineAttack * (buffFirst ? attackFactor : 1f), baselineInterval / (buffFirst ? speedFactor : 1f), "natural buff expiry");
-                    if (buffFirst)
-                    {
-                        player.stat.Hp = 0f; player.BeginDeath();
-                        RequireEquipmentStats(target, baselineAttack, baselineInterval, "owner death after natural buff expiry");
-                    }
-                    yield return Until(() => LunaSpawn.Find<PlayerLogic>(ownerId) == null, "Equipment source native death retirement");
 
-                    // Interrupt a new modifier on a real source identity and verify the pooled target cannot inherit it.
-                    var nextPlayerData = UnitData.CreateFrom(playerPrefab.GetComponent<UnitView>(), Vector3.left * 3f);
-                    nextPlayerData.RoundId = round; nextPlayerData.Side = eUnitSide.Allied; nextPlayerData.InitialMode = UnitSpawnMode.Staged;
-                    yield return ShowFixture<PlayerLogic>(playerPrefab, nextPlayerData, actor => player = actor);
-                    RequireEquipmentStats(target, baselineAttack * attackFactor, baselineInterval / speedFactor, "new owner identity reapplies once");
-                    int oldTargetId = target.ID;
-                    target.SafeHide(); yield return null;
-                    var freshData = UnitData.CreateFrom(targetPrefab.GetComponent<UnitView>(), Vector3.zero);
-                    freshData.RoundId = round; freshData.Side = eUnitSide.Allied; freshData.InitialMode = UnitSpawnMode.Staged;
-                    yield return ShowFixture<UnitLogic>(targetPrefab, freshData, actor => target = actor);
-                    Require(target.ID != oldTargetId && LunaSpawn.Find<UnitLogic>(oldTargetId) == null, "Retired equipment target identity still resolves.");
-                    RequireEquipmentStats(target, baselineAttack, baselineInterval, "new staged target has no retired-life equipment");
-                    current.observations.Add("Attack factor=" + attackFactor + "; speed factor=" + speedFactor + "; additive buffs restored exactly across source death and target reuse.");
-                    EndCase("Actual player gear and native recipient buffs are order-independent, source-owned, and removed exactly once without coefficient residue.");
+                    beginCase("buffs", label);
+                    int round = newFixtureRound();
+                    try
+                    {
+                        progression.SkinType = skin;
+                        GameObject targetPrefab = Resources.Load<GameObject>("Prefabs/02Soldiers/PorongSword");
+                        UnitData targetData = UnitData.CreateFrom(targetPrefab.GetComponent<UnitView>(), Vector3.zero);
+                        targetData.RoundID = round;
+                        targetData.Side = EUnitSide.Allied;
+                        targetData.InitialMode = EUnitSpawnMode.Staged;
+                        UnitLogic target = null;
+                        yield return showFixture<UnitLogic>(targetPrefab, targetData, actor => target = actor);
+                        holdAutomaticActions(target);
+                        float baselineAttack = target.stat.AttackDamage;
+                        float baselineInterval = target.stat.AttackSpeed;
+                        if (bBuffFirst)
+                        {
+                            target.TakeBeleifWaveMode(5f);
+                            target.TakeBerserkMode(5f);
+                        }
+
+                        GameObject playerPrefab = LunaSession.Current.Players[(int)skin];
+                        UnitData playerData = UnitData.CreateFrom(playerPrefab.GetComponent<UnitView>(), Vector3.left * 3f);
+                        playerData.RoundID = round;
+                        playerData.Side = EUnitSide.Allied;
+                        playerData.InitialMode = EUnitSpawnMode.Staged;
+                        PlayerLogic player = null;
+                        yield return showFixture<PlayerLogic>(playerPrefab, playerData, actor => player = actor);
+                        holdAutomaticActions(player);
+                        float attackFactor = player.Abilities.Loadout.Equipment.Where(gear => gear.name == "LunaEquipmentSkullSword").Aggregate(1f, (product, gear) => product * (1f + gear.coefficient / 100f));
+                        float speedFactor = player.Abilities.Loadout.Equipment.Where(gear => gear.name == "LunaEquipmentSlimeShield").Aggregate(1f, (product, gear) => product * (1f + gear.coefficient / 100f));
+                        require(attackFactor > 1f || speedFactor > 1f, "Equipment-order fixture has no actual attack/speed equipment.");
+                        if (!bBuffFirst)
+                        {
+                            target.TakeBeleifWaveMode(5f);
+                            target.TakeBerserkMode(5f);
+                        }
+                        requireEquipmentStats(target, baselineAttack * 1.15f * attackFactor, baselineInterval / (1.5f * speedFactor), "gear + both timed buffs");
+                        require(Mathf.Abs(target.coefficient.AttackDamage - 1.15f) < 0.0001f && Mathf.Abs(target.coefficient.AttackSpeed - 1.5f) < 0.0001f,
+                            "Equipment mutated the additive timed-buff coefficients.");
+
+                        int ownerID = player.ID;
+                        if (!bBuffFirst)
+                        {
+                            player.stat.Hp = 0f;
+                            player.BeginDeath();
+                            requireEquipmentStats(target, baselineAttack * 1.15f, baselineInterval / 1.5f, "owner death with both buffs still active");
+                            require(target.IsBerserk, "Owner death cancelled an independently owned recipient buff.");
+                        }
+                        yield return until(() => !target.IsBerserk && Mathf.Abs(target.coefficient.AttackDamage - 1f) < 0.0001f, "Natural equipment-overlap buff expiry", 8f);
+                        requireEquipmentStats(target, baselineAttack * (bBuffFirst ? attackFactor : 1f), baselineInterval / (bBuffFirst ? speedFactor : 1f), "natural buff expiry");
+                        if (bBuffFirst)
+                        {
+                            player.stat.Hp = 0f;
+                            player.BeginDeath();
+                            requireEquipmentStats(target, baselineAttack, baselineInterval, "owner death after natural buff expiry");
+                        }
+                        yield return until(() => LunaSpawn.FindOrNull<PlayerLogic>(ownerID) == null, "Equipment source native death retirement");
+
+                        // Interrupt a new modifier on a real source identity and verify the pooled target cannot inherit it.
+                        UnitData nextPlayerData = UnitData.CreateFrom(playerPrefab.GetComponent<UnitView>(), Vector3.left * 3f);
+                        nextPlayerData.RoundID = round;
+                        nextPlayerData.Side = EUnitSide.Allied;
+                        nextPlayerData.InitialMode = EUnitSpawnMode.Staged;
+                        yield return showFixture<PlayerLogic>(playerPrefab, nextPlayerData, actor => player = actor);
+                        requireEquipmentStats(target, baselineAttack * attackFactor, baselineInterval / speedFactor, "new owner identity reapplies once");
+                        int oldTargetID = target.ID;
+                        target.SafeHide();
+                        yield return null;
+                        UnitData freshData = UnitData.CreateFrom(targetPrefab.GetComponent<UnitView>(), Vector3.zero);
+                        freshData.RoundID = round;
+                        freshData.Side = EUnitSide.Allied;
+                        freshData.InitialMode = EUnitSpawnMode.Staged;
+                        yield return showFixture<UnitLogic>(targetPrefab, freshData, actor => target = actor);
+                        require(target.ID != oldTargetID && LunaSpawn.FindOrNull<UnitLogic>(oldTargetID) == null, "Retired equipment target identity still resolves.");
+                        requireEquipmentStats(target, baselineAttack, baselineInterval, "new staged target has no retired-life equipment");
+                        mCurrent.observations.Add("Attack factor=" + attackFactor + "; speed factor=" + speedFactor + "; additive buffs restored exactly across source death and target reuse.");
+                        endCase("Actual player gear and native recipient buffs are order-independent, source-owned, and removed exactly once without coefficient residue.");
+                    }
+                    finally { LunaSpawn.CancelRound(round); }
+                    yield return retireFixture(round);
                 }
-                finally { LunaSpawn.CancelRound(round); }
-                yield return RetireFixture(round);
             }
-            yield return DragonEquipmentOrderContract();
+
+            yield return dragonEquipmentOrderContract();
         }
         finally { progression.SkinType = oldSkin; Time.timeScale = oldScale; }
     }
 
-    private IEnumerator DragonEquipmentOrderContract()
+    private IEnumerator dragonEquipmentOrderContract()
     {
-        const string label = "equipment-order-Dragon-pet";
-        if (!Includes("buffs", label)) yield break;
-        BeginCase("buffs", label);
-        int round = NewFixtureRound();
+        const string LABEL = "equipment-order-Dragon-pet";
+        if (!includes("buffs", LABEL))
+        {
+            yield break;
+        }
+
+        beginCase("buffs", LABEL);
+        int round = newFixtureRound();
         try
         {
-            LunaDataTable.Instance.playerData.SkinType = PlayerData.eLunaSkin.Dragon;
-            var prefab = LunaSession.Current.Players[(int)PlayerData.eLunaSkin.Dragon];
-            var data = UnitData.CreateFrom(prefab.GetComponent<UnitView>(), Vector3.zero);
-            data.RoundId = round; data.Side = eUnitSide.Allied; data.InitialMode = UnitSpawnMode.Staged;
+            LunaDataTable.Instance.playerData.SkinType = PlayerData.ELunaSkin.Dragon;
+            GameObject prefab = LunaSession.Current.Players[(int)PlayerData.ELunaSkin.Dragon];
+            UnitData data = UnitData.CreateFrom(prefab.GetComponent<UnitView>(), Vector3.zero);
+            data.RoundID = round;
+            data.Side = EUnitSide.Allied;
+            data.InitialMode = EUnitSpawnMode.Staged;
             DragonPlayerLogic player = null;
-            yield return ShowFixture<DragonPlayerLogic>(prefab, data, actor => player = actor);
-            yield return Until(() => player.DragonPet != null, "Dragon equipment recipient native show");
-            var pet = player.DragonPet;
-            HoldAutomaticActions(pet);
+            yield return showFixture<DragonPlayerLogic>(prefab, data, actor => player = actor);
+            yield return until(() => player.DragonPet != null, "Dragon equipment recipient native show");
+            UnitLogic pet = player.DragonPet;
+            holdAutomaticActions(pet);
             float baseline = (pet.objectData.AttackDamage + (pet.Level - 1) * pet.objectData.LevelUpAttPoint) * pet.Data.AttackMultiplier;
             float factor = player.Abilities.Loadout.Equipment.Where(gear => gear.name == "LunaEquipmentDragonShield").Aggregate(1f, (product, gear) => product * (1f + gear.coefficient / 100f));
-            Require(baseline > 0f && factor > 1f, "Dragon fixture has no real pet attack or shield multiplier.");
+            require(baseline > 0f && factor > 1f, "Dragon fixture has no real pet attack or shield multiplier.");
             pet.TakeBeleifWaveMode(3f);
-            HoldAutomaticActions(player);
-            yield return Until(() => Mathf.Abs(pet.stat.AttackDamage - baseline * 1.15f * factor) < 0.05f, "Dragon pet gear with pre-existing timed attack buff");
-            Require(Mathf.Abs(pet.coefficient.AttackDamage - 1.15f) < 0.0001f, "Dragon gear changed the pet's timed coefficient.");
-            yield return Until(() => Mathf.Abs(pet.coefficient.AttackDamage - 1f) < 0.0001f, "Dragon pet natural attack-buff expiry");
-            Require(Mathf.Abs(pet.stat.AttackDamage - baseline * factor) < 0.05f, "Dragon pet retained an attack-buff residue.");
-            int petId = pet.ID, ownerId = player.ID;
+            holdAutomaticActions(player);
+            yield return until(() => Mathf.Abs(pet.stat.AttackDamage - baseline * 1.15f * factor) < 0.05f, "Dragon pet gear with pre-existing timed attack buff");
+            require(Mathf.Abs(pet.coefficient.AttackDamage - 1.15f) < 0.0001f, "Dragon gear changed the pet's timed coefficient.");
+            yield return until(() => Mathf.Abs(pet.coefficient.AttackDamage - 1f) < 0.0001f, "Dragon pet natural attack-buff expiry");
+            require(Mathf.Abs(pet.stat.AttackDamage - baseline * factor) < 0.05f, "Dragon pet retained an attack-buff residue.");
+            int petID = pet.ID;
+            int ownerID = player.ID;
             pet.TakeBeleifWaveMode(10f);
-            player.stat.Hp = 0f; player.BeginDeath();
-            yield return Until(() => LunaSpawn.Find<UnitLogic>(petId) == null && LunaSpawn.Find<PlayerLogic>(ownerId) == null, "Dragon owner death retires the buffed pet");
-            var next = UnitData.CreateFrom(prefab.GetComponent<UnitView>(), Vector3.zero);
-            next.RoundId = round; next.Side = eUnitSide.Allied; next.InitialMode = UnitSpawnMode.Staged;
-            yield return ShowFixture<DragonPlayerLogic>(prefab, next, actor => player = actor);
-            HoldAutomaticActions(player);
-            yield return Until(() => player.DragonPet != null, "New dragon pet native show");
-            HoldAutomaticActions(player.DragonPet);
-            yield return Until(() => Mathf.Abs(player.DragonPet.stat.AttackDamage - baseline * factor) < 0.05f, "New dragon pet receives its gear once");
-            Require(player.DragonPet.ID != petId && Mathf.Abs(player.DragonPet.coefficient.AttackDamage - 1f) < 0.0001f, "Dragon pet reused an interrupted buff or previous identity.");
-            current.observations.Add("Pet base ATK=" + baseline + "; shield factor=" + factor + "; natural expiry and owner-death/reuse verified.");
-            EndCase("Dragon-specific and ordinary owner gear share one final modifier without mutating pet buff coefficients.");
+            player.stat.Hp = 0f;
+            player.BeginDeath();
+            yield return until(() => LunaSpawn.FindOrNull<UnitLogic>(petID) == null && LunaSpawn.FindOrNull<PlayerLogic>(ownerID) == null, "Dragon owner death retires the buffed pet");
+            UnitData next = UnitData.CreateFrom(prefab.GetComponent<UnitView>(), Vector3.zero);
+            next.RoundID = round;
+            next.Side = EUnitSide.Allied;
+            next.InitialMode = EUnitSpawnMode.Staged;
+            yield return showFixture<DragonPlayerLogic>(prefab, next, actor => player = actor);
+            holdAutomaticActions(player);
+            yield return until(() => player.DragonPet != null, "New dragon pet native show");
+            holdAutomaticActions(player.DragonPet);
+            yield return until(() => Mathf.Abs(player.DragonPet.stat.AttackDamage - baseline * factor) < 0.05f, "New dragon pet receives its gear once");
+            require(player.DragonPet.ID != petID && Mathf.Abs(player.DragonPet.coefficient.AttackDamage - 1f) < 0.0001f, "Dragon pet reused an interrupted buff or previous identity.");
+            mCurrent.observations.Add("Pet base ATK=" + baseline + "; shield factor=" + factor + "; natural expiry and owner-death/reuse verified.");
+            endCase("Dragon-specific and ordinary owner gear share one final modifier without mutating pet buff coefficients.");
         }
         finally { LunaSpawn.CancelRound(round); }
-        yield return RetireFixture(round);
+        yield return retireFixture(round);
     }
 
-    private static void RequireEquipmentStats(UnitLogic target, float attack, float interval, string phase)
+    private static void requireEquipmentStats(UnitLogic target, float attack, float interval, string phase)
     {
-        Require(Mathf.Abs(target.stat.AttackDamage - attack) < Mathf.Max(0.001f, Mathf.Abs(attack) * 0.00001f) &&
+        require(Mathf.Abs(target.stat.AttackDamage - attack) < Mathf.Max(0.001f, Mathf.Abs(attack) * 0.00001f) &&
             Mathf.Abs(target.stat.AttackSpeed - interval) < Mathf.Max(0.0001f, Mathf.Abs(interval) * 0.00001f),
             "Equipment arithmetic mismatch after " + phase + ": ATK=" + target.stat.AttackDamage + "/" + attack + ", interval=" + target.stat.AttackSpeed + "/" + interval);
     }

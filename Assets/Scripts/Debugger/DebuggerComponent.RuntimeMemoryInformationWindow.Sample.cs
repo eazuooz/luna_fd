@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -18,14 +18,14 @@ namespace UnityGameFramework.Runtime
                 private readonly string mName;
                 private readonly string mType;
                 private readonly long mSize;
-                private bool mHighlight;
+                private bool mbHighlight;
 
                 public Sample(string name, string type, long size)
                 {
                     mName = name;
                     mType = type;
                     mSize = size;
-                    mHighlight = false;
+                    mbHighlight = false;
                 }
 
                 public string Name
@@ -52,15 +52,15 @@ namespace UnityGameFramework.Runtime
                     }
                 }
 
-                public bool Highlight
+                public bool IsHighlighted
                 {
                     get
                     {
-                        return mHighlight;
+                        return mbHighlight;
                     }
                     set
                     {
-                        mHighlight = value;
+                        mbHighlight = value;
                     }
                 }
             }

@@ -14,43 +14,62 @@ namespace Luna.Gameplay
         {
             public LunaEntityData Data;
             public int Round;
-            public bool Cancelled;
+            public bool bCancelled;
             public Action<EntityLogicBase> Shown;
             public Action<string> Failed;
         }
-        private static readonly Dictionary<int, Request> pending = new Dictionary<int, Request>();
+        private static readonly Dictionary<int, Request> mPending = new Dictionary<int, Request>();
         private static readonly Dictionary<GameObject, LunaEntityCatalog.Entry> catalog = new Dictionary<GameObject, LunaEntityCatalog.Entry>();
-        private static EntityComponent entities;
-        private static EventComponent events;
-        private static bool shuttingDown;
-        public static int PendingCount => pending.Count;
+        private static EntityComponent mEntities;
+        private static EventComponent mEvents;
+        private static bool mbShuttingDown;
+        public static int PendingCount => mPending.Count;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Reset()
         {
             // Native module shutdown returns claimed data. Pending loads never handed
             // to an entity must also be returned when entering play without domain reload.
-            foreach (var pair in pending) ReleaseUnclaimed(pair.Key, pair.Value);
-            pending.Clear();
+            foreach (KeyValuePair<int, Request> pair in mPending)
+            {
+                releaseUnclaimed(pair.Key, pair.Value);
+            }
+
+            mPending.Clear();
             catalog.Clear();
-            entities = null;
-            events = null;
-            shuttingDown = false;
+            mEntities = null;
+            mEvents = null;
+            mbShuttingDown = false;
         }
         internal static void BeginShutdown()
         {
-            if (shuttingDown) return;
-            shuttingDown = true;
-            foreach (var request in pending.Values) request.Cancelled = true;
-            if (events != null)
+            if (mbShuttingDown)
             {
-                if (events.Check(ShowEntitySuccessEventArgs.EventId, OnShown)) events.Unsubscribe(ShowEntitySuccessEventArgs.EventId, OnShown);
-                if (events.Check(ShowEntityFailureEventArgs.EventId, OnFailed)) events.Unsubscribe(ShowEntityFailureEventArgs.EventId, OnFailed);
+                return;
             }
-            if (entities != null)
+
+            mbShuttingDown = true;
+            foreach (Request request in mPending.Values)
             {
-                entities.HideAllLoadingEntities();
-                entities.HideAllLoadedEntities();
+                request.bCancelled = true;
+            }
+
+            if (mEvents != null)
+            {
+                if (mEvents.Check(ShowEntitySuccessEventArgs.EVENT_ID, onShown))
+                {
+                    mEvents.Unsubscribe(ShowEntitySuccessEventArgs.EVENT_ID, onShown);
+                }
+
+                if (mEvents.Check(ShowEntityFailureEventArgs.EVENT_ID, onFailed))
+                {
+                    mEvents.Unsubscribe(ShowEntityFailureEventArgs.EVENT_ID, onFailed);
+                }
+            }
+            if (mEntities != null)
+            {
+                mEntities.HideAllLoadingEntities();
+                mEntities.HideAllLoadedEntities();
             }
         }
         // Loading requests were cancelled before this call. Return only unclaimed
@@ -58,143 +77,258 @@ namespace Luna.Gameplay
         // for claimed payloads. Queued completion events no longer dispatch gameplay.
         internal static void FinishShutdown()
         {
-            foreach (var pair in pending) ReleaseUnclaimed(pair.Key, pair.Value);
-            pending.Clear(); catalog.Clear(); entities = null; events = null;
+            foreach (KeyValuePair<int, Request> pair in mPending)
+            {
+                releaseUnclaimed(pair.Key, pair.Value);
+            }
+
+            mPending.Clear();
+            catalog.Clear();
+            mEntities = null;
+            mEvents = null;
         }
         internal static void NotifyHidden(int id)
         {
             // A logic can retire during OnShow, before the queued success event is dispatched.
-            if (!pending.TryGetValue(id, out var request)) return;
-            pending.Remove(id);
-            if (!request.Cancelled)
+            Request request;
+            if (!mPending.TryGetValue(id, out request))
             {
-                try { request.Failed?.Invoke("Entity retired before its spawn completion was observed."); }
+                return;
+            }
+
+            mPending.Remove(id);
+            if (!request.bCancelled)
+            {
+                try
+                {
+                    request.Failed?.Invoke("Entity retired before its spawn completion was observed.");
+                }
                 catch (Exception exception) { Debug.LogException(exception); }
             }
         }
 
         public static void Initialize()
         {
-            if (entities != null) return;
-            shuttingDown = false;
-            entities = GameEntry.GetComponent<EntityComponent>();
-            events = GameEntry.GetComponent<EventComponent>();
-            if (entities == null || events == null) throw new InvalidOperationException("Native Entity/Event components are missing.");
-            var source = Resources.Load<LunaEntityCatalog>("Luna/EntityCatalog");
-            if (source == null) throw new InvalidOperationException("Luna entity catalog is missing.");
+            if (mEntities != null)
+            {
+                return;
+            }
+
+            mbShuttingDown = false;
+            mEntities = GameEntry.GetComponentOrNull<EntityComponent>();
+            mEvents = GameEntry.GetComponentOrNull<EventComponent>();
+            if (mEntities == null || mEvents == null)
+            {
+                throw new InvalidOperationException("Native Entity/Event components are missing.");
+            }
+
+            LunaEntityCatalog source = Resources.Load<LunaEntityCatalog>("Luna/EntityCatalog");
+            if (source == null)
+            {
+                throw new InvalidOperationException("Luna entity catalog is missing.");
+            }
+
             LunaResourcesProvider.Register(source);
             catalog.Clear();
-            foreach (var entry in source.Entries)
+            foreach (LunaEntityCatalog.Entry entry in source.Entries)
             {
                 if (entry.Prefab == null || string.IsNullOrEmpty(entry.Address))
+                {
                     throw new InvalidOperationException("Entity catalog contains an empty asset.");
+                }
+
                 catalog.Add(entry.Prefab, entry);
-                if (!entities.HasEntityGroup(entry.Group)) entities.AddEntityGroup(entry.Group, 60f, 256, 60f, 0);
+                if (!mEntities.HasEntityGroup(entry.Group))
+                {
+                    mEntities.AddEntityGroup(entry.Group, 60f, 256, 60f, 0);
+                }
             }
-            events.Subscribe(ShowEntitySuccessEventArgs.EventId, OnShown);
-            events.Subscribe(ShowEntityFailureEventArgs.EventId, OnFailed);
+            mEvents.Subscribe(ShowEntitySuccessEventArgs.EVENT_ID, onShown);
+            mEvents.Subscribe(ShowEntityFailureEventArgs.EVENT_ID, onFailed);
         }
 
         public static int Show<T>(GameObject prefab, LunaEntityData data, Action<T> shown = null, Action<string> failed = null) where T : EntityLogicBase
         {
-            if (data == null || data.Id <= 0 || data.OwnedByEntity) throw new ArgumentException("Spawn needs newly acquired, fully configured EntityData.");
-            int id = data.Id;
-            if (shuttingDown) { ReferencePool.Release(data); return id; }
-            if (entities == null || prefab == null || !catalog.TryGetValue(prefab, out var entry))
+            if (data == null || data.ID <= 0 || data.bOwnedByEntity)
+            {
+                throw new ArgumentException("Spawn needs newly acquired, fully configured EntityData.");
+            }
+
+            int id = data.ID;
+            if (mbShuttingDown)
+            {
+                ReferencePool.Release(data);
+                return id;
+            }
+            LunaEntityCatalog.Entry entry;
+            if (mEntities == null || prefab == null || !catalog.TryGetValue(prefab, out entry))
             {
                 ReferencePool.Release(data);
                 failed?.Invoke("Entity prefab is not registered: " + (prefab != null ? prefab.name : "null"));
                 return id;
             }
-            Type logicType = Type.GetType(entry.LogicType + ", Assembly-CSharp") ?? Type.GetType(entry.LogicType);
+            Type logicType = (((Type.GetType(entry.LogicType + ", Assembly-CSharp")) is { } coalescedValue1) ? (Type)coalescedValue1 : (Type)(Type.GetType(entry.LogicType)));
             if (logicType == null || !typeof(T).IsAssignableFrom(logicType))
             {
                 ReferencePool.Release(data);
                 throw new InvalidOperationException("Entity catalog logic does not match request: " + entry.LogicType);
             }
-            var request = new Request { Data = data, Round = data.RoundId, Shown = logic => shown?.Invoke((T)logic), Failed = failed };
-            pending.Add(id, request);
-            try { entities.ShowEntity(id, logicType, entry.Address, entry.Group, data); }
+            Request initializedValue = new Request();
+            initializedValue.Data = data;
+            initializedValue.Round = data.RoundID;
+            initializedValue.Shown = logic => shown?.Invoke((T)logic);
+            initializedValue.Failed = failed;
+            Request request = initializedValue;
+            mPending.Add(id, request);
+            try
+            {
+                mEntities.ShowEntity(id, logicType, entry.Address, entry.Group, data);
+            }
             catch
             {
-                pending.Remove(id);
-                ReleaseUnclaimed(id, request);
+                mPending.Remove(id);
+                releaseUnclaimed(id, request);
                 throw;
             }
             return id;
         }
 
-        public static T Find<T>(int id) where T : EntityLogicBase
+        public static T FindOrNull<T>(int id) where T : EntityLogicBase
         {
-            if (id <= 0 || entities == null || !entities.HasEntity(id)) return null;
-            var logic = entities.GetEntity(id).Logic as T;
-            return logic != null && logic.Available && !logic.IsHiding && logic.ID == id ? logic : null;
+            if (id <= 0 || mEntities == null || !mEntities.HasEntity(id))
+            {
+                return null;
+            }
+
+            var logic = mEntities.GetEntityOrNull(id).Logic as T;
+            return logic != null && logic.IsAvailable && !logic.IsHiding && logic.ID == id ? logic : null;
         }
 
         public static void Cancel(int id)
         {
-            if (pending.TryGetValue(id, out var request)) request.Cancelled = true;
+            Request request;
+            if (mPending.TryGetValue(id, out request))
+            {
+                request.bCancelled = true;
+            }
             // Pending resource loads finish normally so their data has one explicit owner on every path.
-            var logic = Find<EntityLogicBase>(id);
-            if (logic != null) logic.SafeHide();
+            EntityLogicBase logic = FindOrNull<EntityLogicBase>(id);
+            if (logic != null)
+            {
+                logic.SafeHide();
+            }
         }
 
-        public static void CancelRound(int roundId)
+        public static void CancelRound(int roundID)
         {
-            foreach (var pair in pending) if (pair.Value.Round == roundId) pair.Value.Cancelled = true;
-            if (entities == null) return;
-            foreach (var entity in entities.GetAllLoadedEntities())
-                if (entity.Logic is EntityLogicBase logic && logic.SpawnData != null && logic.SpawnData.RoundId == roundId)
+            foreach (KeyValuePair<int, Request> pair in mPending)
+            {
+                if (pair.Value.Round == roundID)
+                {
+                    pair.Value.bCancelled = true;
+                }
+            }
+
+            if (mEntities == null)
+            {
+                return;
+            }
+
+            foreach (Entity entity in mEntities.GetAllLoadedEntities())
+            {
+                if (entity.Logic is EntityLogicBase logic && logic.SpawnData != null && logic.SpawnData.RoundID == roundID)
+                {
                     logic.SafeHide();
+                }
+            }
         }
 
         public static void CancelChildren(Transform parent)
         {
-            if (parent == null) return;
-            foreach (var request in pending.Values)
+            if (parent == null)
+            {
+                return;
+            }
+
+            foreach (Request request in mPending.Values)
+            {
                 if (request.Data.Parent != null && (request.Data.Parent == parent || request.Data.Parent.IsChildOf(parent)))
-                    request.Cancelled = true;
+                {
+                    request.bCancelled = true;
+                }
+            }
         }
 
-        private static void OnShown(object sender, GameEventArgs args)
+        private static void onShown(object sender, GameEventArgs args)
         {
             var result = (ShowEntitySuccessEventArgs)args;
-            int id = result.Entity.Id;
-            if (!pending.TryGetValue(id, out var request)) return;
-            pending.Remove(id);
+            int id = result.Entity.ID;
+            Request request;
+            if (!mPending.TryGetValue(id, out request))
+            {
+                return;
+            }
+
+            mPending.Remove(id);
             var logic = result.Entity.Logic as EntityLogicBase;
             if (!string.IsNullOrEmpty(result.Entity.InitializationError))
             {
                 string error = result.Entity.InitializationError;
-                entities.HideEntity(result.Entity);
-                ReleaseUnclaimed(id, request);
-                if (!request.Cancelled) request.Failed?.Invoke(error);
+                mEntities.HideEntity(result.Entity);
+                releaseUnclaimed(id, request);
+                if (!request.bCancelled)
+                {
+                    request.Failed?.Invoke(error);
+                }
+
                 return;
             }
-            if (request.Cancelled || logic == null || logic.ID != id || !logic.Available || logic.IsHiding)
+            if (request.bCancelled || logic == null || logic.ID != id || !logic.IsAvailable || logic.IsHiding)
             {
-                if (logic != null && logic.ID == id) logic.SafeHide();
-                ReleaseUnclaimed(id, request);
+                if (logic != null && logic.ID == id)
+                {
+                    logic.SafeHide();
+                }
+
+                releaseUnclaimed(id, request);
                 return;
             }
-            try { request.Shown?.Invoke(logic); }
+            try
+            {
+                request.Shown?.Invoke(logic);
+            }
             catch { logic.SafeHide(); throw; }
         }
 
-        private static void OnFailed(object sender, GameEventArgs args)
+        private static void onFailed(object sender, GameEventArgs args)
         {
             var result = (ShowEntityFailureEventArgs)args;
-            if (!pending.TryGetValue(result.EntityId, out var request)) return;
-            pending.Remove(result.EntityId);
-            var logic = Find<EntityLogicBase>(result.EntityId);
-            if (logic != null) logic.SafeHide();
-            ReleaseUnclaimed(result.EntityId, request);
-            if (!request.Cancelled) request.Failed?.Invoke(result.ErrorMessage);
+            Request request;
+            if (!mPending.TryGetValue(result.EntityID, out request))
+            {
+                return;
+            }
+
+            mPending.Remove(result.EntityID);
+            EntityLogicBase logic = FindOrNull<EntityLogicBase>(result.EntityID);
+            if (logic != null)
+            {
+                logic.SafeHide();
+            }
+
+            releaseUnclaimed(result.EntityID, request);
+            if (!request.bCancelled)
+            {
+                request.Failed?.Invoke(result.ErrorMessage);
+            }
         }
 
-        private static void ReleaseUnclaimed(int id, Request request)
+        private static void releaseUnclaimed(int id, Request request)
         {
-            if (request.Data.Id == id && !request.Data.OwnedByEntity) ReferencePool.Release(request.Data);
+            if (request.Data.ID == id && !request.Data.bOwnedByEntity)
+            {
+                ReferencePool.Release(request.Data);
+            }
         }
     }
 }

@@ -38,33 +38,39 @@ public class LunaAssetBundle : MonoBehaviour
     public List<AudioClip> ThrowSounds = new List<AudioClip>();
     public List<AudioClip> SwordSounds = new List<AudioClip>();
 
-    public AudioClip RandomArrowSound()
+    public AudioClip RandomArrowSoundOrNull()
     {
         if (ArrowSounds.Count != 0)
         {
             return ArrowSounds[Random.Range(0, ArrowSounds.Count)];
         }
         else
+        {
             return null;
+        }
     }
 
-    public AudioClip RandomThrowSound()
+    public AudioClip RandomThrowSoundOrNull()
     {
         if (ThrowSounds.Count != 0)
         {
             return ThrowSounds[Random.Range(0, ThrowSounds.Count)];
         }
         else
+        {
             return null;
+        }
     }
 
-    public AudioClip RandomSwordSound()
+    public AudioClip RandomSwordSoundOrNull()
     {
         if (SwordSounds.Count != 0)
         {
             return SwordSounds[Random.Range(0, SwordSounds.Count)];
         }
         else
+        {
             return null;
+        }
     }
 }

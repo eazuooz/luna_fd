@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -15,7 +15,7 @@ namespace UnityGameFramework.Runtime
 {
     public sealed class NetworkMissHeartBeatEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(NetworkMissHeartBeatEventArgs).GetHashCode();
+        public static readonly int EVENT_ID = typeof(NetworkMissHeartBeatEventArgs).GetHashCode();
 
         public NetworkMissHeartBeatEventArgs()
         {
@@ -23,11 +23,11 @@ namespace UnityGameFramework.Runtime
             MissCount = 0;
         }
 
-        public override int Id
+        public override int ID
         {
             get
             {
-                return EventId;
+                return EVENT_ID;
             }
         }
 

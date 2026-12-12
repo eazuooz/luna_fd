@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -19,7 +19,7 @@ namespace UnityGameFramework.Runtime
     public class WWWWebRequestAgentHelper : WebRequestAgentHelperBase, IDisposable
     {
         private WWW mWWW = null;
-        private bool mDisposed = false;
+        private bool mbDisposed = false;
 
         private EventHandler<WebRequestAgentHelperCompleteEventArgs> mWebRequestAgentHelperCompleteEventHandler = null;
         private EventHandler<WebRequestAgentHelperErrorEventArgs> mWebRequestAgentHelperErrorEventHandler = null;
@@ -48,7 +48,7 @@ namespace UnityGameFramework.Runtime
             }
         }
 
-        public override void Request(string webRequestUri, object userData)
+        public override void Request(string webRequestURI, object userData)
         {
             if (mWebRequestAgentHelperCompleteEventHandler == null || mWebRequestAgentHelperErrorEventHandler == null)
             {
@@ -59,15 +59,15 @@ namespace UnityGameFramework.Runtime
             WWWFormInfo wwwFormInfo = (WWWFormInfo)userData;
             if (wwwFormInfo.WWWForm == null)
             {
-                mWWW = new WWW(webRequestUri);
+                mWWW = new WWW(webRequestURI);
             }
             else
             {
-                mWWW = new WWW(webRequestUri, wwwFormInfo.WWWForm);
+                mWWW = new WWW(webRequestURI, wwwFormInfo.WWWForm);
             }
         }
 
-        public override void Request(string webRequestUri, byte[] postData, object userData)
+        public override void Request(string webRequestURI, byte[] postData, object userData)
         {
             if (mWebRequestAgentHelperCompleteEventHandler == null || mWebRequestAgentHelperErrorEventHandler == null)
             {
@@ -75,7 +75,7 @@ namespace UnityGameFramework.Runtime
                 return;
             }
 
-            mWWW = new WWW(webRequestUri, postData);
+            mWWW = new WWW(webRequestURI, postData);
         }
 
         public override void Reset()
@@ -93,14 +93,14 @@ namespace UnityGameFramework.Runtime
             GC.SuppressFinalize(this);
         }
 
-        protected virtual void Dispose(bool disposing)
+        protected virtual void Dispose(bool bDisposing)
         {
-            if (mDisposed)
+            if (mbDisposed)
             {
                 return;
             }
 
-            if (disposing)
+            if (bDisposing)
             {
                 if (mWWW != null)
                 {
@@ -109,7 +109,7 @@ namespace UnityGameFramework.Runtime
                 }
             }
 
-            mDisposed = true;
+            mbDisposed = true;
         }
 
         private void Update()

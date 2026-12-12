@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -27,22 +27,22 @@ namespace UnityGameFramework.Runtime
                     DrawItem("Simulate Mouse With Touches", Input.simulateMouseWithTouches.ToString());
                     DrawItem("Multi Touch Enabled", Input.multiTouchEnabled.ToString());
                     DrawItem("Touch Count", Input.touchCount.ToString());
-                    DrawItem("Touches", GetTouchesString(Input.touches));
+                    DrawItem("Touches", getTouchesString(Input.touches));
                 }
                 GUILayout.EndVertical();
             }
 
-            private string GetTouchString(Touch touch)
+            private string getTouchString(Touch touch)
             {
                 return Utility.Text.Format("{0}, {1}, {2}, {3}, {4}", touch.position, touch.deltaPosition, touch.rawPosition, touch.pressure, touch.phase);
             }
 
-            private string GetTouchesString(Touch[] touches)
+            private string getTouchesString(Touch[] touches)
             {
                 string[] touchStrings = new string[touches.Length];
                 for (int i = 0; i < touches.Length; i++)
                 {
-                    touchStrings[i] = GetTouchString(touches[i]);
+                    touchStrings[i] = getTouchString(touches[i]);
                 }
 
                 return string.Join("; ", touchStrings);

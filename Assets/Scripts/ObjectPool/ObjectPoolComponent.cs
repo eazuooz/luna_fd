@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -70,29 +70,29 @@ namespace UnityGameFramework.Runtime
             return mObjectPoolManager.HasObjectPool(condition);
         }
 
-        public IObjectPool<T> GetObjectPool<T>() where T : ObjectBase
+        public IObjectPool<T> GetObjectPoolOrNull<T>() where T : ObjectBase
         {
-            return mObjectPoolManager.GetObjectPool<T>();
+            return mObjectPoolManager.GetObjectPoolOrNull<T>();
         }
 
-        public ObjectPoolBase GetObjectPool(Type objectType)
+        public ObjectPoolBase GetObjectPoolOrNull(Type objectType)
         {
-            return mObjectPoolManager.GetObjectPool(objectType);
+            return mObjectPoolManager.GetObjectPoolOrNull(objectType);
         }
 
-        public IObjectPool<T> GetObjectPool<T>(string name) where T : ObjectBase
+        public IObjectPool<T> GetObjectPoolOrNull<T>(string name) where T : ObjectBase
         {
-            return mObjectPoolManager.GetObjectPool<T>(name);
+            return mObjectPoolManager.GetObjectPoolOrNull<T>(name);
         }
 
-        public ObjectPoolBase GetObjectPool(Type objectType, string name)
+        public ObjectPoolBase GetObjectPoolOrNull(Type objectType, string name)
         {
-            return mObjectPoolManager.GetObjectPool(objectType, name);
+            return mObjectPoolManager.GetObjectPoolOrNull(objectType, name);
         }
 
-        public ObjectPoolBase GetObjectPool(Predicate<ObjectPoolBase> condition)
+        public ObjectPoolBase GetObjectPoolOrNull(Predicate<ObjectPoolBase> condition)
         {
-            return mObjectPoolManager.GetObjectPool(condition);
+            return mObjectPoolManager.GetObjectPoolOrNull(condition);
         }
 
         public ObjectPoolBase[] GetObjectPools(Predicate<ObjectPoolBase> condition)
@@ -115,14 +115,14 @@ namespace UnityGameFramework.Runtime
             mObjectPoolManager.GetAllObjectPools(results);
         }
 
-        public ObjectPoolBase[] GetAllObjectPools(bool sort)
+        public ObjectPoolBase[] GetAllObjectPools(bool bSort)
         {
-            return mObjectPoolManager.GetAllObjectPools(sort);
+            return mObjectPoolManager.GetAllObjectPools(bSort);
         }
 
-        public void GetAllObjectPools(bool sort, List<ObjectPoolBase> results)
+        public void GetAllObjectPools(bool bSort, List<ObjectPoolBase> results)
         {
-            mObjectPoolManager.GetAllObjectPools(sort, results);
+            mObjectPoolManager.GetAllObjectPools(bSort, results);
         }
 
         public IObjectPool<T> CreateSingleSpawnObjectPool<T>() where T : ObjectBase

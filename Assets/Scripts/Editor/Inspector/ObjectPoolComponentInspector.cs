@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -42,7 +42,7 @@ namespace UnityGameFramework.Editor
                 ObjectPoolBase[] objectPools = t.GetAllObjectPools(true);
                 foreach (ObjectPoolBase objectPool in objectPools)
                 {
-                    DrawObjectPool(objectPool);
+                    drawObjectPool(objectPool);
                 }
             }
 
@@ -53,13 +53,13 @@ namespace UnityGameFramework.Editor
         {
         }
 
-        private void DrawObjectPool(ObjectPoolBase objectPool)
+        private void drawObjectPool(ObjectPoolBase objectPool)
         {
-            bool lastState = mOpenedItems.Contains(objectPool.FullName);
-            bool currentState = EditorGUILayout.Foldout(lastState, objectPool.FullName);
-            if (currentState != lastState)
+            bool bLastState = mOpenedItems.Contains(objectPool.FullName);
+            bool bCurrentState = EditorGUILayout.Foldout(bLastState, objectPool.FullName);
+            if (bCurrentState != bLastState)
             {
-                if (currentState)
+                if (bCurrentState)
                 {
                     mOpenedItems.Add(objectPool.FullName);
                 }
@@ -69,7 +69,7 @@ namespace UnityGameFramework.Editor
                 }
             }
 
-            if (currentState)
+            if (bCurrentState)
             {
                 EditorGUILayout.BeginVertical("box");
                 {
@@ -81,13 +81,13 @@ namespace UnityGameFramework.Editor
                     EditorGUILayout.LabelField("Can Release Count", objectPool.CanReleaseCount.ToString());
                     EditorGUILayout.LabelField("Expire Time", objectPool.ExpireTime.ToString());
                     EditorGUILayout.LabelField("Priority", objectPool.Priority.ToString());
-                    ObjectInfo[] objectInfos = objectPool.GetAllObjectInfos();
+                    SObjectInfo[] objectInfos = objectPool.GetAllObjectInfos();
                     if (objectInfos.Length > 0)
                     {
-                        EditorGUILayout.LabelField("Name", objectPool.AllowMultiSpawn ? "Locked\tCount\tFlag\tPriority\tLast Use Time" : "Locked\tIn Use\tFlag\tPriority\tLast Use Time");
-                        foreach (ObjectInfo objectInfo in objectInfos)
+                        EditorGUILayout.LabelField("Name", objectPool.IsMultiSpawnAllowed ? "Locked\tCount\tFlag\tPriority\tLast Use Time" : "Locked\tIn Use\tFlag\tPriority\tLast Use Time");
+                        foreach (SObjectInfo objectInfo in objectInfos)
                         {
-                            EditorGUILayout.LabelField(string.IsNullOrEmpty(objectInfo.Name) ? "<None>" : objectInfo.Name, objectPool.AllowMultiSpawn ? Utility.Text.Format("{0}\t{1}\t{2}\t{3}\t{4:yyyy-MM-dd HH:mm:ss}", objectInfo.Locked, objectInfo.SpawnCount, objectInfo.CustomCanReleaseFlag, objectInfo.Priority, objectInfo.LastUseTime.ToLocalTime()) : Utility.Text.Format("{0}\t{1}\t{2}\t{3}\t{4:yyyy-MM-dd HH:mm:ss}", objectInfo.Locked, objectInfo.IsInUse, objectInfo.CustomCanReleaseFlag, objectInfo.Priority, objectInfo.LastUseTime.ToLocalTime()));
+                            EditorGUILayout.LabelField(string.IsNullOrEmpty(objectInfo.Name) ? "<None>" : objectInfo.Name, objectPool.IsMultiSpawnAllowed ? Utility.Text.Format("{0}\t{1}\t{2}\t{3}\t{4:yyyy-MM-dd HH:mm:ss}", objectInfo.IsLocked, objectInfo.SpawnCount, objectInfo.CanCustomRelease, objectInfo.Priority, objectInfo.LastUseTime.ToLocalTime()) : Utility.Text.Format("{0}\t{1}\t{2}\t{3}\t{4:yyyy-MM-dd HH:mm:ss}", objectInfo.IsLocked, objectInfo.IsInUse, objectInfo.CanCustomRelease, objectInfo.Priority, objectInfo.LastUseTime.ToLocalTime()));
                         }
 
                         if (GUILayout.Button("Release"))
@@ -109,10 +109,10 @@ namespace UnityGameFramework.Editor
                                 {
                                     int index = 0;
                                     string[] data = new string[objectInfos.Length + 1];
-                                    data[index++] = Utility.Text.Format("Name,Locked,{0},Custom Can Release Flag,Priority,Last Use Time", objectPool.AllowMultiSpawn ? "Count" : "In Use");
-                                    foreach (ObjectInfo objectInfo in objectInfos)
+                                    data[index++] = Utility.Text.Format("Name,Locked,{0},Custom Can Release Flag,Priority,Last Use Time", objectPool.IsMultiSpawnAllowed ? "Count" : "In Use");
+                                    foreach (SObjectInfo objectInfo in objectInfos)
                                     {
-                                        data[index++] = objectPool.AllowMultiSpawn ? Utility.Text.Format("{0},{1},{2},{3},{4},{5:yyyy-MM-dd HH:mm:ss}", objectInfo.Name, objectInfo.Locked, objectInfo.SpawnCount, objectInfo.CustomCanReleaseFlag, objectInfo.Priority, objectInfo.LastUseTime.ToLocalTime()) : Utility.Text.Format("{0},{1},{2},{3},{4},{5:yyyy-MM-dd HH:mm:ss}", objectInfo.Name, objectInfo.Locked, objectInfo.IsInUse, objectInfo.CustomCanReleaseFlag, objectInfo.Priority, objectInfo.LastUseTime.ToLocalTime());
+                                        data[index++] = objectPool.IsMultiSpawnAllowed ? Utility.Text.Format("{0},{1},{2},{3},{4},{5:yyyy-MM-dd HH:mm:ss}", objectInfo.Name, objectInfo.IsLocked, objectInfo.SpawnCount, objectInfo.CanCustomRelease, objectInfo.Priority, objectInfo.LastUseTime.ToLocalTime()) : Utility.Text.Format("{0},{1},{2},{3},{4},{5:yyyy-MM-dd HH:mm:ss}", objectInfo.Name, objectInfo.IsLocked, objectInfo.IsInUse, objectInfo.CanCustomRelease, objectInfo.Priority, objectInfo.LastUseTime.ToLocalTime());
                                     }
 
                                     File.WriteAllLines(exportFileName, data, Encoding.UTF8);

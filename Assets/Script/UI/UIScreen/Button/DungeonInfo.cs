@@ -10,7 +10,10 @@ using System;
 public class DungeonInfo : MonoBehaviour
 {
 
-    public int DungeonNumber { get; set; }
+    public int DungeonNumber
+    {
+        get; set;
+    }
     public void OnClickSelectDungeon(int idx)
     {
         string dungeonString = "Dungeon0";
@@ -24,7 +27,7 @@ public class DungeonInfo : MonoBehaviour
         LunaSession.Current.selectDungeon
             = Resources.Load<GameObject>(stageDir);
 
-        LunaUI.Open(UI_TYPE.DUNGEONINFO);
+        LunaUI.Open(EUI_TYPE.DUNGEONINFO);
 
     }
     // Start is called before the first frame update
@@ -33,12 +36,12 @@ public class DungeonInfo : MonoBehaviour
         gameObject.transform.Find("Button").
             GetComponent<Button>().onClick.AddListener(() => OnClickSelectDungeon(DungeonNumber));
 
-        
+
     }
 
     // Update is called once per frame
     void Update()
     {
-        
+
     }
 }

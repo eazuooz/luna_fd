@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -18,7 +18,7 @@ namespace UnityGameFramework.Editor
         private SerializedProperty mEnableLoadDictionaryDependencyAssetEvent = null;
         private SerializedProperty mCachedBytesSize = null;
 
-        private HelperInfo<LocalizationHelperBase> mLocalizationHelperInfo = new HelperInfo<LocalizationHelperBase>("Localization");
+        private readonly HelperInfo<LocalizationHelperBase> mLocalizationHelperInfo = new HelperInfo<LocalizationHelperBase>("Localization");
 
         public override void OnInspectorGUI()
         {
@@ -54,21 +54,21 @@ namespace UnityGameFramework.Editor
         {
             base.OnCompileComplete();
 
-            RefreshTypeNames();
+            refreshTypeNames();
         }
 
         private void OnEnable()
         {
-            mEnableLoadDictionaryUpdateEvent = serializedObject.FindProperty("mEnableLoadDictionaryUpdateEvent");
-            mEnableLoadDictionaryDependencyAssetEvent = serializedObject.FindProperty("mEnableLoadDictionaryDependencyAssetEvent");
+            mEnableLoadDictionaryUpdateEvent = serializedObject.FindProperty("mbEnableLoadDictionaryUpdateEvent");
+            mEnableLoadDictionaryDependencyAssetEvent = serializedObject.FindProperty("mbEnableLoadDictionaryDependencyAssetEvent");
             mCachedBytesSize = serializedObject.FindProperty("mCachedBytesSize");
 
             mLocalizationHelperInfo.Init(serializedObject);
 
-            RefreshTypeNames();
+            refreshTypeNames();
         }
 
-        private void RefreshTypeNames()
+        private void refreshTypeNames()
         {
             mLocalizationHelperInfo.Refresh();
             serializedObject.ApplyModifiedProperties();

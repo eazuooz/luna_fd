@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -14,27 +14,27 @@ namespace UnityGameFramework.Runtime
 {
     public sealed class OpenUIFormFailureEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(OpenUIFormFailureEventArgs).GetHashCode();
+        public static readonly int EVENT_ID = typeof(OpenUIFormFailureEventArgs).GetHashCode();
 
         public OpenUIFormFailureEventArgs()
         {
-            SerialId = 0;
+            SerialID = 0;
             UIFormAssetName = null;
             UIGroupName = null;
-            PauseCoveredUIForm = false;
+            ShouldPauseCoveredUIForm = false;
             ErrorMessage = null;
             UserData = null;
         }
 
-        public override int Id
+        public override int ID
         {
             get
             {
-                return EventId;
+                return EVENT_ID;
             }
         }
 
-        public int SerialId
+        public int SerialID
         {
             get;
             private set;
@@ -52,7 +52,7 @@ namespace UnityGameFramework.Runtime
             private set;
         }
 
-        public bool PauseCoveredUIForm
+        public bool ShouldPauseCoveredUIForm
         {
             get;
             private set;
@@ -73,10 +73,10 @@ namespace UnityGameFramework.Runtime
         public static OpenUIFormFailureEventArgs Create(GameFramework.UI.OpenUIFormFailureEventArgs e)
         {
             OpenUIFormFailureEventArgs openUIFormFailureEventArgs = ReferencePool.Acquire<OpenUIFormFailureEventArgs>();
-            openUIFormFailureEventArgs.SerialId = e.SerialId;
+            openUIFormFailureEventArgs.SerialID = e.SerialID;
             openUIFormFailureEventArgs.UIFormAssetName = e.UIFormAssetName;
             openUIFormFailureEventArgs.UIGroupName = e.UIGroupName;
-            openUIFormFailureEventArgs.PauseCoveredUIForm = e.PauseCoveredUIForm;
+            openUIFormFailureEventArgs.ShouldPauseCoveredUIForm = e.ShouldPauseCoveredUIForm;
             openUIFormFailureEventArgs.ErrorMessage = e.ErrorMessage;
             openUIFormFailureEventArgs.UserData = e.UserData;
             return openUIFormFailureEventArgs;
@@ -84,10 +84,10 @@ namespace UnityGameFramework.Runtime
 
         public override void Clear()
         {
-            SerialId = 0;
+            SerialID = 0;
             UIFormAssetName = null;
             UIGroupName = null;
-            PauseCoveredUIForm = false;
+            ShouldPauseCoveredUIForm = false;
             ErrorMessage = null;
             UserData = null;
         }

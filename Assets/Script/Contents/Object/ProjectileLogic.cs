@@ -6,36 +6,50 @@ namespace Luna.Gameplay
     /// <summary>Native projectile lifecycle. No caller patches fields after asynchronous Show.</summary>
     public class ProjectileLogic : EntityLogicBase
     {
-        public ProjectileData Data { get; private set; }
-        protected float FlightAge { get; private set; }
-        private float speed;
-        private bool impacted;
-        private Transform sprite;
+        public ProjectileData Data
+        {
+            get; private set;
+        }
+        protected float FlightAge
+        {
+            get; private set;
+        }
+        private float mSpeed;
+        private bool mbImpacted;
+        private Transform mSprite;
 
         protected override void OnInit(object userData)
         {
             base.OnInit(userData);
-            sprite = transform.Find("Sprite");
+            mSprite = transform.Find("Sprite");
         }
 
         protected override void OnShow(object userData)
         {
             base.OnShow(userData);
-            Data = userData as ProjectileData ?? throw new ArgumentException("ProjectileLogic requires ProjectileData.");
+            Data = (((userData as ProjectileData) is { } coalescedValue1) ? (ProjectileData)coalescedValue1 : throw new ArgumentException("ProjectileLogic requires ProjectileData."));
             FlightAge = 0f;
-            speed = Data.Speed;
-            impacted = false;
+            mSpeed = Data.Speed;
+            mbImpacted = false;
         }
 
         protected override void OnUpdate(float elapsedSeconds, float realElapsedSeconds)
         {
             base.OnUpdate(elapsedSeconds, realElapsedSeconds);
-            if (IsHiding || Data == null) return;
+            if (IsHiding || Data == null)
+            {
+                return;
+            }
+
             FlightAge += elapsedSeconds;
-            UnitLogic target = UnitLogic.Find(Data.TargetId);
-            UnitLogic attacker = UnitLogic.Find(Data.AttackerId);
+            UnitLogic target = UnitLogic.FindOrNull(Data.TargetID);
+            UnitLogic attacker = UnitLogic.FindOrNull(Data.AttackerID);
             // An ID names one entity life. A reused GameObject cannot become this shot's target or shooter.
-            if (FlightAge >= Data.Lifetime || !Living(target) || !Living(attacker)) { SafeHide(); return; }
+            if (FlightAge >= Data.Lifetime || !living(target) || !living(attacker))
+            {
+                SafeHide();
+                return;
+            }
             UpdateFlight(target, elapsedSeconds);
         }
 
@@ -43,45 +57,72 @@ namespace Luna.Gameplay
         {
             Vector3 destination = target.ProjecttileArrivalLocation != null ? target.ProjecttileArrivalLocation.transform.position : target.transform.position;
             Vector3 before = transform.position;
-            if (Vector3.Distance(before, destination) <= 0.2f) { Impact(target); return; }
-            speed = Mathf.Max(1f, speed - 2f * elapsedSeconds);
+            if (Vector3.Distance(before, destination) <= 0.2f)
+            {
+                Impact(target);
+                return;
+            }
+            mSpeed = Mathf.Max(1f, mSpeed - 2f * elapsedSeconds);
             Vector3 aim = destination;
-            if (Data.Kind == ProjectileKind.Arrow) aim.y += Mathf.Abs(destination.x - before.x);
-            Vector3 step = Vector3.MoveTowards(before, aim, speed * elapsedSeconds);
+            if (Data.Kind == EProjectileKind.Arrow)
+            {
+                aim.y += Mathf.Abs(destination.x - before.x);
+            }
+
+            Vector3 step = Vector3.MoveTowards(before, aim, mSpeed * elapsedSeconds);
             transform.position = step;
             Vector3 direction = step - before;
             if (direction.sqrMagnitude > 0.000001f)
             {
                 float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-                if (Data.Kind == ProjectileKind.Arrow) transform.rotation = Quaternion.Euler(0, 0, angle);
-                else if (sprite != null) sprite.rotation = Quaternion.Euler(0, 0, angle + 90f);
+                if (Data.Kind == EProjectileKind.Arrow)
+                {
+                    transform.rotation = Quaternion.Euler(0, 0, angle);
+                }
+                else if (mSprite != null)
+                {
+                    mSprite.rotation = Quaternion.Euler(0, 0, angle + 90f);
+                }
             }
-            if (Vector3.Distance(step, destination) <= 0.2f) Impact(target);
+            if (Vector3.Distance(step, destination) <= 0.2f)
+            {
+                Impact(target);
+            }
         }
 
         protected void Impact(UnitLogic target)
         {
-            if (impacted || IsHiding || Data == null) return;
-            impacted = true;
-            UnitLogic attacker = UnitLogic.Find(Data.AttackerId);
-            if (Living(target) && Living(attacker) && target.ID == Data.TargetId)
+            if (mbImpacted || IsHiding || Data == null)
             {
-                if (Data.StunSeconds > 0f) target.TakeStun(Data.StunSeconds);
-                target.Attack(attacker.gameObject, Data.Damage, Data.Critical, Data.Skill);
+                return;
+            }
+
+            mbImpacted = true;
+            UnitLogic attacker = UnitLogic.FindOrNull(Data.AttackerID);
+            if (living(target) && living(attacker) && target.ID == Data.TargetID)
+            {
+                if (Data.StunSeconds > 0f)
+                {
+                    target.TakeStun(Data.StunSeconds);
+                }
+
+                target.AttackRecursive(attacker.gameObject, Data.Damage, Data.bCritical, Data.bSkill);
                 if (Data.HitEffect != null)
-                    LunaSpawn.Show<EffectLogic>(Data.HitEffect, EffectData.Create(transform.position, 0, false, Data.RoundId));
+                {
+                    LunaSpawn.Show<EffectLogic>(Data.HitEffect, EffectData.Create(transform.position, 0, false, Data.RoundID));
+                }
             }
             SafeHide();
         }
 
-        private static bool Living(UnitLogic unit) => unit != null && unit.Available && !unit.IsHiding && unit.stat.Hp > 0f && !unit.unitState.IsDeath;
+        private static bool living(UnitLogic unit) => unit != null && unit.IsAvailable && !unit.IsHiding && unit.stat.Hp > 0f && !unit.unitState.bIsDeath;
 
-        protected override void OnHide(bool isShutdown, object userData)
+        protected override void OnHide(bool bShutdown, object userData)
         {
-            impacted = true;
+            mbImpacted = true;
             Data = null;
-            FlightAge = speed = 0f;
-            base.OnHide(isShutdown, userData);
+            FlightAge = mSpeed = 0f;
+            base.OnHide(bShutdown, userData);
         }
     }
 }

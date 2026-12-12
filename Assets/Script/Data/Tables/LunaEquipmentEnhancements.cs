@@ -10,54 +10,81 @@ namespace Luna.Gameplay
 {
     public sealed class LunaEquipmentEnhancementRow : DataRowBase
     {
-        internal static readonly string[] Header = { "DesignId", "Rank", "StoneCost", "EquipmentSkill", "PartyAttackBonusPoints" };
-        private int designId;
-        public override int Id => designId;
-        public int Rank { get; private set; }
-        public int StoneCost { get; private set; }
-        public string EquipmentSkill { get; private set; }
-        public int PartyAttackBonusPoints { get; private set; }
+        internal static readonly string[] HEADER = { "DesignId", "Rank", "StoneCost", "EquipmentSkill", "PartyAttackBonusPoints" };
+        private int mDesignID;
+        public override int ID => mDesignID;
+        public int Rank
+        {
+            get; private set;
+        }
+        public int StoneCost
+        {
+            get; private set;
+        }
+        public string EquipmentSkill
+        {
+            get; private set;
+        }
+        public int PartyAttackBonusPoints
+        {
+            get; private set;
+        }
 
         public override bool ParseDataRow(string source, object userData)
         {
-            var cells = StageCsv.Cells(source, Header.Length);
-            designId = StageCsv.Positive(cells[0]);
+            string[] cells = StageCsv.Cells(source, HEADER.Length);
+            mDesignID = StageCsv.Positive(cells[0]);
             Rank = StageCsv.Positive(cells[1]);
             StoneCost = StageCsv.Positive(cells[2]);
             EquipmentSkill = cells[3];
             PartyAttackBonusPoints = StageCsv.Positive(cells[4]);
             if (Rank != 1 || string.IsNullOrWhiteSpace(EquipmentSkill) || PartyAttackBonusPoints > 100)
-                throw new InvalidDataException("Invalid equipment enhancement for design " + designId + ".");
+            {
+                throw new InvalidDataException("Invalid equipment enhancement for design " + mDesignID + ".");
+            }
+
             return true;
         }
     }
 
     public static class LunaEquipmentEnhancements
     {
-        public const int StoneId = 1000;
-        private const string TableName = "EquipmentEnhancements";
-        private static IDataTable<LunaEquipmentEnhancementRow> table;
+        public const int STONE_ID = 1000;
+        private const string TABLE_NAME = "EquipmentEnhancements";
+        private static IDataTable<LunaEquipmentEnhancementRow> mTable;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Reset() => table = null;
+        private static void Reset() => mTable = null;
         internal static void ReleaseRuntimeTable() => Reset();
 
         internal static void Initialize(LunaDataTable data)
         {
-            if (table != null) return;
-            var loaded = LunaStageTables.Load<LunaEquipmentEnhancementRow>(TableName, LunaEquipmentEnhancementRow.Header);
+            if (mTable != null)
+            {
+                return;
+            }
+
+            IDataTable<LunaEquipmentEnhancementRow> loaded = LunaStageTables.Load<LunaEquipmentEnhancementRow>(TABLE_NAME, LunaEquipmentEnhancementRow.HEADER);
             try
             {
-                if (!data.itemTable.TryGetValue(StoneId, out var material) || material.type != ItemData.ItemType.MATERIAL || loaded.Count == 0)
-                    throw new InvalidDataException("The equipment enhancement catalogue is incomplete.");
-                foreach (var row in loaded.GetAllDataRows())
+                ItemData material;
+                if (!data.itemTable.TryGetValue(STONE_ID, out material) || material.type != ItemData.EItemType.MATERIAL || loaded.Count == 0)
                 {
-                    if (!data.itemTable.TryGetValue(row.Id, out var item) || !(item is EquipDesignItemData design) ||
-                        !design.equipSkills.Any(part => part != null && part.name == row.EquipmentSkill) ||
-                        !data.skiiTable.TryGetValue(row.EquipmentSkill, out var skill) || skill.type != SkillData.SkillType.Passive)
-                        throw new InvalidDataException("Equipment enhancement references a missing design or passive.");
+                    throw new InvalidDataException("The equipment enhancement catalogue is incomplete.");
                 }
-                table = loaded;
+
+                foreach (LunaEquipmentEnhancementRow row in loaded.GetAllDataRows())
+                {
+                    ItemData item;
+                    SkillData skill;
+                    if (!data.itemTable.TryGetValue(row.ID, out item) || !(item is EquipDesignItemData design) ||
+                        !design.equipSkills.Any(part => part != null && part.name == row.EquipmentSkill) ||
+                        !data.skiiTable.TryGetValue(row.EquipmentSkill, out skill) || skill.type != SkillData.ESkillType.Passive)
+                    {
+                        throw new InvalidDataException("Equipment enhancement references a missing design or passive.");
+                    }
+                }
+                mTable = loaded;
             }
             catch
             {
@@ -66,10 +93,10 @@ namespace Luna.Gameplay
             }
         }
 
-        public static LunaEquipmentEnhancementRow Find(int designId) =>
-            table != null && table.HasDataRow(designId) ? table.GetDataRow(designId) : null;
+        public static LunaEquipmentEnhancementRow Find(int designID) =>
+            mTable != null && mTable.HasDataRow(designID) ? mTable.GetDataRow(designID) : null;
 
-        internal static int RestoreRank(int designId, int savedRank) =>
-            Mathf.Clamp(savedRank, 0, Find(designId)?.Rank ?? 0);
+        internal static int RestoreRank(int designID, int savedRank) =>
+            Mathf.Clamp(savedRank, 0, (((Find(designID)?.Rank) is { } coalescedValue1) ? (int)coalescedValue1 : (int)(0)));
     }
 }

@@ -6,6 +6,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "StageData", menuName = "Scriptable Object Asset/StageData")]
 public class StageData : ScriptableObject
 {
-    public bool isClear = false;
+    [UnityEngine.Serialization.FormerlySerializedAs("isClear")]
+    public bool bCleared = false;
 }
 

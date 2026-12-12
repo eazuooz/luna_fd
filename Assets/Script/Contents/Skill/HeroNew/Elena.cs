@@ -5,38 +5,46 @@ using Luna.Gameplay;
 
 public class Elena : HeroUnitLogic
 {
-    public GameObject skillEffect => View.GetPrefab("skillEffect");
-    public AudioClip skillSound => View.GetSound("skillSound");
-    public GameObject minion => View.GetPrefab("minion");
+    public GameObject skillEffect => View.GetPrefabOrNull("skillEffect");
+    public AudioClip skillSound => View.GetSoundOrNull("skillSound");
+    public GameObject minion => View.GetPrefabOrNull("minion");
 
-    private bool triggerSkill_1;
-    private bool triggerSkill_2;
+    private bool mbTriggerSkill_1;
+    private bool mbTriggerSkill_2;
 
 
-    
+
 
     protected override void OnUpdate(float elapsed, float realElapsed)
     {
-        if (Data == null || IsHiding) return;
-        if (!LunaCombat.IsInCombat(this)) { base.OnUpdate(elapsed, realElapsed); return; }
+        if (Data == null || IsHiding)
+        {
+            return;
+        }
 
-        if (status.unitState.IsLobbyMove == true)
+        if (!LunaCombat.IsInCombat(this))
+        {
+            base.OnUpdate(elapsed, realElapsed);
+            return;
+        }
+
+        if (status.unitState.bIsLobbyMove == true)
         {
             return;
         }
 
 
-        if(skill_In_Action == true && (CountSummons(minion) == 0))
+        if (bSkill_In_Action == true && (CountSummons(minion) == 0))
         {
-            status.unitState.IsSkillActivaion = false;
-            skill_In_Action = false;
+            status.unitState.bIsSkillActivaion = false;
+            bSkill_In_Action = false;
         }
         base.OnUpdate(elapsed, realElapsed);
     }
     public override void STAR1()
     {
-        status.unitState.IsTargetingSkill = false;
-        triggerSkill_1 = triggerSkill_2 = false;
+        status.unitState.bIsTargetingSkill = false;
+        mbTriggerSkill_1 = mbTriggerSkill_2 = false;
     }
 
     public override void STAR3()
@@ -51,7 +59,7 @@ public class Elena : HeroUnitLogic
     {
         STAR3();
 
-        triggerSkill_1 = true;
+        mbTriggerSkill_1 = true;
     }
 
     public override void ULT1()
@@ -64,19 +72,23 @@ public class Elena : HeroUnitLogic
     {
         ULT1();
 
-        triggerSkill_2 = true;
+        mbTriggerSkill_2 = true;
     }
 
     public override void Skill()
     {
-        if (CountSummons(minion) > 0) return;
+        if (CountSummons(minion) > 0)
+        {
+            return;
+        }
+
         PlayOneSound(skillSound);
         SpawnSummon(minion, transform.position + Vector3.left * 0.5f, data =>
         {
-            data.TauntRadius = triggerSkill_1 ? 1.5f : 0f;
-            data.InvincibleSeconds = triggerSkill_2 && Defined.CanProbability(80f) ? 5f : 0f;
+            data.TauntRadius = mbTriggerSkill_1 ? 1.5f : 0f;
+            data.InvincibleSeconds = mbTriggerSkill_2 && Defined.CanProbability(80f) ? 5f : 0f;
         }, skillEffect);
-        skill_In_Action = true;
+        bSkill_In_Action = true;
     }
 
 

@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -15,11 +15,11 @@ namespace UnityGameFramework.Runtime
 {
     public sealed class PlaySoundDependencyAssetEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(PlaySoundDependencyAssetEventArgs).GetHashCode();
+        public static readonly int EVENT_ID = typeof(PlaySoundDependencyAssetEventArgs).GetHashCode();
 
         public PlaySoundDependencyAssetEventArgs()
         {
-            SerialId = 0;
+            SerialID = 0;
             SoundAssetName = null;
             SoundGroupName = null;
             PlaySoundParams = null;
@@ -30,15 +30,15 @@ namespace UnityGameFramework.Runtime
             UserData = null;
         }
 
-        public override int Id
+        public override int ID
         {
             get
             {
-                return EventId;
+                return EVENT_ID;
             }
         }
 
-        public int SerialId
+        public int SerialID
         {
             get;
             private set;
@@ -96,7 +96,7 @@ namespace UnityGameFramework.Runtime
         {
             PlaySoundInfo playSoundInfo = (PlaySoundInfo)e.UserData;
             PlaySoundDependencyAssetEventArgs playSoundDependencyAssetEventArgs = ReferencePool.Acquire<PlaySoundDependencyAssetEventArgs>();
-            playSoundDependencyAssetEventArgs.SerialId = e.SerialId;
+            playSoundDependencyAssetEventArgs.SerialID = e.SerialID;
             playSoundDependencyAssetEventArgs.SoundAssetName = e.SoundAssetName;
             playSoundDependencyAssetEventArgs.SoundGroupName = e.SoundGroupName;
             playSoundDependencyAssetEventArgs.PlaySoundParams = e.PlaySoundParams;
@@ -110,7 +110,7 @@ namespace UnityGameFramework.Runtime
 
         public override void Clear()
         {
-            SerialId = 0;
+            SerialID = 0;
             SoundAssetName = null;
             SoundGroupName = null;
             PlaySoundParams = null;

@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -62,7 +62,7 @@ namespace UnityGameFramework.Runtime
             ProcedureBase[] procedures = new ProcedureBase[mAvailableProcedureTypeNames.Length];
             for (int i = 0; i < mAvailableProcedureTypeNames.Length; i++)
             {
-                Type procedureType = Utility.Assembly.GetType(mAvailableProcedureTypeNames[i]);
+                Type procedureType = Utility.Assembly.GetTypeOrNull(mAvailableProcedureTypeNames[i]);
                 if (procedureType == null)
                 {
                     Log.Error("Can not find procedure type '{0}'.", mAvailableProcedureTypeNames[i]);
@@ -90,7 +90,7 @@ namespace UnityGameFramework.Runtime
 
             mProcedureManager.Initialize(GameFrameworkEntry.GetModule<IFsmManager>(), procedures);
 
-            yield return null; // Also advances in Unity batch mode without a rendered end-of-frame.
+            yield return null; // Also advances in batch mode without a rendered end-of-frame.
 
             mProcedureManager.StartProcedure(mEntranceProcedure.GetType());
         }

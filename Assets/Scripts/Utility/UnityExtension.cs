@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -13,7 +13,7 @@ using UnityEngine;
 
 public static class UnityExtension
 {
-    private static readonly List<Transform> s_CachedTransforms = new List<Transform>();
+    private static readonly List<Transform> mCachedTransforms = new List<Transform>();
 
     public static T GetOrAddComponent<T>(this GameObject gameObject) where T : Component
     {
@@ -44,13 +44,13 @@ public static class UnityExtension
 
     public static void SetLayerRecursively(this GameObject gameObject, int layer)
     {
-        gameObject.GetComponentsInChildren(true, s_CachedTransforms);
-        for (int i = 0; i < s_CachedTransforms.Count; i++)
+        gameObject.GetComponentsInChildren(true, mCachedTransforms);
+        for (int i = 0; i < mCachedTransforms.Count; i++)
         {
-            s_CachedTransforms[i].gameObject.layer = layer;
+            mCachedTransforms[i].gameObject.layer = layer;
         }
 
-        s_CachedTransforms.Clear();
+        mCachedTransforms.Clear();
     }
 
     public static Vector2 ToVector2(this Vector3 vector3)

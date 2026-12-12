@@ -5,7 +5,8 @@ namespace Luna.Gameplay
 {
     public sealed class LunaEntityCatalog : ScriptableObject
     {
-        [Serializable] public sealed class Entry
+        [Serializable]
+        public sealed class Entry
         {
             public GameObject Prefab;
             public string Address;

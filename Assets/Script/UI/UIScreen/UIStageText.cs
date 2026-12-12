@@ -7,64 +7,64 @@ using UnityEngine.UI;
 public class UIStageText : UILuna
 {
 
-	private Image titleImage;
-	private Text titleText;
-	private float time;
+    private Image mTitleImage;
+    private Text mTitleText;
+    private float mTime;
 
-	private GameObject player;
-	
+    private readonly GameObject mPlayer;
 
 
-	protected override void OnOpen(object userData)
+
+    protected override void OnOpen(object userData)
     {
         base.OnOpen(userData);
-		
-
-		titleImage = gameObject.transform.Find("TitleImage").gameObject.GetComponent<Image>();
-		titleText = gameObject.transform.Find("TitleText").gameObject.GetComponent<Text>();
 
 
-		GameObject staegeObj = GameObject.FindGameObjectWithTag("Stage");
-
-		titleText.text 
-			+= "악목의 성 " + LunaSession.Current.CurrentStageLevelString();
-	}
-
-	
-	
-	protected override void OnUpdate(float elapsed, float realElapsed)
-    {
-        base.OnUpdate(elapsed, realElapsed);
-		TitleImageProcess();
+        mTitleImage = gameObject.transform.Find("TitleImage").gameObject.GetComponent<Image>();
+        mTitleText = gameObject.transform.Find("TitleText").gameObject.GetComponent<Text>();
 
 
-	}
+        GameObject staegeObj = GameObject.FindGameObjectWithTag("Stage");
 
-	
-
-	protected override void OnClose(bool isShutdown, object userData)
-    {
-        try
-        { 
-        }
-        finally { base.OnClose(isShutdown, userData); }
+        mTitleText.text
+            += "악목의 성 " + LunaSession.Current.CurrentStageLevelString();
     }
 
-	private void TitleImageProcess()
-	{
-		if (time > 1)
-		{
-			return;
-		}
 
-		time += Time.deltaTime * 0.002f;
 
-		titleImage.color = new Color(titleImage.color.r, titleImage.color.g, titleImage.color.b,
-			titleImage.color.a - time);
+    protected override void OnUpdate(float elapsed, float realElapsed)
+    {
+        base.OnUpdate(elapsed, realElapsed);
+        titleImageProcess();
 
-		titleText.color = new Color(titleText.color.r, titleText.color.g, titleText.color.b,
-			titleText.color.a - time);
-	}
+
+    }
+
+
+
+    protected override void OnClose(bool bShutdown, object userData)
+    {
+        try
+        {
+        }
+        finally { base.OnClose(bShutdown, userData); }
+    }
+
+    private void titleImageProcess()
+    {
+        if (mTime > 1)
+        {
+            return;
+        }
+
+        mTime += Time.deltaTime * 0.002f;
+
+        mTitleImage.color = new Color(mTitleImage.color.r, mTitleImage.color.g, mTitleImage.color.b,
+            mTitleImage.color.a - mTime);
+
+        mTitleText.color = new Color(mTitleText.color.r, mTitleText.color.g, mTitleText.color.b,
+            mTitleText.color.a - mTime);
+    }
 
 
 

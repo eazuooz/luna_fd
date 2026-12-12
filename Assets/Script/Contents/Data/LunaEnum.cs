@@ -2,13 +2,13 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum eHitPriority
+public enum EHitPriority
 {
     VIP = 1,
     NORMAL = 2,
     TOWER = 3,
 }
-public enum eUltState
+public enum EUltState
 {
     STAR1 = 1,
     STAR2 = 2,
@@ -18,13 +18,13 @@ public enum eUltState
     ULT1 = 6,
     ULT2 = 7,
 }
-public enum eUnitSide
+public enum EUnitSide
 {
     Allied,
     Enemy,
     None,
 }
-public enum eUnitType
+public enum EUnitType
 {
     Hero,
     Soldier,
@@ -32,14 +32,14 @@ public enum eUnitType
     Boss,
     TowerAndBoss,
 }
-public enum eUnitAttackType
+public enum EUnitAttackType
 {
     Closed,
     Ranged,
     Special,
 }
 
-public enum eBuffType
+public enum EBuffType
 {
     ATTACK = 0,
     ATKSPEED = 1,

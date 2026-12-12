@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -13,18 +13,18 @@ namespace UnityGameFramework.Editor
 {
     public abstract class GameFrameworkInspector : UnityEditor.Editor
     {
-        private bool mIsCompiling = false;
+        private bool mbIsCompiling = false;
 
         public override void OnInspectorGUI()
         {
-            if (mIsCompiling && !EditorApplication.isCompiling)
+            if (mbIsCompiling && !EditorApplication.isCompiling)
             {
-                mIsCompiling = false;
+                mbIsCompiling = false;
                 OnCompileComplete();
             }
-            else if (!mIsCompiling && EditorApplication.isCompiling)
+            else if (!mbIsCompiling && EditorApplication.isCompiling)
             {
-                mIsCompiling = true;
+                mbIsCompiling = true;
                 OnCompileStart();
             }
         }
@@ -45,15 +45,15 @@ namespace UnityGameFramework.Editor
             PropertyField(property, false);
         }
 
-        internal static void PropertyField(SerializedProperty property, bool includeChildren)
+        internal static void PropertyField(SerializedProperty property, bool bIncludeChildren)
         {
             GUIContent label = new GUIContent(GetDisplayName(property), property.tooltip);
 
             // 자식이 있는 필드는 자식 라벨도 고쳐야 하므로 직접 펼쳐 그린다.
-            bool isComposite = property.propertyType == SerializedPropertyType.Generic && property.hasVisibleChildren;
-            if (!includeChildren || !isComposite)
+            bool bComposite = property.propertyType == SerializedPropertyType.Generic && property.hasVisibleChildren;
+            if (!bIncludeChildren || !bComposite)
             {
-                EditorGUILayout.PropertyField(property, label, includeChildren);
+                EditorGUILayout.PropertyField(property, label, bIncludeChildren);
                 return;
             }
 
@@ -66,11 +66,11 @@ namespace UnityGameFramework.Editor
             EditorGUI.indentLevel++;
             if (property.isArray)
             {
-                DrawArrayElements(property);
+                drawArrayElements(property);
             }
             else
             {
-                DrawChildren(property);
+                drawChildren(property);
             }
 
             EditorGUI.indentLevel--;
@@ -78,19 +78,19 @@ namespace UnityGameFramework.Editor
 
         internal static string GetDisplayName(SerializedProperty property)
         {
-            const string UnstrippedPrefix = "M ";
+            const string UNSTRIPPED_PREFIX = "M ";
 
             string name = property.name;
             string displayName = property.displayName;
-            bool hasMemberPrefix = name.Length > 1 && name[0] == 'm' && char.IsUpper(name[1]);
-            if (!hasMemberPrefix)
+            bool bHasMemberPrefix = name.Length > 1 && name[0] == 'm' && char.IsUpper(name[1]);
+            if (!bHasMemberPrefix)
             {
                 return displayName;
             }
 
-            if (displayName.StartsWith(UnstrippedPrefix))
+            if (displayName.StartsWith(UNSTRIPPED_PREFIX))
             {
-                return displayName.Substring(UnstrippedPrefix.Length);
+                return displayName.Substring(UNSTRIPPED_PREFIX.Length);
             }
 
             // 약어로 시작하는 필드(mUIGroups)는 Unity 가 접두어를 약어에 붙여 "MUI Groups" 로 만든다.
@@ -98,21 +98,21 @@ namespace UnityGameFramework.Editor
             return ObjectNames.NicifyVariableName(name.Substring(1));
         }
 
-        private static void DrawChildren(SerializedProperty property)
+        private static void drawChildren(SerializedProperty property)
         {
             SerializedProperty child = property.Copy();
             SerializedProperty end = property.GetEndProperty();
-            bool enterChildren = true;
-            while (child.NextVisible(enterChildren) && !SerializedProperty.EqualContents(child, end))
+            bool bEnterChildren = true;
+            while (child.NextVisible(bEnterChildren) && !SerializedProperty.EqualContents(child, end))
             {
-                enterChildren = false;
+                bEnterChildren = false;
                 PropertyField(child, true);
             }
         }
 
-        private static void DrawArrayElements(SerializedProperty property)
+        private static void drawArrayElements(SerializedProperty property)
         {
-            const float RemoveButtonWidth = 22f;
+            const float REMOVE_BUTTON_WIDTH = 22f;
 
             int size = EditorGUILayout.DelayedIntField("Size", property.arraySize);
             if (size >= 0 && size != property.arraySize)
@@ -122,7 +122,7 @@ namespace UnityGameFramework.Editor
 
             for (int i = 0; i < property.arraySize; i++)
             {
-                bool removed = false;
+                bool bRemoved = false;
 
                 EditorGUILayout.BeginHorizontal();
                 {
@@ -132,11 +132,11 @@ namespace UnityGameFramework.Editor
                     }
                     EditorGUILayout.EndVertical();
 
-                    removed = GUILayout.Button("-", GUILayout.Width(RemoveButtonWidth));
+                    bRemoved = GUILayout.Button("-", GUILayout.Width(REMOVE_BUTTON_WIDTH));
                 }
                 EditorGUILayout.EndHorizontal();
 
-                if (removed)
+                if (bRemoved)
                 {
                     property.DeleteArrayElementAtIndex(i);
                     break;

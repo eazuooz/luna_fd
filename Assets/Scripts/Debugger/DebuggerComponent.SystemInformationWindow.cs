@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -35,7 +35,7 @@ namespace UnityGameFramework.Runtime
                     DrawItem("Operating System", SystemInfo.operatingSystem);
 #if UNITY_5_6_OR_NEWER
                     DrawItem("Battery Status", SystemInfo.batteryStatus.ToString());
-                    DrawItem("Battery Level", GetBatteryLevelString(SystemInfo.batteryLevel));
+                    DrawItem("Battery Level", getBatteryLevelString(SystemInfo.batteryLevel));
 #endif
 #if UNITY_5_4_OR_NEWER
                     DrawItem("Supports Audio", SystemInfo.supportsAudio.ToString());
@@ -50,7 +50,7 @@ namespace UnityGameFramework.Runtime
                 GUILayout.EndVertical();
             }
 
-            private string GetBatteryLevelString(float batteryLevel)
+            private string getBatteryLevelString(float batteryLevel)
             {
                 if (batteryLevel < 0f)
                 {

@@ -87,8 +87,8 @@ public static class LunaLinkerValidation
         }
         RequireType(core.GetType("GameFramework.ObjectPool.ObjectPoolManager+ObjectPool`1", false));
         RequireType(core.GetType("GameFramework.DataTable.DataTableManager+DataTable`1", false));
-        RequireFields(typeof(ObjectData), LunaUnitBalanceRow.BalanceFields);
-        RequireFields(typeof(SkillData), LunaSkillBalanceRow.BalanceFields);
+        RequireFields(typeof(ObjectData), LunaUnitBalanceRow.BALANCE_FIELDS);
+        RequireFields(typeof(SkillData), LunaSkillBalanceRow.BALANCE_FIELDS);
         checks.Add("Linker roots resolve and cover " + catalog.Entries.Select(row => row.LogicType).Distinct().Count() +
             " catalog types, " + procedures + " procedures, " + helpers + " configured helpers, " + modules +
             " Core modules, both reflected generic implementations and all CSV-reflected fields; this is an authoring check, not an IL2CPP runtime test.");

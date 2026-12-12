@@ -9,31 +9,32 @@ using UnityEngine.SceneManagement;
 public class UIPopup : UILuna
 {
 
-    private GameObject mainTextObj;
+    private GameObject mMainTextObj;
     public string mainText;
     protected override void OnOpen(object userData)
     {
         base.OnOpen(userData);
-        
-        
+
+
     }
 
-    
 
-    
+
+
 
     protected override void OnUpdate(float elapsed, float realElapsed)
     {
-        base.OnUpdate(elapsed, realElapsed); }
+        base.OnUpdate(elapsed, realElapsed);
+    }
 
-    
 
-    protected override void OnClose(bool isShutdown, object userData)
+
+    protected override void OnClose(bool bShutdown, object userData)
     {
         try
-        { 
+        {
         }
-        finally { base.OnClose(isShutdown, userData); }
+        finally { base.OnClose(bShutdown, userData); }
     }
 
     public void PushPopupUI()
@@ -48,7 +49,7 @@ public class UIPopup : UILuna
 
     public void SetMainText(string str)
     {
-        mainTextObj = transform.Find("Image").Find("MainText").gameObject;
-        mainTextObj.GetComponent<Text>().text = str;
+        mMainTextObj = transform.Find("Image").Find("MainText").gameObject;
+        mMainTextObj.GetComponent<Text>().text = str;
     }
 }

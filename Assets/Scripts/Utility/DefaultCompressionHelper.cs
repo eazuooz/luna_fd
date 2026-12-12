@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -16,8 +16,8 @@ namespace UnityGameFramework.Runtime
 {
     public class DefaultCompressionHelper : Utility.Compression.ICompressionHelper
     {
-        private const int CachedBytesLength = 0x1000;
-        private readonly byte[] mCachedBytes = new byte[CachedBytesLength];
+        private const int CACHED_BYTES_LENGTH = 0x1000;
+        private readonly byte[] mCachedBytes = new byte[CACHED_BYTES_LENGTH];
 
         public bool Compress(byte[] bytes, int offset, int length, Stream compressedStream)
         {
@@ -41,7 +41,7 @@ namespace UnityGameFramework.Runtime
                 GZipOutputStream gZipOutputStream = new GZipOutputStream(compressedStream);
                 gZipOutputStream.Write(bytes, offset, length);
                 gZipOutputStream.Finish();
-                ProcessHeader(compressedStream);
+                processHeader(compressedStream);
                 return true;
             }
             catch
@@ -66,13 +66,13 @@ namespace UnityGameFramework.Runtime
             {
                 GZipOutputStream gZipOutputStream = new GZipOutputStream(compressedStream);
                 int bytesRead = 0;
-                while ((bytesRead = stream.Read(mCachedBytes, 0, CachedBytesLength)) > 0)
+                while ((bytesRead = stream.Read(mCachedBytes, 0, CACHED_BYTES_LENGTH)) > 0)
                 {
                     gZipOutputStream.Write(mCachedBytes, 0, bytesRead);
                 }
 
                 gZipOutputStream.Finish();
-                ProcessHeader(compressedStream);
+                processHeader(compressedStream);
                 return true;
             }
             catch
@@ -81,7 +81,7 @@ namespace UnityGameFramework.Runtime
             }
             finally
             {
-                Array.Clear(mCachedBytes, 0, CachedBytesLength);
+                Array.Clear(mCachedBytes, 0, CACHED_BYTES_LENGTH);
             }
         }
 
@@ -109,7 +109,7 @@ namespace UnityGameFramework.Runtime
                 using (GZipInputStream gZipInputStream = new GZipInputStream(memoryStream))
                 {
                     int bytesRead = 0;
-                    while ((bytesRead = gZipInputStream.Read(mCachedBytes, 0, CachedBytesLength)) > 0)
+                    while ((bytesRead = gZipInputStream.Read(mCachedBytes, 0, CACHED_BYTES_LENGTH)) > 0)
                     {
                         decompressedStream.Write(mCachedBytes, 0, bytesRead);
                     }
@@ -129,7 +129,7 @@ namespace UnityGameFramework.Runtime
                     memoryStream = null;
                 }
 
-                Array.Clear(mCachedBytes, 0, CachedBytesLength);
+                Array.Clear(mCachedBytes, 0, CACHED_BYTES_LENGTH);
             }
         }
 
@@ -149,7 +149,7 @@ namespace UnityGameFramework.Runtime
             {
                 GZipInputStream gZipInputStream = new GZipInputStream(stream);
                 int bytesRead = 0;
-                while ((bytesRead = gZipInputStream.Read(mCachedBytes, 0, CachedBytesLength)) > 0)
+                while ((bytesRead = gZipInputStream.Read(mCachedBytes, 0, CACHED_BYTES_LENGTH)) > 0)
                 {
                     decompressedStream.Write(mCachedBytes, 0, bytesRead);
                 }
@@ -162,11 +162,11 @@ namespace UnityGameFramework.Runtime
             }
             finally
             {
-                Array.Clear(mCachedBytes, 0, CachedBytesLength);
+                Array.Clear(mCachedBytes, 0, CACHED_BYTES_LENGTH);
             }
         }
 
-        private static void ProcessHeader(Stream compressedStream)
+        private static void processHeader(Stream compressedStream)
         {
             if (compressedStream.Length >= 8L)
             {

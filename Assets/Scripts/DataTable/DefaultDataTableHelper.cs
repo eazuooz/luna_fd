@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -18,7 +18,7 @@ namespace UnityGameFramework.Runtime
 {
     public class DefaultDataTableHelper : DataTableHelperBase
     {
-        private static readonly string BytesAssetExtension = ".bytes";
+        private static readonly string BYTES_ASSET_EXTENSION = ".bytes";
 
         private ResourceComponent mResourceComponent = null;
 
@@ -27,7 +27,7 @@ namespace UnityGameFramework.Runtime
             TextAsset dataTableTextAsset = dataTableAsset as TextAsset;
             if (dataTableTextAsset != null)
             {
-                if (dataTableAssetName.EndsWith(BytesAssetExtension, StringComparison.Ordinal))
+                if (dataTableAssetName.EndsWith(BYTES_ASSET_EXTENSION, StringComparison.Ordinal))
                 {
                     return dataTable.ParseData(dataTableTextAsset.bytes, userData);
                 }
@@ -43,7 +43,7 @@ namespace UnityGameFramework.Runtime
 
         public override bool ReadData(DataTableBase dataTable, string dataTableAssetName, byte[] dataTableBytes, int startIndex, int length, object userData)
         {
-            if (dataTableAssetName.EndsWith(BytesAssetExtension, StringComparison.Ordinal))
+            if (dataTableAssetName.EndsWith(BYTES_ASSET_EXTENSION, StringComparison.Ordinal))
             {
                 return dataTable.ParseData(dataTableBytes, startIndex, length, userData);
             }
@@ -59,7 +59,7 @@ namespace UnityGameFramework.Runtime
             {
                 int position = 0;
                 string dataRowString = null;
-                while ((dataRowString = dataTableString.ReadLine(ref position)) != null)
+                while ((dataRowString = dataTableString.ReadLineOrNull(ref position)) != null)
                 {
                     if (dataRowString[0] == '#')
                     {
@@ -120,7 +120,7 @@ namespace UnityGameFramework.Runtime
 
         private void Start()
         {
-            mResourceComponent = GameEntry.GetComponent<ResourceComponent>();
+            mResourceComponent = GameEntry.GetComponentOrNull<ResourceComponent>();
             if (mResourceComponent == null)
             {
                 Log.Fatal("Resource component is invalid.");

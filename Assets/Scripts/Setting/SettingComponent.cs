@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -46,7 +46,7 @@ namespace UnityGameFramework.Runtime
                 return;
             }
 
-            SettingHelperBase settingHelper = Helper.CreateHelper(mSettingHelperTypeName, mCustomSettingHelper);
+            SettingHelperBase settingHelper = Helper.CreateHelperOrNull(mSettingHelperTypeName, mCustomSettingHelper);
             if (settingHelper == null)
             {
                 Log.Error("Can not create setting helper.");
@@ -104,9 +104,9 @@ namespace UnityGameFramework.Runtime
             return mSettingManager.GetBool(settingName);
         }
 
-        public bool GetBool(string settingName, bool defaultValue)
+        public bool GetBool(string settingName, bool bDefaultValue)
         {
-            return mSettingManager.GetBool(settingName, defaultValue);
+            return mSettingManager.GetBool(settingName, bDefaultValue);
         }
 
         public void SetBool(string settingName, bool value)

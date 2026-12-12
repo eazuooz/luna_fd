@@ -1,7 +1,7 @@
-//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+﻿//------------------------------------------------------------
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -16,22 +16,21 @@ namespace UnityGameFramework.Runtime
 {
     public sealed class Entity : MonoBehaviour, IEntity
     {
-        private int mId;
-        // GF recycles on its next update. An adopted UI/scene object may already have
-        // been destroyed natively, but the pool still needs the original managed key.
+        private int mID;
+        // The pool needs the managed key even after Unity destroys the native object.
         private GameObject mHandle;
         private string mEntityAssetName;
         private IEntityGroup mEntityGroup;
         private EntityLogic mEntityLogic;
-        // Expose initialization failures to the game's native spawn completion handler.
-        // The framework catches callbacks below, so a success event alone is insufficient.
+
+        // The native spawn completion handler distinguishes a caught failure from a successful spawn.
         public string InitializationError { get; private set; }
 
-        public int Id
+        public int ID
         {
             get
             {
-                return mId;
+                return mID;
             }
         }
 
@@ -67,13 +66,13 @@ namespace UnityGameFramework.Runtime
             }
         }
 
-        public void OnInit(int entityId, string entityAssetName, IEntityGroup entityGroup, bool isNewInstance, object userData)
+        public void OnInit(int entityID, string entityAssetName, IEntityGroup entityGroup, bool bNewInstance, object userData)
         {
             InitializationError = null;
-            mId = entityId;
+            mID = entityID;
             mHandle = gameObject;
             mEntityAssetName = entityAssetName;
-            if (isNewInstance)
+            if (bNewInstance)
             {
                 mEntityGroup = entityGroup;
             }
@@ -117,7 +116,7 @@ namespace UnityGameFramework.Runtime
             catch (Exception exception)
             {
                 InitializationError = exception.ToString();
-                Log.Error("Entity '[{0}]{1}' OnInit with exception '{2}'.", mId, mEntityAssetName, exception);
+                Log.Error("Entity '[{0}]{1}' OnInit with exception '{2}'.", mID, mEntityAssetName, exception);
             }
         }
 
@@ -125,8 +124,7 @@ namespace UnityGameFramework.Runtime
         {
             try
             {
-                // Native hierarchy destruction already disposed the logic. Complete
-                // deferred pool bookkeeping without accessing a destroyed component.
+                // Unity can destroy the adopted hierarchy before the Core pool returns its managed key.
                 if (mEntityLogic != null)
                 {
                     mEntityLogic.OnRecycle();
@@ -135,15 +133,19 @@ namespace UnityGameFramework.Runtime
             }
             catch (Exception exception)
             {
-                Log.Error("Entity '[{0}]{1}' OnRecycle with exception '{2}'.", mId, mEntityAssetName, exception);
+                Log.Error("Entity '[{0}]{1}' OnRecycle with exception '{2}'.", mID, mEntityAssetName, exception);
             }
 
-            mId = 0;
+            mID = 0;
         }
 
         public void OnShow(object userData)
         {
-            if (!string.IsNullOrEmpty(InitializationError)) return;
+            if (!string.IsNullOrEmpty(InitializationError))
+            {
+                return;
+            }
+
             ShowEntityInfo showEntityInfo = (ShowEntityInfo)userData;
             try
             {
@@ -152,19 +154,19 @@ namespace UnityGameFramework.Runtime
             catch (Exception exception)
             {
                 InitializationError = exception.ToString();
-                Log.Error("Entity '[{0}]{1}' OnShow with exception '{2}'.", mId, mEntityAssetName, exception);
+                Log.Error("Entity '[{0}]{1}' OnShow with exception '{2}'.", mID, mEntityAssetName, exception);
             }
         }
 
-        public void OnHide(bool isShutdown, object userData)
+        public void OnHide(bool bShutdown, object userData)
         {
             try
             {
-                mEntityLogic.OnHide(isShutdown, userData);
+                mEntityLogic.OnHide(bShutdown, userData);
             }
             catch (Exception exception)
             {
-                Log.Error("Entity '[{0}]{1}' OnHide with exception '{2}'.", mId, mEntityAssetName, exception);
+                Log.Error("Entity '[{0}]{1}' OnHide with exception '{2}'.", mID, mEntityAssetName, exception);
             }
         }
 
@@ -177,7 +179,7 @@ namespace UnityGameFramework.Runtime
             }
             catch (Exception exception)
             {
-                Log.Error("Entity '[{0}]{1}' OnAttached with exception '{2}'.", mId, mEntityAssetName, exception);
+                Log.Error("Entity '[{0}]{1}' OnAttached with exception '{2}'.", mID, mEntityAssetName, exception);
             }
         }
 
@@ -189,7 +191,7 @@ namespace UnityGameFramework.Runtime
             }
             catch (Exception exception)
             {
-                Log.Error("Entity '[{0}]{1}' OnDetached with exception '{2}'.", mId, mEntityAssetName, exception);
+                Log.Error("Entity '[{0}]{1}' OnDetached with exception '{2}'.", mID, mEntityAssetName, exception);
             }
         }
 
@@ -202,7 +204,7 @@ namespace UnityGameFramework.Runtime
             }
             catch (Exception exception)
             {
-                Log.Error("Entity '[{0}]{1}' OnAttachTo with exception '{2}'.", mId, mEntityAssetName, exception);
+                Log.Error("Entity '[{0}]{1}' OnAttachTo with exception '{2}'.", mID, mEntityAssetName, exception);
             }
 
             ReferencePool.Release(attachEntityInfo);
@@ -216,7 +218,7 @@ namespace UnityGameFramework.Runtime
             }
             catch (Exception exception)
             {
-                Log.Error("Entity '[{0}]{1}' OnDetachFrom with exception '{2}'.", mId, mEntityAssetName, exception);
+                Log.Error("Entity '[{0}]{1}' OnDetachFrom with exception '{2}'.", mID, mEntityAssetName, exception);
             }
         }
 
@@ -228,7 +230,7 @@ namespace UnityGameFramework.Runtime
             }
             catch (Exception exception)
             {
-                Log.Error("Entity '[{0}]{1}' OnUpdate with exception '{2}'.", mId, mEntityAssetName, exception);
+                Log.Error("Entity '[{0}]{1}' OnUpdate with exception '{2}'.", mID, mEntityAssetName, exception);
             }
         }
     }

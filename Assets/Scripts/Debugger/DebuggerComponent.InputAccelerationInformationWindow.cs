@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -23,22 +23,22 @@ namespace UnityGameFramework.Runtime
                 {
                     DrawItem("Acceleration", Input.acceleration.ToString());
                     DrawItem("Acceleration Event Count", Input.accelerationEventCount.ToString());
-                    DrawItem("Acceleration Events", GetAccelerationEventsString(Input.accelerationEvents));
+                    DrawItem("Acceleration Events", getAccelerationEventsString(Input.accelerationEvents));
                 }
                 GUILayout.EndVertical();
             }
 
-            private string GetAccelerationEventString(AccelerationEvent accelerationEvent)
+            private string getAccelerationEventString(AccelerationEvent accelerationEvent)
             {
                 return Utility.Text.Format("{0}, {1}", accelerationEvent.acceleration, accelerationEvent.deltaTime);
             }
 
-            private string GetAccelerationEventsString(AccelerationEvent[] accelerationEvents)
+            private string getAccelerationEventsString(AccelerationEvent[] accelerationEvents)
             {
                 string[] accelerationEventStrings = new string[accelerationEvents.Length];
                 for (int i = 0; i < accelerationEvents.Length; i++)
                 {
-                    accelerationEventStrings[i] = GetAccelerationEventString(accelerationEvents[i]);
+                    accelerationEventStrings[i] = getAccelerationEventString(accelerationEvents[i]);
                 }
 
                 return string.Join("; ", accelerationEventStrings);

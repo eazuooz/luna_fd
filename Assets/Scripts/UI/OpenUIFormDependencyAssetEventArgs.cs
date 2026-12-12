@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -14,29 +14,29 @@ namespace UnityGameFramework.Runtime
 {
     public sealed class OpenUIFormDependencyAssetEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(OpenUIFormDependencyAssetEventArgs).GetHashCode();
+        public static readonly int EVENT_ID = typeof(OpenUIFormDependencyAssetEventArgs).GetHashCode();
 
         public OpenUIFormDependencyAssetEventArgs()
         {
-            SerialId = 0;
+            SerialID = 0;
             UIFormAssetName = null;
             UIGroupName = null;
-            PauseCoveredUIForm = false;
+            ShouldPauseCoveredUIForm = false;
             DependencyAssetName = null;
             LoadedCount = 0;
             TotalCount = 0;
             UserData = null;
         }
 
-        public override int Id
+        public override int ID
         {
             get
             {
-                return EventId;
+                return EVENT_ID;
             }
         }
 
-        public int SerialId
+        public int SerialID
         {
             get;
             private set;
@@ -54,7 +54,7 @@ namespace UnityGameFramework.Runtime
             private set;
         }
 
-        public bool PauseCoveredUIForm
+        public bool ShouldPauseCoveredUIForm
         {
             get;
             private set;
@@ -87,10 +87,10 @@ namespace UnityGameFramework.Runtime
         public static OpenUIFormDependencyAssetEventArgs Create(GameFramework.UI.OpenUIFormDependencyAssetEventArgs e)
         {
             OpenUIFormDependencyAssetEventArgs openUIFormDependencyAssetEventArgs = ReferencePool.Acquire<OpenUIFormDependencyAssetEventArgs>();
-            openUIFormDependencyAssetEventArgs.SerialId = e.SerialId;
+            openUIFormDependencyAssetEventArgs.SerialID = e.SerialID;
             openUIFormDependencyAssetEventArgs.UIFormAssetName = e.UIFormAssetName;
             openUIFormDependencyAssetEventArgs.UIGroupName = e.UIGroupName;
-            openUIFormDependencyAssetEventArgs.PauseCoveredUIForm = e.PauseCoveredUIForm;
+            openUIFormDependencyAssetEventArgs.ShouldPauseCoveredUIForm = e.ShouldPauseCoveredUIForm;
             openUIFormDependencyAssetEventArgs.DependencyAssetName = e.DependencyAssetName;
             openUIFormDependencyAssetEventArgs.LoadedCount = e.LoadedCount;
             openUIFormDependencyAssetEventArgs.TotalCount = e.TotalCount;
@@ -100,10 +100,10 @@ namespace UnityGameFramework.Runtime
 
         public override void Clear()
         {
-            SerialId = 0;
+            SerialID = 0;
             UIFormAssetName = null;
             UIGroupName = null;
-            PauseCoveredUIForm = false;
+            ShouldPauseCoveredUIForm = false;
             DependencyAssetName = null;
             LoadedCount = 0;
             TotalCount = 0;

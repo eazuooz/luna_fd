@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -20,9 +20,9 @@ namespace UnityGameFramework.Editor
         private SerializedProperty mAudioMixer = null;
         private SerializedProperty mSoundGroups = null;
 
-        private HelperInfo<SoundHelperBase> mSoundHelperInfo = new HelperInfo<SoundHelperBase>("Sound");
-        private HelperInfo<SoundGroupHelperBase> mSoundGroupHelperInfo = new HelperInfo<SoundGroupHelperBase>("SoundGroup");
-        private HelperInfo<SoundAgentHelperBase> mSoundAgentHelperInfo = new HelperInfo<SoundAgentHelperBase>("SoundAgent");
+        private readonly HelperInfo<SoundHelperBase> mSoundHelperInfo = new HelperInfo<SoundHelperBase>("Sound");
+        private readonly HelperInfo<SoundGroupHelperBase> mSoundGroupHelperInfo = new HelperInfo<SoundGroupHelperBase>("SoundGroup");
+        private readonly HelperInfo<SoundAgentHelperBase> mSoundAgentHelperInfo = new HelperInfo<SoundAgentHelperBase>("SoundAgent");
 
         public override void OnInspectorGUI()
         {
@@ -59,13 +59,13 @@ namespace UnityGameFramework.Editor
         {
             base.OnCompileComplete();
 
-            RefreshTypeNames();
+            refreshTypeNames();
         }
 
         private void OnEnable()
         {
-            mEnablePlaySoundUpdateEvent = serializedObject.FindProperty("mEnablePlaySoundUpdateEvent");
-            mEnablePlaySoundDependencyAssetEvent = serializedObject.FindProperty("mEnablePlaySoundDependencyAssetEvent");
+            mEnablePlaySoundUpdateEvent = serializedObject.FindProperty("mbEnablePlaySoundUpdateEvent");
+            mEnablePlaySoundDependencyAssetEvent = serializedObject.FindProperty("mbEnablePlaySoundDependencyAssetEvent");
             mInstanceRoot = serializedObject.FindProperty("mInstanceRoot");
             mAudioMixer = serializedObject.FindProperty("mAudioMixer");
             mSoundGroups = serializedObject.FindProperty("mSoundGroups");
@@ -74,10 +74,10 @@ namespace UnityGameFramework.Editor
             mSoundGroupHelperInfo.Init(serializedObject);
             mSoundAgentHelperInfo.Init(serializedObject);
 
-            RefreshTypeNames();
+            refreshTypeNames();
         }
 
-        private void RefreshTypeNames()
+        private void refreshTypeNames()
         {
             mSoundHelperInfo.Refresh();
             mSoundGroupHelperInfo.Refresh();

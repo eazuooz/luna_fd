@@ -1,7 +1,7 @@
 //------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -20,27 +20,32 @@ namespace UnityGameFramework.Runtime
     [AddComponentMenu("Game Framework/UI")]
     public sealed partial class UIComponent : GameFrameworkComponent
     {
-        private const int DefaultPriority = 0;
+        private const int DEFAULT_PRIORITY = 0;
 
         private IUIManager mUIManager = null;
         private EventComponent mEventComponent = null;
 
         private readonly List<IUIForm> mInternalUIFormResults = new List<IUIForm>();
 
+        [UnityEngine.Serialization.FormerlySerializedAs("mEnableOpenUIFormSuccessEvent")]
         [SerializeField]
-        private bool mEnableOpenUIFormSuccessEvent = true;
+        private bool mbEnableOpenUIFormSuccessEvent = true;
 
+        [UnityEngine.Serialization.FormerlySerializedAs("mEnableOpenUIFormFailureEvent")]
         [SerializeField]
-        private bool mEnableOpenUIFormFailureEvent = true;
+        private bool mbEnableOpenUIFormFailureEvent = true;
 
+        [UnityEngine.Serialization.FormerlySerializedAs("mEnableOpenUIFormUpdateEvent")]
         [SerializeField]
-        private bool mEnableOpenUIFormUpdateEvent = false;
+        private bool mbEnableOpenUIFormUpdateEvent = false;
 
+        [UnityEngine.Serialization.FormerlySerializedAs("mEnableOpenUIFormDependencyAssetEvent")]
         [SerializeField]
-        private bool mEnableOpenUIFormDependencyAssetEvent = false;
+        private bool mbEnableOpenUIFormDependencyAssetEvent = false;
 
+        [UnityEngine.Serialization.FormerlySerializedAs("mEnableCloseUIFormCompleteEvent")]
         [SerializeField]
-        private bool mEnableCloseUIFormCompleteEvent = true;
+        private bool mbEnableCloseUIFormCompleteEvent = true;
 
         [SerializeField]
         private float mInstanceAutoReleaseInterval = 60f;
@@ -139,46 +144,46 @@ namespace UnityGameFramework.Runtime
                 return;
             }
 
-            if (mEnableOpenUIFormSuccessEvent)
+            if (mbEnableOpenUIFormSuccessEvent)
             {
-                mUIManager.OpenUIFormSuccess += OnOpenUIFormSuccess;
+                mUIManager.OpenUIFormSuccess += onOpenUIFormSuccess;
             }
 
-            mUIManager.OpenUIFormFailure += OnOpenUIFormFailure;
+            mUIManager.OpenUIFormFailure += onOpenUIFormFailure;
 
-            if (mEnableOpenUIFormUpdateEvent)
+            if (mbEnableOpenUIFormUpdateEvent)
             {
-                mUIManager.OpenUIFormUpdate += OnOpenUIFormUpdate;
+                mUIManager.OpenUIFormUpdate += onOpenUIFormUpdate;
             }
 
-            if (mEnableOpenUIFormDependencyAssetEvent)
+            if (mbEnableOpenUIFormDependencyAssetEvent)
             {
-                mUIManager.OpenUIFormDependencyAsset += OnOpenUIFormDependencyAsset;
+                mUIManager.OpenUIFormDependencyAsset += onOpenUIFormDependencyAsset;
             }
 
-            if (mEnableCloseUIFormCompleteEvent)
+            if (mbEnableCloseUIFormCompleteEvent)
             {
-                mUIManager.CloseUIFormComplete += OnCloseUIFormComplete;
+                mUIManager.CloseUIFormComplete += onCloseUIFormComplete;
             }
         }
 
         private void Start()
         {
-            BaseComponent baseComponent = GameEntry.GetComponent<BaseComponent>();
+            BaseComponent baseComponent = GameEntry.GetComponentOrNull<BaseComponent>();
             if (baseComponent == null)
             {
                 Log.Fatal("Base component is invalid.");
                 return;
             }
 
-            mEventComponent = GameEntry.GetComponent<EventComponent>();
+            mEventComponent = GameEntry.GetComponentOrNull<EventComponent>();
             if (mEventComponent == null)
             {
                 Log.Fatal("Event component is invalid.");
                 return;
             }
 
-            mUIManager.SetResourceManager(GameEntry.GetComponent<ResourceComponent>().ResourceManager);
+            mUIManager.SetResourceManager(GameEntry.GetComponentOrNull<ResourceComponent>().ResourceManager);
 
             mUIManager.SetObjectPoolManager(GameFrameworkEntry.GetModule<IObjectPoolManager>());
             mUIManager.InstanceAutoReleaseInterval = mInstanceAutoReleaseInterval;
@@ -186,7 +191,7 @@ namespace UnityGameFramework.Runtime
             mUIManager.InstanceExpireTime = mInstanceExpireTime;
             mUIManager.InstancePriority = mInstancePriority;
 
-            UIFormHelperBase uiFormHelper = Helper.CreateHelper(mUIFormHelperTypeName, mCustomUIFormHelper);
+            UIFormHelperBase uiFormHelper = Helper.CreateHelperOrNull(mUIFormHelperTypeName, mCustomUIFormHelper);
             if (uiFormHelper == null)
             {
                 Log.Error("Can not create UI form helper.");
@@ -224,9 +229,9 @@ namespace UnityGameFramework.Runtime
             return mUIManager.HasUIGroup(uiGroupName);
         }
 
-        public IUIGroup GetUIGroup(string uiGroupName)
+        public IUIGroup GetUIGroupOrNull(string uiGroupName)
         {
-            return mUIManager.GetUIGroup(uiGroupName);
+            return mUIManager.GetUIGroupOrNull(uiGroupName);
         }
 
         public IUIGroup[] GetAllUIGroups()
@@ -251,7 +256,7 @@ namespace UnityGameFramework.Runtime
                 return false;
             }
 
-            UIGroupHelperBase uiGroupHelper = Helper.CreateHelper(mUIGroupHelperTypeName, mCustomUIGroupHelper, UIGroupCount);
+            UIGroupHelperBase uiGroupHelper = Helper.CreateHelperOrNull(mUIGroupHelperTypeName, mCustomUIGroupHelper, UIGroupCount);
             if (uiGroupHelper == null)
             {
                 Log.Error("Can not create UI group helper.");
@@ -267,9 +272,9 @@ namespace UnityGameFramework.Runtime
             return mUIManager.AddUIGroup(uiGroupName, depth, uiGroupHelper);
         }
 
-        public bool HasUIForm(int serialId)
+        public bool HasUIForm(int serialID)
         {
-            return mUIManager.HasUIForm(serialId);
+            return mUIManager.HasUIForm(serialID);
         }
 
         public bool HasUIForm(string uiFormAssetName)
@@ -277,14 +282,14 @@ namespace UnityGameFramework.Runtime
             return mUIManager.HasUIForm(uiFormAssetName);
         }
 
-        public UIForm GetUIForm(int serialId)
+        public UIForm GetUIFormOrNull(int serialID)
         {
-            return (UIForm)mUIManager.GetUIForm(serialId);
+            return (UIForm)mUIManager.GetUIFormOrNull(serialID);
         }
 
-        public UIForm GetUIForm(string uiFormAssetName)
+        public UIForm GetUIFormOrNull(string uiFormAssetName)
         {
-            return (UIForm)mUIManager.GetUIForm(uiFormAssetName);
+            return (UIForm)mUIManager.GetUIFormOrNull(uiFormAssetName);
         }
 
         public UIForm[] GetUIForms(string uiFormAssetName)
@@ -353,9 +358,9 @@ namespace UnityGameFramework.Runtime
             mUIManager.GetAllLoadingUIFormSerialIds(results);
         }
 
-        public bool IsLoadingUIForm(int serialId)
+        public bool IsLoadingUIForm(int serialID)
         {
-            return mUIManager.IsLoadingUIForm(serialId);
+            return mUIManager.IsLoadingUIForm(serialID);
         }
 
         public bool IsLoadingUIForm(string uiFormAssetName)
@@ -370,7 +375,7 @@ namespace UnityGameFramework.Runtime
 
         public int OpenUIForm(string uiFormAssetName, string uiGroupName)
         {
-            return OpenUIForm(uiFormAssetName, uiGroupName, DefaultPriority, false, null);
+            return OpenUIForm(uiFormAssetName, uiGroupName, DEFAULT_PRIORITY, false, null);
         }
 
         public int OpenUIForm(string uiFormAssetName, string uiGroupName, int priority)
@@ -378,19 +383,19 @@ namespace UnityGameFramework.Runtime
             return OpenUIForm(uiFormAssetName, uiGroupName, priority, false, null);
         }
 
-        public int OpenUIForm(string uiFormAssetName, string uiGroupName, bool pauseCoveredUIForm)
+        public int OpenUIForm(string uiFormAssetName, string uiGroupName, bool bPauseCoveredUIForm)
         {
-            return OpenUIForm(uiFormAssetName, uiGroupName, DefaultPriority, pauseCoveredUIForm, null);
+            return OpenUIForm(uiFormAssetName, uiGroupName, DEFAULT_PRIORITY, bPauseCoveredUIForm, null);
         }
 
         public int OpenUIForm(string uiFormAssetName, string uiGroupName, object userData)
         {
-            return OpenUIForm(uiFormAssetName, uiGroupName, DefaultPriority, false, userData);
+            return OpenUIForm(uiFormAssetName, uiGroupName, DEFAULT_PRIORITY, false, userData);
         }
 
-        public int OpenUIForm(string uiFormAssetName, string uiGroupName, int priority, bool pauseCoveredUIForm)
+        public int OpenUIForm(string uiFormAssetName, string uiGroupName, int priority, bool bPauseCoveredUIForm)
         {
-            return OpenUIForm(uiFormAssetName, uiGroupName, priority, pauseCoveredUIForm, null);
+            return OpenUIForm(uiFormAssetName, uiGroupName, priority, bPauseCoveredUIForm, null);
         }
 
         public int OpenUIForm(string uiFormAssetName, string uiGroupName, int priority, object userData)
@@ -398,24 +403,24 @@ namespace UnityGameFramework.Runtime
             return OpenUIForm(uiFormAssetName, uiGroupName, priority, false, userData);
         }
 
-        public int OpenUIForm(string uiFormAssetName, string uiGroupName, bool pauseCoveredUIForm, object userData)
+        public int OpenUIForm(string uiFormAssetName, string uiGroupName, bool bPauseCoveredUIForm, object userData)
         {
-            return OpenUIForm(uiFormAssetName, uiGroupName, DefaultPriority, pauseCoveredUIForm, userData);
+            return OpenUIForm(uiFormAssetName, uiGroupName, DEFAULT_PRIORITY, bPauseCoveredUIForm, userData);
         }
 
-        public int OpenUIForm(string uiFormAssetName, string uiGroupName, int priority, bool pauseCoveredUIForm, object userData)
+        public int OpenUIForm(string uiFormAssetName, string uiGroupName, int priority, bool bPauseCoveredUIForm, object userData)
         {
-            return mUIManager.OpenUIForm(uiFormAssetName, uiGroupName, priority, pauseCoveredUIForm, userData);
+            return mUIManager.OpenUIForm(uiFormAssetName, uiGroupName, priority, bPauseCoveredUIForm, userData);
         }
 
-        public void CloseUIForm(int serialId)
+        public void CloseUIForm(int serialID)
         {
-            mUIManager.CloseUIForm(serialId);
+            mUIManager.CloseUIForm(serialID);
         }
 
-        public void CloseUIForm(int serialId, object userData)
+        public void CloseUIForm(int serialID, object userData)
         {
-            mUIManager.CloseUIForm(serialId, userData);
+            mUIManager.CloseUIForm(serialID, userData);
         }
 
         public void CloseUIForm(UIForm uiForm)
@@ -453,7 +458,7 @@ namespace UnityGameFramework.Runtime
             mUIManager.RefocusUIForm(uiForm, userData);
         }
 
-        public void SetUIFormInstanceLocked(UIForm uiForm, bool locked)
+        public void SetUIFormInstanceLocked(UIForm uiForm, bool bLocked)
         {
             if (uiForm == null)
             {
@@ -461,7 +466,7 @@ namespace UnityGameFramework.Runtime
                 return;
             }
 
-            mUIManager.SetUIFormInstanceLocked(uiForm.gameObject, locked);
+            mUIManager.SetUIFormInstanceLocked(uiForm.gameObject, bLocked);
         }
 
         public void SetUIFormInstancePriority(UIForm uiForm, int priority)
@@ -475,31 +480,31 @@ namespace UnityGameFramework.Runtime
             mUIManager.SetUIFormInstancePriority(uiForm.gameObject, priority);
         }
 
-        private void OnOpenUIFormSuccess(object sender, GameFramework.UI.OpenUIFormSuccessEventArgs e)
+        private void onOpenUIFormSuccess(object sender, GameFramework.UI.OpenUIFormSuccessEventArgs e)
         {
             mEventComponent.Fire(this, OpenUIFormSuccessEventArgs.Create(e));
         }
 
-        private void OnOpenUIFormFailure(object sender, GameFramework.UI.OpenUIFormFailureEventArgs e)
+        private void onOpenUIFormFailure(object sender, GameFramework.UI.OpenUIFormFailureEventArgs e)
         {
-            Log.Warning("Open UI form failure, asset name '{0}', UI group name '{1}', pause covered UI form '{2}', error message '{3}'.", e.UIFormAssetName, e.UIGroupName, e.PauseCoveredUIForm, e.ErrorMessage);
-            if (mEnableOpenUIFormFailureEvent)
+            Log.Warning("Open UI form failure, asset name '{0}', UI group name '{1}', pause covered UI form '{2}', error message '{3}'.", e.UIFormAssetName, e.UIGroupName, e.ShouldPauseCoveredUIForm, e.ErrorMessage);
+            if (mbEnableOpenUIFormFailureEvent)
             {
                 mEventComponent.Fire(this, OpenUIFormFailureEventArgs.Create(e));
             }
         }
 
-        private void OnOpenUIFormUpdate(object sender, GameFramework.UI.OpenUIFormUpdateEventArgs e)
+        private void onOpenUIFormUpdate(object sender, GameFramework.UI.OpenUIFormUpdateEventArgs e)
         {
             mEventComponent.Fire(this, OpenUIFormUpdateEventArgs.Create(e));
         }
 
-        private void OnOpenUIFormDependencyAsset(object sender, GameFramework.UI.OpenUIFormDependencyAssetEventArgs e)
+        private void onOpenUIFormDependencyAsset(object sender, GameFramework.UI.OpenUIFormDependencyAssetEventArgs e)
         {
             mEventComponent.Fire(this, OpenUIFormDependencyAssetEventArgs.Create(e));
         }
 
-        private void OnCloseUIFormComplete(object sender, GameFramework.UI.CloseUIFormCompleteEventArgs e)
+        private void onCloseUIFormComplete(object sender, GameFramework.UI.CloseUIFormCompleteEventArgs e)
         {
             mEventComponent.Fire(this, CloseUIFormCompleteEventArgs.Create(e));
         }

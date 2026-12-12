@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -15,25 +15,25 @@ namespace UnityGameFramework.Runtime
 {
     public sealed class CloseUIFormCompleteEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(CloseUIFormCompleteEventArgs).GetHashCode();
+        public static readonly int EVENT_ID = typeof(CloseUIFormCompleteEventArgs).GetHashCode();
 
         public CloseUIFormCompleteEventArgs()
         {
-            SerialId = 0;
+            SerialID = 0;
             UIFormAssetName = null;
             UIGroup = null;
             UserData = null;
         }
 
-        public override int Id
+        public override int ID
         {
             get
             {
-                return EventId;
+                return EVENT_ID;
             }
         }
 
-        public int SerialId
+        public int SerialID
         {
             get;
             private set;
@@ -60,7 +60,7 @@ namespace UnityGameFramework.Runtime
         public static CloseUIFormCompleteEventArgs Create(GameFramework.UI.CloseUIFormCompleteEventArgs e)
         {
             CloseUIFormCompleteEventArgs closeUIFormCompleteEventArgs = ReferencePool.Acquire<CloseUIFormCompleteEventArgs>();
-            closeUIFormCompleteEventArgs.SerialId = e.SerialId;
+            closeUIFormCompleteEventArgs.SerialID = e.SerialID;
             closeUIFormCompleteEventArgs.UIFormAssetName = e.UIFormAssetName;
             closeUIFormCompleteEventArgs.UIGroup = e.UIGroup;
             closeUIFormCompleteEventArgs.UserData = e.UserData;
@@ -69,7 +69,7 @@ namespace UnityGameFramework.Runtime
 
         public override void Clear()
         {
-            SerialId = 0;
+            SerialID = 0;
             UIFormAssetName = null;
             UIGroup = null;
             UserData = null;

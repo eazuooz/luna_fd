@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -18,9 +18,9 @@ namespace UnityGameFramework.Runtime
 {
     public class DefaultConfigHelper : ConfigHelperBase
     {
-        private static readonly string[] ColumnSplitSeparator = new string[] { "\t" };
-        private static readonly string BytesAssetExtension = ".bytes";
-        private const int ColumnCount = 4;
+        private static readonly string[] COLUMN_SPLIT_SEPARATOR = new string[] { "\t" };
+        private static readonly string BYTES_ASSET_EXTENSION = ".bytes";
+        private const int COLUMN_COUNT = 4;
 
         private ResourceComponent mResourceComponent = null;
 
@@ -29,7 +29,7 @@ namespace UnityGameFramework.Runtime
             TextAsset configTextAsset = configAsset as TextAsset;
             if (configTextAsset != null)
             {
-                if (configAssetName.EndsWith(BytesAssetExtension, StringComparison.Ordinal))
+                if (configAssetName.EndsWith(BYTES_ASSET_EXTENSION, StringComparison.Ordinal))
                 {
                     return configManager.ParseData(configTextAsset.bytes, userData);
                 }
@@ -45,7 +45,7 @@ namespace UnityGameFramework.Runtime
 
         public override bool ReadData(IConfigManager configManager, string configAssetName, byte[] configBytes, int startIndex, int length, object userData)
         {
-            if (configAssetName.EndsWith(BytesAssetExtension, StringComparison.Ordinal))
+            if (configAssetName.EndsWith(BYTES_ASSET_EXTENSION, StringComparison.Ordinal))
             {
                 return configManager.ParseData(configBytes, startIndex, length, userData);
             }
@@ -61,15 +61,15 @@ namespace UnityGameFramework.Runtime
             {
                 int position = 0;
                 string configLineString = null;
-                while ((configLineString = configString.ReadLine(ref position)) != null)
+                while ((configLineString = configString.ReadLineOrNull(ref position)) != null)
                 {
                     if (configLineString[0] == '#')
                     {
                         continue;
                     }
 
-                    string[] splitedLine = configLineString.Split(ColumnSplitSeparator, StringSplitOptions.None);
-                    if (splitedLine.Length != ColumnCount)
+                    string[] splitedLine = configLineString.Split(COLUMN_SPLIT_SEPARATOR, StringSplitOptions.None);
+                    if (splitedLine.Length != COLUMN_COUNT)
                     {
                         Log.Warning("Can not parse config line string '{0}' which column count is invalid.", configLineString);
                         return false;
@@ -130,7 +130,7 @@ namespace UnityGameFramework.Runtime
 
         private void Start()
         {
-            mResourceComponent = GameEntry.GetComponent<ResourceComponent>();
+            mResourceComponent = GameEntry.GetComponentOrNull<ResourceComponent>();
             if (mResourceComponent == null)
             {
                 Log.Fatal("Resource component is invalid.");

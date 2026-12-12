@@ -1,6 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework (YamYamCoding Edition) - MIT License
+// Game Framework (YamYamCoding Edition)
 // Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -22,12 +23,12 @@ namespace UnityGameFramework.Editor
     // 같은 자리에 Addressables 를 다루는 메뉴를 둔다.
     public static class AddressablesTools
     {
-        private const string GroupsWindowMenuPath = "Window/Asset Management/Addressables/Groups";
+        private const string GROUPS_WINDOW_MENU_PATH = "Window/Asset Management/Addressables/Groups";
 
         [MenuItem("Game Framework/Addressables/Open Groups Window", false, 40)]
         public static void OpenGroupsWindow()
         {
-            if (!EditorApplication.ExecuteMenuItem(GroupsWindowMenuPath))
+            if (!EditorApplication.ExecuteMenuItem(GROUPS_WINDOW_MENU_PATH))
             {
                 Debug.LogWarning("Can not open Addressables Groups window. Check that the Addressables package is installed.");
             }
@@ -45,7 +46,7 @@ namespace UnityGameFramework.Editor
                 return;
             }
 
-            int fastModeIndex = FindFastPlayModeIndex(settings);
+            int fastModeIndex = findFastPlayModeIndex(settings);
             if (fastModeIndex < 0)
             {
                 Debug.LogError("Can not find 'Use Asset Database' play mode script in Addressables settings.");
@@ -57,7 +58,7 @@ namespace UnityGameFramework.Editor
         }
 
         [MenuItem("Game Framework/Addressables/Play Mode - Use Asset Database", true)]
-        private static bool UseAssetDatabasePlayModeValidate()
+        private static bool useAssetDatabasePlayModeValidate()
         {
             AddressableAssetSettings settings = GetSettings();
 
@@ -170,7 +171,7 @@ namespace UnityGameFramework.Editor
             return AddressableAssetSettingsDefaultObject.Settings;
         }
 
-        internal static ScriptableObject GetActivePlayModeDataBuilder(AddressableAssetSettings settings)
+        internal static ScriptableObject GetActivePlayModeDataBuilderOrNull(AddressableAssetSettings settings)
         {
             if (settings == null)
             {
@@ -188,10 +189,10 @@ namespace UnityGameFramework.Editor
 
         internal static bool IsFastPlayMode(AddressableAssetSettings settings)
         {
-            return GetActivePlayModeDataBuilder(settings) is BuildScriptFastMode;
+            return GetActivePlayModeDataBuilderOrNull(settings) is BuildScriptFastMode;
         }
 
-        private static int FindFastPlayModeIndex(AddressableAssetSettings settings)
+        private static int findFastPlayModeIndex(AddressableAssetSettings settings)
         {
             for (int i = 0; i < settings.DataBuilders.Count; i++)
             {

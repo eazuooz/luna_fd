@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -63,7 +63,7 @@ namespace UnityGameFramework.Runtime
             }
             catch (FormatException ex)
             {
-                string fallbackMessage = $"[FORMAT_ERROR] {format} [Args: {string.Join(", ", args?.Select(a => a?.ToString() ?? "null") ?? new string[0])}] Error: {ex.Message}";
+                string fallbackMessage = $"[FORMAT_ERROR] {format} [Args: {joinArgs(args)}] Error: {ex.Message}";
                 GameFrameworkLog.Debug(fallbackMessage);
             }
         }
@@ -118,7 +118,7 @@ namespace UnityGameFramework.Runtime
             }
             catch (FormatException ex)
             {
-                string fallbackMessage = $"[FORMAT_ERROR] {format} [Args: {string.Join(", ", args?.Select(a => a?.ToString() ?? "null") ?? new string[0])}] Error: {ex.Message}";
+                string fallbackMessage = $"[FORMAT_ERROR] {format} [Args: {joinArgs(args)}] Error: {ex.Message}";
                 GameFrameworkLog.Info(fallbackMessage);
             }
         }
@@ -176,7 +176,7 @@ namespace UnityGameFramework.Runtime
             }
             catch (FormatException ex)
             {
-                string fallbackMessage = $"[FORMAT_ERROR] {format} [Args: {string.Join(", ", args?.Select(a => a?.ToString() ?? "null") ?? new string[0])}] Error: {ex.Message}";
+                string fallbackMessage = $"[FORMAT_ERROR] {format} [Args: {joinArgs(args)}] Error: {ex.Message}";
                 GameFrameworkLog.Warning(fallbackMessage);
             }
         }
@@ -237,7 +237,7 @@ namespace UnityGameFramework.Runtime
             }
             catch (FormatException ex)
             {
-                string fallbackMessage = $"[FORMAT_ERROR] {format} [Args: {string.Join(", ", args?.Select(a => a?.ToString() ?? "null") ?? new string[0])}] Error: {ex.Message}";
+                string fallbackMessage = $"[FORMAT_ERROR] {format} [Args: {joinArgs(args)}] Error: {ex.Message}";
                 GameFrameworkLog.Error(fallbackMessage);
             }
         }
@@ -301,7 +301,7 @@ namespace UnityGameFramework.Runtime
             }
             catch (FormatException ex)
             {
-                string fallbackMessage = $"[FORMAT_ERROR] {format} [Args: {string.Join(", ", args?.Select(a => a?.ToString() ?? "null") ?? new string[0])}] Error: {ex.Message}";
+                string fallbackMessage = $"[FORMAT_ERROR] {format} [Args: {joinArgs(args)}] Error: {ex.Message}";
                 GameFrameworkLog.Fatal(fallbackMessage);
             }
         }
@@ -316,9 +316,9 @@ namespace UnityGameFramework.Runtime
         [Conditional("ENABLE_LOG")]
         [Conditional("ENABLE_DEBUG_LOG")]
         [Conditional("ENABLE_DEBUG_AND_ABOVE_LOG")]
-        public static void DebugIf(bool condition, string format, params object[] args)
+        public static void DebugIf(bool bCondition, string format, params object[] args)
         {
-            if (condition)
+            if (bCondition)
             {
                 Debug(format, args);
             }
@@ -332,9 +332,9 @@ namespace UnityGameFramework.Runtime
         [Conditional("ENABLE_DEBUG_AND_ABOVE_LOG")]
         [Conditional("ENABLE_INFO_AND_ABOVE_LOG")]
         [Conditional("ENABLE_WARNING_AND_ABOVE_LOG")]
-        public static void WarningIf(bool condition, string format, params object[] args)
+        public static void WarningIf(bool bCondition, string format, params object[] args)
         {
-            if (condition)
+            if (bCondition)
             {
                 Warning(format, args);
             }
@@ -349,9 +349,9 @@ namespace UnityGameFramework.Runtime
         [Conditional("ENABLE_INFO_AND_ABOVE_LOG")]
         [Conditional("ENABLE_WARNING_AND_ABOVE_LOG")]
         [Conditional("ENABLE_ERROR_AND_ABOVE_LOG")]
-        public static void ErrorIf(bool condition, string format, params object[] args)
+        public static void ErrorIf(bool bCondition, string format, params object[] args)
         {
-            if (condition)
+            if (bCondition)
             {
                 Error(format, args);
             }
@@ -366,9 +366,9 @@ namespace UnityGameFramework.Runtime
         [Conditional("ENABLE_INFO_AND_ABOVE_LOG")]
         [Conditional("ENABLE_WARNING_AND_ABOVE_LOG")]
         [Conditional("ENABLE_ERROR_AND_ABOVE_LOG")]
-        public static void Assert(bool condition, string format, params object[] args)
+        public static void Assert(bool bCondition, string format, params object[] args)
         {
-            if (!condition)
+            if (!bCondition)
             {
                 Error($"[ASSERTION_FAILED] {format}", args);
             }
@@ -383,10 +383,41 @@ namespace UnityGameFramework.Runtime
         [Conditional("ENABLE_INFO_AND_ABOVE_LOG")]
         [Conditional("ENABLE_WARNING_AND_ABOVE_LOG")]
         [Conditional("ENABLE_ERROR_AND_ABOVE_LOG")]
-        public static void Exception(Exception exception, string format = null, params object[] args)
+        public static void Exception(Exception exception)
+        {
+            Error($"{exception.Message}\n{exception}");
+        }
+
+        /// <summary>
+        /// 예외와 함께 Error 로그 출력 (메시지 서식 지정)
+        /// </summary>
+        [Conditional("ENABLE_LOG")]
+        [Conditional("ENABLE_ERROR_LOG")]
+        [Conditional("ENABLE_DEBUG_AND_ABOVE_LOG")]
+        [Conditional("ENABLE_INFO_AND_ABOVE_LOG")]
+        [Conditional("ENABLE_WARNING_AND_ABOVE_LOG")]
+        [Conditional("ENABLE_ERROR_AND_ABOVE_LOG")]
+        public static void Exception(Exception exception, string format, params object[] args)
         {
             string message = format != null ? string.Format(format, args) : exception.Message;
             Error($"{message}\n{exception}");
+        }
+
+        /// <summary>서식 문자열이 깨졌을 때 인자를 그대로 이어 붙여 보여 준다. null 인자는 "null" 로 적는다.</summary>
+        private static string joinArgs(object[] args)
+        {
+            if (args == null)
+            {
+                return string.Empty;
+            }
+
+            string[] texts = new string[args.Length];
+            for (int index = 0; index < args.Length; index++)
+            {
+                texts[index] = args[index] != null ? args[index].ToString() : "null";
+            }
+
+            return string.Join(", ", texts);
         }
 
         #endregion

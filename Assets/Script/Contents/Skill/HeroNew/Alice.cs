@@ -5,23 +5,31 @@ using UnityEngine;
 
 public class Alice : HeroUnitLogic
 {
-    public GameObject skillEffect1 => View.GetPrefab("skillEffect1");
-    public GameObject skillEffect2 => View.GetPrefab("skillEffect2");
+    public GameObject skillEffect1 => View.GetPrefabOrNull("skillEffect1");
+    public GameObject skillEffect2 => View.GetPrefabOrNull("skillEffect2");
 
     private float skillDamage => status.stat.AttackDamage * 3f;
-    private float coefSkill_1;
-    private float coefSkill_2;
-    private bool triggerSkill_1;
-    private bool triggerSkill_2;
+    private float mCoefSkill_1;
+    private float mCoefSkill_2;
+    private bool mbTriggerSkill_1;
+    private bool mbTriggerSkill_2;
 
-    
+
 
     protected override void OnUpdate(float elapsed, float realElapsed)
     {
-        if (Data == null || IsHiding) return;
-        if (!LunaCombat.IsInCombat(this)) { base.OnUpdate(elapsed, realElapsed); return; }
+        if (Data == null || IsHiding)
+        {
+            return;
+        }
 
-        if (status.unitState.IsLobbyMove == true)
+        if (!LunaCombat.IsInCombat(this))
+        {
+            base.OnUpdate(elapsed, realElapsed);
+            return;
+        }
+
+        if (status.unitState.bIsLobbyMove == true)
         {
             return;
         }
@@ -30,95 +38,95 @@ public class Alice : HeroUnitLogic
     }
     public override void STAR1()
     {
-        status.unitState.IsTargetingSkill = true;
-        coefSkill_1 = 1.0f;
-        coefSkill_2 = 3.0f;
-        triggerSkill_1 = false;
-        triggerSkill_2 = false;
+        status.unitState.bIsTargetingSkill = true;
+        mCoefSkill_1 = 1.0f;
+        mCoefSkill_2 = 3.0f;
+        mbTriggerSkill_1 = false;
+        mbTriggerSkill_2 = false;
     }
 
     public override void STAR3()
     {
         STAR1();
 
-        coefSkill_1 = 1.05f;
+        mCoefSkill_1 = 1.05f;
     }
 
-    public override void STAR5() 
+    public override void STAR5()
     {
         STAR3();
 
-        triggerSkill_1 = true;
+        mbTriggerSkill_1 = true;
     }
 
-    public override void ULT1() 
+    public override void ULT1()
     {
         STAR5();
 
-        coefSkill_2 = 9.0f;
+        mCoefSkill_2 = 9.0f;
     }
 
     public override void ULT2()
     {
         ULT1();
 
-        triggerSkill_2 = true;
+        mbTriggerSkill_2 = true;
     }
 
     public override void Skill()
     {
-        Defined.EffectCreate(skillEffect1, status.AttackTarget, Defined.eEffectPosition.TARGET, true);
+        Defined.EffectCreate(skillEffect1, status.AttackTarget, Defined.EEffectPosition.TARGET, true);
 
-        StartCoroutine(DelaySkill());
+        StartCoroutine(delaySkill());
     }
 
-    IEnumerator DelaySkill()
+    IEnumerator delaySkill()
     {
         yield return new WaitForSeconds(1.0f);
 
-        if (triggerSkill_1 == true && Defined.CanProbability(70))
+        if (mbTriggerSkill_1 == true && Defined.CanProbability(70))
         {
-            StartCoroutine(RepeatSkill(3));
+            StartCoroutine(repeatSkill(3));
         }
         else
         {
-            StartCoroutine(RepeatSkill(1));
+            StartCoroutine(repeatSkill(1));
         }
     }
 
-    IEnumerator RepeatSkill(int repeatTime)
+    IEnumerator repeatSkill(int repeatTime)
     {
         for (int i = 0; i < repeatTime; i++)
         {
-            SelectSkill();
+            selectSkill();
 
             yield return new WaitForSeconds(0.3f);
         }
     }
 
-    void SelectSkill()
+    void selectSkill()
     {
-        if (triggerSkill_2 == true && Defined.CanProbability(25))
+        if (mbTriggerSkill_2 == true && Defined.CanProbability(25))
         {
-            Ult2Skill();
+            ult2Skill();
         }
         else
         {
-            NormalSkill();
+            normalSkill();
         }
     }
 
-    void NormalSkill()
+    void normalSkill()
     {
         if (IdentifyFunc.IsAlive(status.AttackTarget))
         {
             Defined.EffectCreate(skillEffect2, status.AttackTarget);
 
-            UnitLogic.From(status.AttackTarget).Attack(gameObject, skillDamage * coefSkill_1 * coefSkill_2, true, true);
+            UnitLogic.From(status.AttackTarget).AttackRecursive(gameObject, skillDamage * mCoefSkill_1 * mCoefSkill_2, true, true);
         }
     }
 
-    void Ult2Skill()
+    void ult2Skill()
     {
         Vector3 attackPos;
         float splashRange;
@@ -134,7 +142,7 @@ public class Alice : HeroUnitLogic
             {
                 if (IdentifyFunc.IsInDistance(status.AttackTarget, unit, splashRange))
                 {
-                    UnitLogic.From(unit).Attack(gameObject, skillDamage * coefSkill_1 * coefSkill_2, Defined.CanProbability(status.stat.CriticalActuationProbability), true);
+                    UnitLogic.From(unit).AttackRecursive(gameObject, skillDamage * mCoefSkill_1 * mCoefSkill_2, Defined.CanProbability(status.stat.CriticalActuationProbability), true);
                 }
             }, IdentifyFunc.IsEnemy, IdentifyFunc.IsNotTower);
         }

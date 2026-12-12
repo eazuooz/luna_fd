@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -37,9 +37,9 @@ namespace UnityGameFramework.Editor
 
             if (EditorApplication.isPlaying && IsPrefabInHierarchy(t.gameObject))
             {
-                EditorGUILayout.LabelField("Loaded Scene Asset Names", GetSceneNameString(t.GetLoadedSceneAssetNames()));
-                EditorGUILayout.LabelField("Loading Scene Asset Names", GetSceneNameString(t.GetLoadingSceneAssetNames()));
-                EditorGUILayout.LabelField("Unloading Scene Asset Names", GetSceneNameString(t.GetUnloadingSceneAssetNames()));
+                EditorGUILayout.LabelField("Loaded Scene Asset Names", getSceneNameString(t.GetLoadedSceneAssetNames()));
+                EditorGUILayout.LabelField("Loading Scene Asset Names", getSceneNameString(t.GetLoadingSceneAssetNames()));
+                EditorGUILayout.LabelField("Unloading Scene Asset Names", getSceneNameString(t.GetUnloadingSceneAssetNames()));
                 EditorGUILayout.ObjectField("Main Camera", t.MainCamera, typeof(Camera), true);
 
                 Repaint();
@@ -48,11 +48,11 @@ namespace UnityGameFramework.Editor
 
         private void OnEnable()
         {
-            mEnableLoadSceneUpdateEvent = serializedObject.FindProperty("mEnableLoadSceneUpdateEvent");
-            mEnableLoadSceneDependencyAssetEvent = serializedObject.FindProperty("mEnableLoadSceneDependencyAssetEvent");
+            mEnableLoadSceneUpdateEvent = serializedObject.FindProperty("mbEnableLoadSceneUpdateEvent");
+            mEnableLoadSceneDependencyAssetEvent = serializedObject.FindProperty("mbEnableLoadSceneDependencyAssetEvent");
         }
 
-        private string GetSceneNameString(string[] sceneAssetNames)
+        private string getSceneNameString(string[] sceneAssetNames)
         {
             if (sceneAssetNames == null || sceneAssetNames.Length <= 0)
             {
@@ -67,7 +67,7 @@ namespace UnityGameFramework.Editor
                     sceneNameString += ", ";
                 }
 
-                sceneNameString += SceneComponent.GetSceneName(sceneAssetName);
+                sceneNameString += SceneComponent.GetSceneNameOrNull(sceneAssetName);
             }
 
             return sceneNameString;

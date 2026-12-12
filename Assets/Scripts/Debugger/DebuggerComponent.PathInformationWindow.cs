@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -22,13 +22,13 @@ namespace UnityGameFramework.Runtime
                 GUILayout.Label("<b>Path Information</b>");
                 GUILayout.BeginVertical("box");
                 {
-                    DrawItem("Current Directory", Utility.Path.GetRegularPath(Environment.CurrentDirectory));
-                    DrawItem("Data Path", Utility.Path.GetRegularPath(Application.dataPath));
-                    DrawItem("Persistent Data Path", Utility.Path.GetRegularPath(Application.persistentDataPath));
-                    DrawItem("Streaming Assets Path", Utility.Path.GetRegularPath(Application.streamingAssetsPath));
-                    DrawItem("Temporary Cache Path", Utility.Path.GetRegularPath(Application.temporaryCachePath));
+                    DrawItem("Current Directory", Utility.Path.GetRegularPathOrNull(Environment.CurrentDirectory));
+                    DrawItem("Data Path", Utility.Path.GetRegularPathOrNull(Application.dataPath));
+                    DrawItem("Persistent Data Path", Utility.Path.GetRegularPathOrNull(Application.persistentDataPath));
+                    DrawItem("Streaming Assets Path", Utility.Path.GetRegularPathOrNull(Application.streamingAssetsPath));
+                    DrawItem("Temporary Cache Path", Utility.Path.GetRegularPathOrNull(Application.temporaryCachePath));
 #if UNITY_2018_3_OR_NEWER
-                    DrawItem("Console Log Path", Utility.Path.GetRegularPath(Application.consoleLogPath));
+                    DrawItem("Console Log Path", Utility.Path.GetRegularPathOrNull(Application.consoleLogPath));
 #endif
                 }
                 GUILayout.EndVertical();

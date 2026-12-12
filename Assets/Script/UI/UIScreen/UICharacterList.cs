@@ -12,18 +12,18 @@ using Spine;
 //using UnitCard = System.Collections.Generic.Dictionary<string, UICharacterList.Unit>;
 public class UICharacterList : UILuna
 {
-    public enum eState
+    public enum EState
     {
         Basic,
         Join,
     }
-    private eState state;
+    private EState mState;
     // Observer Interface
 
 
     public void OnResponse(object obj)
     {
-        UpdateStatusData();
+        updateStatusData();
     }
 
     public class Tab
@@ -33,24 +33,24 @@ public class UICharacterList : UILuna
         public List<GameObject> unitButtons;
     }
 
-    private GameObject heroesTab;
-    private GameObject soldierTab;
-    private GameObject allTab;
+    private GameObject mHeroesTab;
+    private GameObject mSoldierTab;
+    private GameObject mAllTab;
 
-    private GameObject heroScrollView;
-    private GameObject soldierScrollView;
-    private GameObject allScrollView;
+    private GameObject mHeroScrollView;
+    private GameObject mSoldierScrollView;
+    private GameObject mAllScrollView;
 
-    private GameObject allContents;
-    private GameObject heroContents;
-    private GameObject soldierContents;
+    private GameObject mAllContents;
+    private GameObject mHeroContents;
+    private GameObject mSoldierContents;
 
-    private List<GameObject> soldierCardButtons;
-    private List<GameObject> heroCardButtons;
-    private List<GameObject> allCardButtons;
+    private List<GameObject> mSoldierCardButtons;
+    private List<GameObject> mHeroCardButtons;
+    private List<GameObject> mAllCardButtons;
 
     #region CardDeckInfo
-    private Dictionary<int, UnitButton> myDecks
+    private readonly Dictionary<int, UnitButton> mMyDecks
         = new Dictionary<int, UnitButton>();
 
     //private Dictionary<int, >
@@ -84,153 +84,177 @@ public class UICharacterList : UILuna
         public Unit unit;
     }
 
-    private string pickedUnitName;
+    private string mPickedUnitName;
     public string PickedUnitName
     {
-        get { return pickedUnitName; }
-        set { pickedUnitName = value; }
+        get
+        {
+            return mPickedUnitName;
+        }
+        set
+        {
+            mPickedUnitName = value;
+        }
     }
-    private List<GameObject> arrows = new List<GameObject>();
+    private List<GameObject> mArrows = new List<GameObject>();
     #endregion
 
     protected override void OnOpen(object userData)
     {
         base.OnOpen(userData);
-        myDecks.Clear();
-        
-        
+        mMyDecks.Clear();
 
-        state = eState.Basic;
 
-        arrows = LunaUIViews.FindChildObjects(gameObject, "Arrow");
-        SetActiveArrows(false);
 
-        ScrollViewInit();
-        TabButtonInitialize();
-        CreateCardButton();
-        CardDeckInit();
-        CharacterCardInitialize();
-        SetDeckData();
-        ObserverInitialize();
-        ScrollViewInitialize();
-        foreach (var label in GetComponentsInChildren<Text>(true))
-            if (label.text.Contains("현재 파티를") || label.text.StartsWith("파티 설정")) label.gameObject.SetActive(false);
-        LunaUIPresentation.Label(transform, "PartyHelp", "편성 중인 영웅 4명 · 병사 2명\n카드는 강화 재료이며 보유 여부와 구분됩니다.", new Vector2(-330f, 195f), new Vector2(350f, 56f), 17, TextAnchor.MiddleCenter);
-        LunaUIPresentation.Button(transform, "SortOwned", "보유 우선", new Vector2(160f, 240f), new Vector2(180f, 36f), () => SortCollection(false));
-        LunaUIPresentation.Button(transform, "SortLevel", "레벨순", new Vector2(360f, 240f), new Vector2(180f, 36f), () => SortCollection(true));
-        SortCollection(false);
-        RefreshCollectionRoles();
-    }
-    private void RefreshCollectionRoles()
-    {
-        foreach (var card in heroCardButtons.Concat(soldierCardButtons).Concat(allCardButtons))
+        mState = EState.Basic;
+
+        mArrows = LunaUIViews.FindChildObjects(gameObject, "Arrow");
+        setActiveArrows(false);
+
+        scrollViewInit();
+        tabButtonInitialize();
+        createCardButton();
+        cardDeckInit();
+        characterCardInitialize();
+        setDeckData();
+        observerInitialize();
+        scrollViewInitialize();
+        foreach (Text label in GetComponentsInChildren<Text>(true))
         {
-            var view = card.GetComponent<UICharacterButton>();
-            string name = view.CharacterUI.GetComponent<UnitView>().Data.engName;
-            view.SetEquipped(myDecks.Values.Any(slot => slot.name == name));
-        }
-    }
-    private void SortCollection(bool byLevel)
-    {
-        foreach (var list in new[] { heroCardButtons, soldierCardButtons, allCardButtons })
-        {
-            var ordered = list.Where(go => go != null).OrderByDescending(go =>
+            if (label.text.Contains("현재 파티를") || label.text.StartsWith("파티 설정"))
             {
-                var data = go.GetComponent<UICharacterButton>().CharacterUI.GetComponent<UnitView>().Data;
-                return byLevel ? data.Level : LunaUIPresentation.Owned(data) ? 1 : 0;
+                label.gameObject.SetActive(false);
+            }
+        }
+
+        LunaUIPresentation.Label(transform, "PartyHelp", "편성 중인 영웅 4명 · 병사 2명\n카드는 강화 재료이며 보유 여부와 구분됩니다.", new Vector2(-330f, 195f), new Vector2(350f, 56f), 17, TextAnchor.MiddleCenter);
+        LunaUIPresentation.Button(transform, "SortOwned", "보유 우선", new Vector2(160f, 240f), new Vector2(180f, 36f), () => sortCollection(false));
+        LunaUIPresentation.Button(transform, "SortLevel", "레벨순", new Vector2(360f, 240f), new Vector2(180f, 36f), () => sortCollection(true));
+        sortCollection(false);
+        refreshCollectionRoles();
+    }
+    private void refreshCollectionRoles()
+    {
+        foreach (GameObject card in mHeroCardButtons.Concat(mSoldierCardButtons).Concat(mAllCardButtons))
+        {
+            UICharacterButton view = card.GetComponent<UICharacterButton>();
+            string name = view.CharacterUI.GetComponent<UnitView>().Data.engName;
+            view.SetEquipped(mMyDecks.Values.Any(slot => slot.name == name));
+        }
+    }
+    private void sortCollection(bool bByLevel)
+    {
+        foreach (List<GameObject> list in new[] { mHeroCardButtons, mSoldierCardButtons, mAllCardButtons })
+        {
+            GameObject[] ordered = list.Where(go => go != null).OrderByDescending(go =>
+            {
+                ObjectData data = go.GetComponent<UICharacterButton>().CharacterUI.GetComponent<UnitView>().Data;
+                return bByLevel ? data.Level : LunaUIPresentation.Owned(data) ? 1 : 0;
             }).ThenBy(go => go.name).ToArray();
-            for (int i = 0; i < ordered.Length; i++) ordered[i].transform.SetSiblingIndex(i);
+            for (int i = 0; i < ordered.Length; i++)
+            {
+                ordered[i].transform.SetSiblingIndex(i);
+            }
         }
     }
 
-    
 
-    
+
+
 
     protected override void OnUpdate(float elapsed, float realElapsed)
     {
         base.OnUpdate(elapsed, realElapsed);
-        
+
     }
 
-    
 
-    protected override void OnClose(bool isShutdown, object userData)
+
+    protected override void OnClose(bool bShutdown, object userData)
     {
-        foreach (var card in LunaDataTable.Instance.UnitTable) card.Value.Changed -= OnResponse;
-        base.OnClose(isShutdown, userData);
+        foreach (KeyValuePair<string, ObjectData> card in LunaDataTable.Instance.UnitTable)
+        {
+            card.Value.Changed -= OnResponse;
+        }
+
+        base.OnClose(bShutdown, userData);
     }
 
-    private void SetActiveArrow(int idx, bool value)
+    private void setActiveArrow(int idx, bool value)
     {
-        arrows[idx].SetActive(value);
+        mArrows[idx].SetActive(value);
     }
-    private void SetActiveArrows(bool value)
+    private void setActiveArrows(bool value)
     {
-        foreach(GameObject a in arrows)
+        foreach (GameObject a in mArrows)
         {
             a.SetActive(value);
         }
     }
-    private void SetActiveArrows(eUnitType type, bool value)
+    private void setActiveArrows(EUnitType type, bool value)
     {
-        if(type == eUnitType.Hero)
+        if (type == EUnitType.Hero)
         {
-            for(int i = 0; i < 4; i++)
+            for (int i = 0; i < 4; i++)
             {
-                arrows[i].SetActive(value);
+                mArrows[i].SetActive(value);
             }
         }
         else
         {
             for (int i = 4; i < 6; i++)
             {
-                arrows[i].SetActive(value);
+                mArrows[i].SetActive(value);
             }
         }
     }
-    private void ScrollViewInitialize()
+    private void scrollViewInitialize()
     {
-        heroScrollView.SetActive(true);
-        soldierScrollView.SetActive(false);
-        allScrollView.SetActive(false);
+        mHeroScrollView.SetActive(true);
+        mSoldierScrollView.SetActive(false);
+        mAllScrollView.SetActive(false);
     }
-    private void ObserverInitialize()
+    private void observerInitialize()
     {
-        foreach (var card in LunaDataTable.Instance.UnitTable)
+        foreach (KeyValuePair<string, ObjectData> card in LunaDataTable.Instance.UnitTable)
         {
             card.Value.Changed -= OnResponse;
             card.Value.Changed += OnResponse;
         }
     }
-    private UnitButton SetUnitButton(int index, string unitName)
+    private UnitButton setUnitButton(int index, string unitName)
     {
-        UnitButton unitButton = myDecks[index];
+        UnitButton unitButton = mMyDecks[index];
         unitButton.name = unitName;
 
         string cardName = "Card_0" + index.ToString();
         Transform card = transform.Find("DeckBackGround").Find(cardName);
 
-        unitButton.unit.unitObject = CreateUnitUIObject(eCardUiType.UnitUI, unitName);
-        if(unitButton.unit.unitObject != null)
-            SetParent(card.transform, unitButton.unit.unitObject.transform, new Vector2(0.0f, -30.0f));
-        unitButton.unit.unitStatus = CreateUnitUIObject(eCardUiType.Status, unitName);
+        unitButton.unit.unitObject = CreateUnitUIObjectOrNull(ECardUiType.UnitUI, unitName);
         if (unitButton.unit.unitObject != null)
+        {
+            SetParent(card.transform, unitButton.unit.unitObject.transform, new Vector2(0.0f, -30.0f));
+        }
+
+        unitButton.unit.unitStatus = CreateUnitUIObjectOrNull(ECardUiType.Status, unitName);
+        if (unitButton.unit.unitObject != null)
+        {
             SetParent(card.transform, unitButton.unit.unitStatus.transform, new Vector2(0.95f, 1.0f));
+        }
 
         return unitButton;
     }
-    private void AddUnitButtonInMyDeck(int key, UnitButton value)
+    private void addUnitButtonInMyDeck(int key, UnitButton value)
     {
-        myDecks[key] = value;
-        myDecks[key].unit = value.unit;
-        myDecks[key].unit.button = value.unit.button;
-        myDecks[key].unit.unitObject = value.unit.unitObject;
-        myDecks[key].unit.unitStatus = value.unit.unitStatus;
+        mMyDecks[key] = value;
+        mMyDecks[key].unit = value.unit;
+        mMyDecks[key].unit.button = value.unit.button;
+        mMyDecks[key].unit.unitObject = value.unit.unitObject;
+        mMyDecks[key].unit.unitStatus = value.unit.unitStatus;
 
-    //myDecks.Add(key, value);
+        //myDecks.Add(key, value);
     }
-    private void CreateCardButton()
+    private void createCardButton()
     {
         for (int index = 0; index < Defined.MaxUnitCnt; index++)
         {
@@ -247,49 +271,53 @@ public class UICharacterList : UILuna
             unitButton.unit.button.onClick.RemoveAllListeners();
             unitButton.unit.button.onClick.AddListener(() => OnClickDeckUnitButton(cardIndex));
 
-            AddUnitButtonInMyDeck(index, unitButton);
+            addUnitButtonInMyDeck(index, unitButton);
         }
 
 
 
     }
-    private void CardDeckInit()
+    private void cardDeckInit()
     {
         List<string> saveUnitNames = LunaDataTable.Instance.playerData.UnitNamesInDeck;
         for (int i = 0; i < Defined.MaxUnitCnt; i++)
         {
             string unitName = saveUnitNames[i];
             if (unitName == "" || unitName == null)
+            {
                 continue;
+            }
 
-            SetUnitButton(i, unitName);
+            setUnitButton(i, unitName);
 
             //myDecks.Add(i, unitButton);
             //AddUnitButtonInMyDeck(i, unitButton);
         }
     }
-    private void TabButtonInitialize()
+    private void tabButtonInitialize()
     {
-        heroesTab = GameObject.Find("HeroTab");
-        soldierTab = GameObject.Find("SoldierTab");
-        allTab = GameObject.Find("AllTab");
+        mHeroesTab = GameObject.Find("HeroTab");
+        mSoldierTab = GameObject.Find("SoldierTab");
+        mAllTab = GameObject.Find("AllTab");
 
-        heroesTab.GetComponent<Button>().onClick.AddListener(() => OnTabClick(heroScrollView.name));
-        soldierTab.GetComponent<Button>().onClick.AddListener(() => OnTabClick(soldierScrollView.name));
-        allTab.GetComponent<Button>().onClick.AddListener(() => OnTabClick(allScrollView.name));
+        mHeroesTab.GetComponent<Button>().onClick.AddListener(() => OnTabClick(mHeroScrollView.name));
+        mSoldierTab.GetComponent<Button>().onClick.AddListener(() => OnTabClick(mSoldierScrollView.name));
+        mAllTab.GetComponent<Button>().onClick.AddListener(() => OnTabClick(mAllScrollView.name));
 
-        allContents = LunaUIViews.FindChildObject(gameObject, "AllContent");
-        heroContents = LunaUIViews.FindChildObject(gameObject, "HeroContent"); ;
-        soldierContents = LunaUIViews.FindChildObject(gameObject, "SoldierContent"); ;
+        mAllContents = LunaUIViews.FindChildObjectOrNull(gameObject, "AllContent");
+        mHeroContents = LunaUIViews.FindChildObjectOrNull(gameObject, "HeroContent");
+        ;
+        mSoldierContents = LunaUIViews.FindChildObjectOrNull(gameObject, "SoldierContent");
+        ;
     }
-    private void CreateCharacterCard(ref GameObject contents, ref List<GameObject> addList, ObjectData data)
+    private void createCharacterCard(ref GameObject contents, ref List<GameObject> addList, ObjectData data)
     {
         GameObject bgPrefab = Resources.Load<GameObject>("Prefabs/09UI/BackCardButton");
         GameObject charButton = Instantiate(bgPrefab, contents.transform);
 
-        if (data.UnitType == eUnitType.Hero)
+        if (data.UnitType == EUnitType.Hero)
         {
-            charButton.GetComponent<UICharacterButton>().SetCharacterPrefab(eUnitType.Hero, data.name);
+            charButton.GetComponent<UICharacterButton>().SetCharacterPrefab(EUnitType.Hero, data.name);
             charButton.GetComponent<Button>().onClick.AddListener(() => OnClickCard(data.name));
             charButton.GetComponent<UICharacterButton>().SetUICharacter(data.name);
             charButton.GetComponent<UICharacterButton>().InstantiateUIObject();
@@ -298,7 +326,7 @@ public class UICharacterList : UILuna
         }
         else
         {
-            charButton.GetComponent<UICharacterButton>().SetCharacterPrefab(eUnitType.Soldier, data.name);
+            charButton.GetComponent<UICharacterButton>().SetCharacterPrefab(EUnitType.Soldier, data.name);
             charButton.GetComponent<Button>().onClick.AddListener(() => OnClickCard(data.name));
             charButton.GetComponent<UICharacterButton>().SetUICharacter(data.name);
             charButton.GetComponent<UICharacterButton>().InstantiateUIObject();
@@ -309,13 +337,13 @@ public class UICharacterList : UILuna
         charButton.SetActive(true);
         addList.Add(charButton);
     }
-    private void CharacterCardInitialize()
+    private void characterCardInitialize()
     {
-        allCardButtons = new List<GameObject>();
-        heroCardButtons = new List<GameObject>();
-        soldierCardButtons = new List<GameObject>();
+        mAllCardButtons = new List<GameObject>();
+        mHeroCardButtons = new List<GameObject>();
+        mSoldierCardButtons = new List<GameObject>();
 
-        foreach (var data in LunaDataTable.Instance.UnitTable)
+        foreach (KeyValuePair<string, ObjectData> data in LunaDataTable.Instance.UnitTable)
         {
             if (data.Key == null)
             {
@@ -323,93 +351,104 @@ public class UICharacterList : UILuna
             }
 
             //HeroTab
-            if (data.Value.UnitType == eUnitType.Hero)
-                CreateCharacterCard(ref heroContents, ref heroCardButtons, data.Value);
+            if (data.Value.UnitType == EUnitType.Hero)
+            {
+                createCharacterCard(ref mHeroContents, ref mHeroCardButtons, data.Value);
+            }
             //SoldierTab
             else
-                CreateCharacterCard(ref soldierContents, ref soldierCardButtons, data.Value);
+            {
+                createCharacterCard(ref mSoldierContents, ref mSoldierCardButtons, data.Value);
+            }
 
 
             //AllTab
-            CreateCharacterCard(ref allContents, ref allCardButtons, data.Value);
+            createCharacterCard(ref mAllContents, ref mAllCardButtons, data.Value);
         }
     }
-    private void ScrollViewInit()
+    private void scrollViewInit()
     {
-        heroScrollView = transform.Find("HeroScroll View").gameObject;
-        soldierScrollView = transform.Find("SoldierScroll View").gameObject;
-        allScrollView = transform.Find("AllScroll View").gameObject;
+        mHeroScrollView = transform.Find("HeroScroll View").gameObject;
+        mSoldierScrollView = transform.Find("SoldierScroll View").gameObject;
+        mAllScrollView = transform.Find("AllScroll View").gameObject;
 
-        heroScrollView.SetActive(true);
-        soldierScrollView.SetActive(true);
-        allScrollView.SetActive(true);
+        mHeroScrollView.SetActive(true);
+        mSoldierScrollView.SetActive(true);
+        mAllScrollView.SetActive(true);
     }
     public void OnTabClick(string tabName)
     {
         if (tabName == "HeroScroll View")
         {
-            heroScrollView.SetActive(true);
-            soldierScrollView.SetActive(false);
-            allScrollView.SetActive(false);
+            mHeroScrollView.SetActive(true);
+            mSoldierScrollView.SetActive(false);
+            mAllScrollView.SetActive(false);
         }
         else if (tabName == "SoldierScroll View")
         {
-            heroScrollView.SetActive(false);
-            soldierScrollView.SetActive(true);
-            allScrollView.SetActive(false);
+            mHeroScrollView.SetActive(false);
+            mSoldierScrollView.SetActive(true);
+            mAllScrollView.SetActive(false);
         }
         else if (tabName == "AllScroll View")
         {
-            heroScrollView.SetActive(false);
-            soldierScrollView.SetActive(false);
-            allScrollView.SetActive(true);
+            mHeroScrollView.SetActive(false);
+            mSoldierScrollView.SetActive(false);
+            mAllScrollView.SetActive(true);
         }
     }
     public void OnClickCard(string name)
     {
-        switch (state)
+        switch (mState)
         {
-            case eState.Basic:
+            case EState.Basic:
                 {
                     PickedUnitName = name + "_Card";
-                    ShowCharacterInfo();
+                    showCharacterInfo();
                 }
                 break;
 
-            case eState.Join:
+            case EState.Join:
                 {
 
                 }
+                break;
+            default:
                 break;
         }
     }
-    private void SetDeckData()
+    private void setDeckData()
     {
-        
+
     }
     public void ReadyToJoinMyDeck(string name)
     {
-        if (!LunaDataTable.Instance.UnitTable.TryGetValue(name, out var owned) || !LunaUIPresentation.Owned(owned)) return;
-        state = eState.Join;
-        pickedUnitName = name;
-        ObjectData data = LunaDataTable.Instance.UnitTable[name];
-        if ( data.UnitType == eUnitType.Hero)
+        ObjectData owned;
+        if (!LunaDataTable.Instance.UnitTable.TryGetValue(name, out owned) || !LunaUIPresentation.Owned(owned))
         {
-            SetActiveArrows(eUnitType.Hero, true);
+            return;
+        }
+
+        mState = EState.Join;
+        mPickedUnitName = name;
+        ObjectData data = LunaDataTable.Instance.UnitTable[name];
+        if (data.UnitType == EUnitType.Hero)
+        {
+            setActiveArrows(EUnitType.Hero, true);
         }
         else
         {
-            SetActiveArrows(eUnitType.Soldier, true);
+            setActiveArrows(EUnitType.Soldier, true);
         }
     }
     public void ExitMyDeck(string name)
     {
-        RemoveCardAsMyDeck(name);
-        RefreshCollectionRoles();
+        removeCardAsMyDeck(name);
+        refreshCollectionRoles();
 
-        SetActiveArrows(false);
+        setActiveArrows(false);
     }
-    private void RemoveCard(UnitButton unitButton)
+    private void removeCard(UnitButton unitButton)
     {
         unitButton.name = null;
         //unitButton.unit.button.onClick.RemoveAllListeners();
@@ -418,124 +457,145 @@ public class UICharacterList : UILuna
         unitButton.unit.unitObject = null;
         unitButton.unit.unitStatus = null;
     }
-    private void RemoveCardAsMyCard(int key, UnitButton value)
+    private void removeCardAsMyCard(int key, UnitButton value)
     {
-        if(myDecks[key].name != "")
+        if (mMyDecks[key].name != "")
         {
-            RemoveCard(value);
+            removeCard(value);
             //myDecks.Remove(key);
         }
     }
-    private void RemoveCardAsMyDeck(string name)
+    private void removeCardAsMyDeck(string name)
     {
-        foreach (var go in myDecks)
+        foreach (KeyValuePair<int, UnitButton> go in mMyDecks)
         {
             if (go.Value.name == name)
             {
-                RemoveCardAsMyCard(go.Key, go.Value);
+                removeCardAsMyCard(go.Key, go.Value);
                 break;
             }
         }
     }
-    private bool InsertUnitMyDeck(int idx)
+    private bool insertUnitMyDeck(int idx)
     {
-        UnitButton unitButton = SetUnitButton(idx, pickedUnitName);
-        AddUnitButtonInMyDeck(idx, unitButton);
-        RefreshCollectionRoles();
-        pickedUnitName = "";
+        UnitButton unitButton = setUnitButton(idx, mPickedUnitName);
+        addUnitButtonInMyDeck(idx, unitButton);
+        refreshCollectionRoles();
+        mPickedUnitName = "";
 
         return true;
     }
-    private bool DuplicatedCardCheck(int idx, string name)
+    private bool duplicatedCardCheck(int idx, string name)
     {
-        if (idx < 0 || idx >= Defined.MaxHeroCnt + Defined.MaxSoldierCnt || !LunaDataTable.Instance.UnitTable.TryGetValue(name, out var selected) || !LunaUIPresentation.Owned(selected)) return false;
-        foreach(var go in myDecks)
+        ObjectData selected;
+        if (idx < 0 || idx >= Defined.MaxHeroCnt + Defined.MaxSoldierCnt || !LunaDataTable.Instance.UnitTable.TryGetValue(name, out selected) || !LunaUIPresentation.Owned(selected))
+        {
+            return false;
+        }
+
+        foreach (KeyValuePair<int, UnitButton> go in mMyDecks)
         {
             if (go.Value.name == name)
             {
                 return false;
             }
         }
-        
+
         ObjectData data
         = LunaDataTable.Instance.UnitTable[name];
 
-        if (data.UnitType == eUnitType.Hero)
+        if (data.UnitType == EUnitType.Hero)
         {
             if (idx >= Defined.MaxHeroCnt)
+            {
                 return false;
+            }
         }
         else
         {
             if (idx < Defined.MaxHeroCnt)
+            {
                 return false;
+            }
         }
 
-        if (myDecks[idx].name == name)
+        if (mMyDecks[idx].name == name)
+        {
             return false;
+        }
 
-        foreach (var go in myDecks)
+        foreach (KeyValuePair<int, UnitButton> go in mMyDecks)
         {
             if (go.Value.name == name)
+            {
                 return false;
+            }
         }
 
         return true;
     }
     public void OnClickDeckUnitButton(int idx)
     {
-        SetActiveArrows(false);
-        switch (state)
+        setActiveArrows(false);
+        switch (mState)
         {
-            case eState.Basic:
+            case EState.Basic:
                 {
-                    if (myDecks[idx].name == "")
+                    if (mMyDecks[idx].name == "")
+                    {
                         return;
+                    }
 
-                    PickedUnitName = myDecks[idx].name + "_Deck";
-                    ShowCharacterInfo();
+                    PickedUnitName = mMyDecks[idx].name + "_Deck";
+                    showCharacterInfo();
                 }
                 break;
 
-            case eState.Join:
+            case EState.Join:
                 {
-                    state = eState.Basic;
-                    bool duplicated = DuplicatedCardCheck(idx, PickedUnitName);
+                    mState = EState.Basic;
+                    bool bDuplicated = duplicatedCardCheck(idx, PickedUnitName);
 
-                    if (!duplicated)
+                    if (!bDuplicated)
+                    {
                         break;
+                    }
 
-                    if (myDecks.ContainsKey(idx))
-                        RemoveCardAsMyCard(idx, myDecks[idx]);
+                    if (mMyDecks.ContainsKey(idx))
+                    {
+                        removeCardAsMyCard(idx, mMyDecks[idx]);
+                    }
 
-                    InsertUnitMyDeck(idx);
+                    insertUnitMyDeck(idx);
                 }
+                break;
+            default:
                 break;
         }
     }
     public void OnClickReleaseButton()
     {
-        SaveUnitsData();
+        saveUnitsData();
         LunaSession.Current.RefreshDeckPrefabs();
 
-        foreach (var card in LunaDataTable.Instance.UnitTable)
+        foreach (KeyValuePair<string, ObjectData> card in LunaDataTable.Instance.UnitTable)
         {
             card.Value.Changed -= OnResponse;
         }
 
-        if (LunaUI.IsTop(UI_TYPE.CHARACTERINFO))
+        if (LunaUI.IsTop(EUI_TYPE.CHARACTERINFO))
         {
-            LunaUI.Close(UI_TYPE.CHARACTERINFO);
+            LunaUI.Close(EUI_TYPE.CHARACTERINFO);
         }
 
         LunaUI.Close(type);
 
         if (SceneManager.GetActiveScene().name == "Lobby")
+        {
             LunaScenes.CurrentLobbyGame?.RefreshRoster();
-
-        
+        }
     }
-    public enum eCardUiType
+    public enum ECardUiType
     {
         UnitUI,
         Status,
@@ -550,26 +610,30 @@ public class UICharacterList : UILuna
         child.position = parent.position;
         child.localPosition = locaPosition;//new Vector2(0.0f, -30.0f);
     }
-    public GameObject CreateUnitUIObject(eCardUiType type, string name)
+    public GameObject CreateUnitUIObjectOrNull(ECardUiType type, string name)
     {
         if (name == "")
+        {
             return null;
+        }
 
         GameObject unitUIObject = null;
 
         string prefabDir = "Prefabs/09UI/";
         switch (type)
         {
-            case eCardUiType.UnitUI:
+            case ECardUiType.UnitUI:
                 {
                     prefabDir += "UICharcter/";
                     prefabDir += name + "UI";
                 }
                 break;
-            case eCardUiType.Status:
+            case ECardUiType.Status:
                 {
                     prefabDir += "CharacterUIBackground";
                 }
+                break;
+            default:
                 break;
         }
 
@@ -577,20 +641,22 @@ public class UICharacterList : UILuna
             Resources.Load(prefabDir) as GameObject;
 
         if (unitPrefab == null)
+        {
             return null;
+        }
 
         unitUIObject = Instantiate(unitPrefab);
 
-        if (type == eCardUiType.Status)
+        if (type == ECardUiType.Status)
         {
-            SetStatusData(name, unitUIObject);
+            setStatusData(name, unitUIObject);
         }
 
         return unitUIObject;
     }
-    private void SetStatusData(string name, GameObject statusObject)
+    private void setStatusData(string name, GameObject statusObject)
     {
-        ObjectData objectData 
+        ObjectData objectData
             = LunaDataTable.Instance.UnitTable[name];
         Transform charTr = statusObject.transform.Find("NameText");
 
@@ -611,55 +677,62 @@ public class UICharacterList : UILuna
         {
             GameObject starObj
                 = statusObject.transform.Find("StarImage" + i.ToString()).gameObject;
-                //= LunaUIViews.FindChildObject(statusObject, "StarImage" + i.ToString());
+            //= LunaUIViews.FindChildObject(statusObject, "StarImage" + i.ToString());
 
             starts[i] = starObj;
-            if(starts[i] != null)
+            if (starts[i] != null)
+            {
                 starts[i].SetActive(false);
+            }
         }
 
         int starLength = (int)objectData.ultState;
         for (int i = 0; i < starLength; i++)
         {
             if (i > 4)
+            {
                 break;
+            }
+
             if (starts[i] != null)
+            {
                 starts[i].SetActive(true);
+            }
         }
     }
-    private void SaveUnitsData()
+    private void saveUnitsData()
     {
         LunaDataTable.Instance.playerData.ReleaseUnitNameDeck();
-        foreach (var go in myDecks)
+        foreach (KeyValuePair<int, UnitButton> go in mMyDecks)
         {
             LunaDataTable.Instance.playerData.UnitNamesInDeck[go.Key] = go.Value.name;
         }
     }
-    private void UpdateStatusData()
+    private void updateStatusData()
     {
-        foreach (var item in myDecks)
+        foreach (KeyValuePair<int, UnitButton> item in mMyDecks)
         {
-            SetStatusData(item.Value.name, item.Value.unit.unitStatus);
+            setStatusData(item.Value.name, item.Value.unit.unitStatus);
 
         }
     }
-    private bool ShowCharacterInfo()
+    private bool showCharacterInfo()
     {
-        if (LunaUI.IsTop(UI_TYPE.CHARACTERINFO))
+        if (LunaUI.IsTop(EUI_TYPE.CHARACTERINFO))
         {
             GameObject uiInfo = GameObject.FindWithTag("UICharacterInfo");
-            LunaUI.Close(UI_TYPE.CHARACTERINFO);
-            LunaUI.Open(UI_TYPE.CHARACTERINFO);
+            LunaUI.Close(EUI_TYPE.CHARACTERINFO);
+            LunaUI.Open(EUI_TYPE.CHARACTERINFO);
         }
         else
         {
-            LunaUI.Open(UI_TYPE.CHARACTERINFO);
+            LunaUI.Open(EUI_TYPE.CHARACTERINFO);
         }
 
         return true;
     }
     public void OnClickPopup()
     {
-        LunaUI.Open(UI_TYPE.POPUP);
+        LunaUI.Open(EUI_TYPE.POPUP);
     }
 }

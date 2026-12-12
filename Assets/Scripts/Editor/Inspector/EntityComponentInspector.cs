@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -21,8 +21,8 @@ namespace UnityGameFramework.Editor
         private SerializedProperty mInstanceRoot = null;
         private SerializedProperty mEntityGroups = null;
 
-        private HelperInfo<EntityHelperBase> mEntityHelperInfo = new HelperInfo<EntityHelperBase>("Entity");
-        private HelperInfo<EntityGroupHelperBase> mEntityGroupHelperInfo = new HelperInfo<EntityGroupHelperBase>("EntityGroup");
+        private readonly HelperInfo<EntityHelperBase> mEntityHelperInfo = new HelperInfo<EntityHelperBase>("Entity");
+        private readonly HelperInfo<EntityGroupHelperBase> mEntityGroupHelperInfo = new HelperInfo<EntityGroupHelperBase>("EntityGroup");
 
         public override void OnInspectorGUI()
         {
@@ -63,23 +63,23 @@ namespace UnityGameFramework.Editor
         {
             base.OnCompileComplete();
 
-            RefreshTypeNames();
+            refreshTypeNames();
         }
 
         private void OnEnable()
         {
-            mEnableShowEntityUpdateEvent = serializedObject.FindProperty("mEnableShowEntityUpdateEvent");
-            mEnableShowEntityDependencyAssetEvent = serializedObject.FindProperty("mEnableShowEntityDependencyAssetEvent");
+            mEnableShowEntityUpdateEvent = serializedObject.FindProperty("mbEnableShowEntityUpdateEvent");
+            mEnableShowEntityDependencyAssetEvent = serializedObject.FindProperty("mbEnableShowEntityDependencyAssetEvent");
             mInstanceRoot = serializedObject.FindProperty("mInstanceRoot");
             mEntityGroups = serializedObject.FindProperty("mEntityGroups");
 
             mEntityHelperInfo.Init(serializedObject);
             mEntityGroupHelperInfo.Init(serializedObject);
 
-            RefreshTypeNames();
+            refreshTypeNames();
         }
 
-        private void RefreshTypeNames()
+        private void refreshTypeNames()
         {
             mEntityHelperInfo.Refresh();
             mEntityGroupHelperInfo.Refresh();

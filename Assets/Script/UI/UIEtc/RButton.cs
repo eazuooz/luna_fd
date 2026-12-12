@@ -4,20 +4,27 @@ using UnityEngine.EventSystems;
 
 public sealed class RButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 {
-    private int pressedPlayerId;
+    private int mPressedPlayerID;
     public void OnPointerDown(PointerEventData eventData)
     {
-        var player = LunaSession.Current != null ? UnitLogic.From(LunaSession.Current.LunaPlayer) as PlayerLogic : null;
-        if (player == null || player.IsHiding || player.stat.Hp <= 0f) return;
-        pressedPlayerId = player.ID;
+        PlayerLogic player = LunaSession.Current != null ? UnitLogic.From(LunaSession.Current.LunaPlayer) as PlayerLogic : null;
+        if (player == null || player.IsHiding || player.stat.Hp <= 0f)
+        {
+            return;
+        }
+
+        mPressedPlayerID = player.ID;
         player.SetMovement(1);
     }
-    public void OnPointerUp(PointerEventData eventData) => Release();
-    private void OnDisable() => Release();
-    private void Release()
+    public void OnPointerUp(PointerEventData eventData) => release();
+    private void OnDisable() => release();
+    private void release()
     {
-        var player = LunaSpawn.Find<PlayerLogic>(pressedPlayerId);
-        pressedPlayerId = 0;
-        if (player != null && player.Moving == 1) player.SetMovement(0);
+        PlayerLogic player = LunaSpawn.FindOrNull<PlayerLogic>(mPressedPlayerID);
+        mPressedPlayerID = 0;
+        if (player != null && player.Moving == 1)
+        {
+            player.SetMovement(0);
+        }
     }
 }

@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -21,7 +21,7 @@ namespace UnityGameFramework.Runtime
                 GUILayout.Label("<b>Time Information</b>");
                 GUILayout.BeginVertical("box");
                 {
-                    DrawItem("Time Scale", Utility.Text.Format("{0} [{1}]", Time.timeScale, GetTimeScaleDescription(Time.timeScale)));
+                    DrawItem("Time Scale", Utility.Text.Format("{0} [{1}]", Time.timeScale, getTimeScaleDescription(Time.timeScale)));
                     DrawItem("Realtime Since Startup", Time.realtimeSinceStartup.ToString());
                     DrawItem("Time Since Level Load", Time.timeSinceLevelLoad.ToString());
                     DrawItem("Time", Time.time.ToString());
@@ -54,7 +54,7 @@ namespace UnityGameFramework.Runtime
                 GUILayout.EndVertical();
             }
 
-            private string GetTimeScaleDescription(float timeScale)
+            private string getTimeScaleDescription(float timeScale)
             {
                 if (timeScale <= 0f)
                 {

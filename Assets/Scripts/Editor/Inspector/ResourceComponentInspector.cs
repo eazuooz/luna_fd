@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -19,7 +19,7 @@ namespace UnityGameFramework.Editor
     [CustomEditor(typeof(ResourceComponent))]
     internal sealed class ResourceComponentInspector : GameFrameworkInspector
     {
-        private const float MaxUnloadUnusedAssetsIntervalLimit = 3600f;
+        private const float MAX_UNLOAD_UNUSED_ASSETS_INTERVAL_LIMIT = 3600f;
 
         private SerializedProperty mMinUnloadUnusedAssetsInterval = null;
         private SerializedProperty mMaxUnloadUnusedAssetsInterval = null;
@@ -34,15 +34,15 @@ namespace UnityGameFramework.Editor
 
             EditorGUILayout.HelpBox("Assets are loaded through Addressables. The asset name passed to ShowEntity / OpenUIForm / PlaySound is the Addressables address.", MessageType.Info);
 
-            DrawAddressablesState();
+            drawAddressablesState();
 
-            float minUnloadUnusedAssetsInterval = EditorGUILayout.Slider("Min Unload Unused Assets Interval", mMinUnloadUnusedAssetsInterval.floatValue, 0f, MaxUnloadUnusedAssetsIntervalLimit);
+            float minUnloadUnusedAssetsInterval = EditorGUILayout.Slider("Min Unload Unused Assets Interval", mMinUnloadUnusedAssetsInterval.floatValue, 0f, MAX_UNLOAD_UNUSED_ASSETS_INTERVAL_LIMIT);
             if (minUnloadUnusedAssetsInterval != mMinUnloadUnusedAssetsInterval.floatValue)
             {
                 mMinUnloadUnusedAssetsInterval.floatValue = minUnloadUnusedAssetsInterval;
             }
 
-            float maxUnloadUnusedAssetsInterval = EditorGUILayout.Slider("Max Unload Unused Assets Interval", mMaxUnloadUnusedAssetsInterval.floatValue, 0f, MaxUnloadUnusedAssetsIntervalLimit);
+            float maxUnloadUnusedAssetsInterval = EditorGUILayout.Slider("Max Unload Unused Assets Interval", mMaxUnloadUnusedAssetsInterval.floatValue, 0f, MAX_UNLOAD_UNUSED_ASSETS_INTERVAL_LIMIT);
             if (maxUnloadUnusedAssetsInterval != mMaxUnloadUnusedAssetsInterval.floatValue)
             {
                 mMaxUnloadUnusedAssetsInterval.floatValue = maxUnloadUnusedAssetsInterval;
@@ -69,7 +69,7 @@ namespace UnityGameFramework.Editor
             mMaxUnloadUnusedAssetsInterval = serializedObject.FindProperty("mMaxUnloadUnusedAssetsInterval");
         }
 
-        private static void DrawAddressablesState()
+        private static void drawAddressablesState()
         {
             AddressableAssetSettings settings = AddressablesTools.GetSettings();
             if (settings == null)
@@ -78,7 +78,7 @@ namespace UnityGameFramework.Editor
             }
             else
             {
-                ScriptableObject playModeDataBuilder = AddressablesTools.GetActivePlayModeDataBuilder(settings);
+                ScriptableObject playModeDataBuilder = AddressablesTools.GetActivePlayModeDataBuilderOrNull(settings);
                 EditorGUILayout.LabelField("Play Mode Script", playModeDataBuilder != null ? playModeDataBuilder.name : "<None>");
 
                 if (!AddressablesTools.IsFastPlayMode(settings))

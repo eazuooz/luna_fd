@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -22,7 +22,7 @@ namespace UnityGameFramework.Runtime
         private AudioSource mAudioSource = null;
         private EntityLogic mBindingEntityLogic = null;
         private float mVolumeWhenPause = 0f;
-        private bool mApplicationPauseFlag = false;
+        private bool mbApplicationPauseFlag = false;
         private EventHandler<ResetSoundAgentEventArgs> mResetSoundAgentEventHandler = null;
 
         public override bool IsPlaying
@@ -59,7 +59,7 @@ namespace UnityGameFramework.Runtime
             }
         }
 
-        public override bool Mute
+        public override bool IsMuted
         {
             get
             {
@@ -71,7 +71,7 @@ namespace UnityGameFramework.Runtime
             }
         }
 
-        public override bool Loop
+        public override bool IsLoop
         {
             get
             {
@@ -201,7 +201,7 @@ namespace UnityGameFramework.Runtime
             {
                 float volume = mAudioSource.volume;
                 mAudioSource.volume = 0f;
-                StartCoroutine(FadeToVolume(mAudioSource, volume, fadeInSeconds));
+                StartCoroutine(fadeToVolume(mAudioSource, volume, fadeInSeconds));
             }
         }
 
@@ -211,7 +211,7 @@ namespace UnityGameFramework.Runtime
 
             if (fadeOutSeconds > 0f && gameObject.activeInHierarchy)
             {
-                StartCoroutine(StopCo(fadeOutSeconds));
+                StartCoroutine(stopCo(fadeOutSeconds));
             }
             else
             {
@@ -226,7 +226,7 @@ namespace UnityGameFramework.Runtime
             mVolumeWhenPause = mAudioSource.volume;
             if (fadeOutSeconds > 0f && gameObject.activeInHierarchy)
             {
-                StartCoroutine(PauseCo(fadeOutSeconds));
+                StartCoroutine(pauseCo(fadeOutSeconds));
             }
             else
             {
@@ -241,7 +241,7 @@ namespace UnityGameFramework.Runtime
             mAudioSource.UnPause();
             if (fadeInSeconds > 0f)
             {
-                StartCoroutine(FadeToVolume(mAudioSource, mVolumeWhenPause, fadeInSeconds));
+                StartCoroutine(fadeToVolume(mAudioSource, mVolumeWhenPause, fadeInSeconds));
             }
             else
             {
@@ -274,7 +274,7 @@ namespace UnityGameFramework.Runtime
             mBindingEntityLogic = bindingEntity.Logic;
             if (mBindingEntityLogic != null)
             {
-                UpdateAgentPosition();
+                updateAgentPosition();
                 return;
             }
 
@@ -301,7 +301,7 @@ namespace UnityGameFramework.Runtime
 
         private void Update()
         {
-            if (!mApplicationPauseFlag && !IsPlaying && mAudioSource.clip != null && mResetSoundAgentEventHandler != null)
+            if (!mbApplicationPauseFlag && !IsPlaying && mAudioSource.clip != null && mResetSoundAgentEventHandler != null)
             {
                 ResetSoundAgentEventArgs resetSoundAgentEventArgs = ResetSoundAgentEventArgs.Create();
                 mResetSoundAgentEventHandler(this, resetSoundAgentEventArgs);
@@ -311,18 +311,18 @@ namespace UnityGameFramework.Runtime
 
             if (mBindingEntityLogic != null)
             {
-                UpdateAgentPosition();
+                updateAgentPosition();
             }
         }
 
-        private void OnApplicationPause(bool pause)
+        private void OnApplicationPause(bool bPause)
         {
-            mApplicationPauseFlag = pause;
+            mbApplicationPauseFlag = bPause;
         }
 
-        private void UpdateAgentPosition()
+        private void updateAgentPosition()
         {
-            if (mBindingEntityLogic.Available)
+            if (mBindingEntityLogic.IsAvailable)
             {
                 mCachedTransform.position = mBindingEntityLogic.CachedTransform.position;
                 return;
@@ -336,19 +336,19 @@ namespace UnityGameFramework.Runtime
             }
         }
 
-        private IEnumerator StopCo(float fadeOutSeconds)
+        private IEnumerator stopCo(float fadeOutSeconds)
         {
-            yield return FadeToVolume(mAudioSource, 0f, fadeOutSeconds);
+            yield return fadeToVolume(mAudioSource, 0f, fadeOutSeconds);
             mAudioSource.Stop();
         }
 
-        private IEnumerator PauseCo(float fadeOutSeconds)
+        private IEnumerator pauseCo(float fadeOutSeconds)
         {
-            yield return FadeToVolume(mAudioSource, 0f, fadeOutSeconds);
+            yield return fadeToVolume(mAudioSource, 0f, fadeOutSeconds);
             mAudioSource.Pause();
         }
 
-        private IEnumerator FadeToVolume(AudioSource audioSource, float volume, float duration)
+        private IEnumerator fadeToVolume(AudioSource audioSource, float volume, float duration)
         {
             float time = 0f;
             float originalVolume = audioSource.volume;

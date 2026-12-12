@@ -8,16 +8,19 @@ using UnityGameFramework.Runtime;
 /// <summary>Game Framework settings backed by an atomic, recoverable local save.</summary>
 public sealed class LunaSaveSettingsHelper : SettingHelperBase
 {
-    private DefaultSetting settings = new DefaultSetting();
-    private readonly object saveGate = new object();
-    private volatile int lastSaveAttemptCount;
-    private long saveAttemptSerial;
-    public const int MaxSaveAttempts = 6;
-    public const int RetryDelayMilliseconds = 25;
-    public int LastSaveAttemptCount => lastSaveAttemptCount;
-    public long SaveAttemptSerial => Interlocked.Read(ref saveAttemptSerial);
-    public string FilePath { get; private set; }
-    public override int Count => settings.Count;
+    private DefaultSetting mSettings = new DefaultSetting();
+    private readonly object mSaveGate = new object();
+    private volatile int mLastSaveAttemptCount;
+    private long mSaveAttemptSerial;
+    public const int MAX_SAVE_ATTEMPTS = 6;
+    public const int RETRY_DELAY_MILLISECONDS = 25;
+    public int LastSaveAttemptCount => mLastSaveAttemptCount;
+    public long SaveAttemptSerial => Interlocked.Read(ref mSaveAttemptSerial);
+    public string FilePath
+    {
+        get; private set;
+    }
+    public override int Count => mSettings.Count;
 
     public void Configure(string directory)
     {
@@ -26,9 +29,17 @@ public sealed class LunaSaveSettingsHelper : SettingHelperBase
 
     public override bool Load()
     {
-        if (!File.Exists(FilePath) && !File.Exists(FilePath + ".bak")) return true;
-        if (TryLoad(FilePath)) return true;
-        if (TryLoad(FilePath + ".bak"))
+        if (!File.Exists(FilePath) && !File.Exists(FilePath + ".bak"))
+        {
+            return true;
+        }
+
+        if (tryLoad(FilePath))
+        {
+            return true;
+        }
+
+        if (tryLoad(FilePath + ".bak"))
         {
             Debug.LogWarning("Recovered Luna progress from the backup save.");
             return true;
@@ -37,14 +48,22 @@ public sealed class LunaSaveSettingsHelper : SettingHelperBase
         return false;
     }
 
-    private bool TryLoad(string path)
+    private bool tryLoad(string path)
     {
-        if (!File.Exists(path)) return false;
+        if (!File.Exists(path))
+        {
+            return false;
+        }
+
         try
         {
             var candidate = new DefaultSetting();
-            using (var stream = File.OpenRead(path)) candidate.Deserialize(stream);
-            settings = candidate;
+            using (FileStream stream = File.OpenRead(path))
+            {
+                candidate.Deserialize(stream);
+            }
+
+            mSettings = candidate;
             return true;
         }
         catch (Exception exception)
@@ -56,35 +75,37 @@ public sealed class LunaSaveSettingsHelper : SettingHelperBase
 
     public override bool Save()
     {
-        lock (saveGate)
+        lock (mSaveGate)
         {
-            lastSaveAttemptCount = 0;
+            mLastSaveAttemptCount = 0;
             string temporary = FilePath + ".tmp." + Guid.NewGuid().ToString("N");
             string backupTemporary = temporary + ".backup";
             string operation = "serialize";
-            byte[] pending, previous = null;
+            byte[] pending;
+            byte[] previous = null;
             try
             {
                 using (var stream = new MemoryStream())
                 {
-                    settings.Serialize(stream);
+                    mSettings.Serialize(stream);
                     pending = stream.ToArray();
                 }
             }
             catch (Exception exception)
             {
-                ReportSaveFailure(exception, operation, temporary, backupTemporary);
+                reportSaveFailure(exception, operation, temporary, backupTemporary);
                 return false;
             }
 
-            bool prepared = false, backupPublished = false;
-            for (int attempt = 1; attempt <= MaxSaveAttempts; attempt++)
+            bool bPrepared = false;
+            bool bBackupPublished = false;
+            for (int attempt = 1; attempt <= MAX_SAVE_ATTEMPTS; attempt++)
             {
-                lastSaveAttemptCount = attempt;
-                Interlocked.Increment(ref saveAttemptSerial);
+                mLastSaveAttemptCount = attempt;
+                Interlocked.Increment(ref mSaveAttemptSerial);
                 try
                 {
-                    if (!prepared)
+                    if (!bPrepared)
                     {
                         operation = "prepare";
                         Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
@@ -92,37 +113,48 @@ public sealed class LunaSaveSettingsHelper : SettingHelperBase
                         {
                             byte[] candidate = File.ReadAllBytes(FilePath);
                             // A recovered corrupt primary must never replace the last good backup.
-                            if (IsReadableSetting(candidate)) previous = candidate;
+                            if (isReadableSetting(candidate))
+                            {
+                                previous = candidate;
+                            }
                         }
-                        WriteFlushed(temporary, pending);
-                        if (previous != null) WriteFlushed(backupTemporary, previous);
-                        prepared = true;
+                        writeFlushed(temporary, pending);
+                        if (previous != null)
+                        {
+                            writeFlushed(backupTemporary, previous);
+                        }
+
+                        bPrepared = true;
                     }
-                    if (previous != null && !backupPublished)
+                    if (previous != null && !bBackupPublished)
                     {
                         operation = "publish backup";
-                        PublishAtomically(backupTemporary, FilePath + ".bak", previous);
-                        backupPublished = true;
+                        publishAtomically(backupTemporary, FilePath + ".bak", previous);
+                        bBackupPublished = true;
                     }
                     operation = "publish primary";
-                    PublishAtomically(temporary, FilePath, pending);
-                    if (attempt > 1) Debug.Log("Luna progress saved after " + attempt + " atomic save attempts.");
+                    publishAtomically(temporary, FilePath, pending);
+                    if (attempt > 1)
+                    {
+                        Debug.Log("Luna progress saved after " + attempt + " atomic save attempts.");
+                    }
+
                     return true;
                 }
                 catch (IOException exception)
                 {
                     // Sharing/rename failures can be transient. Keep a complete candidate;
                     // never fall back to deleting or overwriting the destination in place.
-                    if (attempt == MaxSaveAttempts)
+                    if (attempt == MAX_SAVE_ATTEMPTS)
                     {
-                        ReportSaveFailure(exception, operation, temporary, backupTemporary);
+                        reportSaveFailure(exception, operation, temporary, backupTemporary);
                         return false;
                     }
-                    Thread.Sleep(RetryDelayMilliseconds);
+                    Thread.Sleep(RETRY_DELAY_MILLISECONDS);
                 }
                 catch (Exception exception)
                 {
-                    ReportSaveFailure(exception, operation, temporary, backupTemporary);
+                    reportSaveFailure(exception, operation, temporary, backupTemporary);
                     return false;
                 }
             }
@@ -130,11 +162,15 @@ public sealed class LunaSaveSettingsHelper : SettingHelperBase
         }
     }
 
-    private static bool IsReadableSetting(byte[] bytes)
+    private static bool isReadableSetting(byte[] bytes)
     {
         try
         {
-            using (var stream = new MemoryStream(bytes, false)) new DefaultSetting().Deserialize(stream);
+            using (var stream = new MemoryStream(bytes, false))
+            {
+                new DefaultSetting().Deserialize(stream);
+            }
+
             return true;
         }
         catch (InvalidDataException) { return false; }
@@ -143,7 +179,7 @@ public sealed class LunaSaveSettingsHelper : SettingHelperBase
         catch (FormatException) { return false; }
     }
 
-    private static void WriteFlushed(string path, byte[] bytes)
+    private static void writeFlushed(string path, byte[] bytes)
     {
         using (var stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None))
         {
@@ -152,51 +188,72 @@ public sealed class LunaSaveSettingsHelper : SettingHelperBase
         }
     }
 
-    private static void PublishAtomically(string temporary, string destination, byte[] expected)
+    private static void publishAtomically(string temporary, string destination, byte[] expected)
     {
         if (!File.Exists(temporary))
         {
             // Some replace failures can occur after a rename. Confirm the full commit
             // before treating a missing source as success or recreating its candidate.
-            if (File.Exists(destination) && SameBytes(File.ReadAllBytes(destination), expected)) return;
-            WriteFlushed(temporary, expected);
+            if (File.Exists(destination) && sameBytes(File.ReadAllBytes(destination), expected))
+            {
+                return;
+            }
+
+            writeFlushed(temporary, expected);
         }
-        if (File.Exists(destination)) File.Replace(temporary, destination, null);
-        else File.Move(temporary, destination);
+        if (File.Exists(destination))
+        {
+            File.Replace(temporary, destination, null);
+        }
+        else
+        {
+            File.Move(temporary, destination);
+        }
     }
 
-    private static bool SameBytes(byte[] left, byte[] right)
+    private static bool sameBytes(byte[] left, byte[] right)
     {
-        if (left.Length != right.Length) return false;
-        for (int index = 0; index < left.Length; index++) if (left[index] != right[index]) return false;
+        if (left.Length != right.Length)
+        {
+            return false;
+        }
+
+        for (int index = 0; index < left.Length; index++)
+        {
+            if (left[index] != right[index])
+            {
+                return false;
+            }
+        }
+
         return true;
     }
 
-    private void ReportSaveFailure(Exception exception, string operation, string temporary, string backupTemporary)
+    private void reportSaveFailure(Exception exception, string operation, string temporary, string backupTemporary)
     {
-        Debug.LogWarning("Could not save Luna progress: " + operation + " failed after " + lastSaveAttemptCount +
+        Debug.LogWarning("Could not save Luna progress: " + operation + " failed after " + mLastSaveAttemptCount +
             " attempt(s); " + exception.GetType().Name + " HResult=0x" + exception.HResult.ToString("X8") +
             "; path=" + FilePath + ". " + exception.Message +
             ". Existing complete saves and any temporary recovery files were retained: " + temporary + ", " + backupTemporary);
     }
 
-    public override string[] GetAllSettingNames() => settings.GetAllSettingNames();
-    public override void GetAllSettingNames(List<string> results) => settings.GetAllSettingNames(results);
-    public override bool HasSetting(string name) => settings.HasSetting(name);
-    public override bool RemoveSetting(string name) => settings.RemoveSetting(name);
-    public override void RemoveAllSettings() => settings.RemoveAllSettings();
-    public override bool GetBool(string name) => settings.GetBool(name);
-    public override bool GetBool(string name, bool fallback) => settings.GetBool(name, fallback);
-    public override void SetBool(string name, bool value) => settings.SetBool(name, value);
-    public override int GetInt(string name) => settings.GetInt(name);
-    public override int GetInt(string name, int fallback) => settings.GetInt(name, fallback);
-    public override void SetInt(string name, int value) => settings.SetInt(name, value);
-    public override float GetFloat(string name) => settings.GetFloat(name);
-    public override float GetFloat(string name, float fallback) => settings.GetFloat(name, fallback);
-    public override void SetFloat(string name, float value) => settings.SetFloat(name, value);
-    public override string GetString(string name) => settings.GetString(name);
-    public override string GetString(string name, string fallback) => settings.GetString(name, fallback);
-    public override void SetString(string name, string value) => settings.SetString(name, value);
+    public override string[] GetAllSettingNames() => mSettings.GetAllSettingNames();
+    public override void GetAllSettingNames(List<string> results) => mSettings.GetAllSettingNames(results);
+    public override bool HasSetting(string name) => mSettings.HasSetting(name);
+    public override bool RemoveSetting(string name) => mSettings.RemoveSetting(name);
+    public override void RemoveAllSettings() => mSettings.RemoveAllSettings();
+    public override bool GetBool(string name) => mSettings.GetBool(name);
+    public override bool GetBool(string name, bool bFallback) => mSettings.GetBool(name, bFallback);
+    public override void SetBool(string name, bool value) => mSettings.SetBool(name, value);
+    public override int GetInt(string name) => mSettings.GetInt(name);
+    public override int GetInt(string name, int fallback) => mSettings.GetInt(name, fallback);
+    public override void SetInt(string name, int value) => mSettings.SetInt(name, value);
+    public override float GetFloat(string name) => mSettings.GetFloat(name);
+    public override float GetFloat(string name, float fallback) => mSettings.GetFloat(name, fallback);
+    public override void SetFloat(string name, float value) => mSettings.SetFloat(name, value);
+    public override string GetString(string name) => mSettings.GetStringOrNull(name);
+    public override string GetString(string name, string fallback) => mSettings.GetString(name, fallback);
+    public override void SetString(string name, string value) => mSettings.SetString(name, value);
     public override T GetObject<T>(string name) => JsonUtility.FromJson<T>(GetString(name));
     public override object GetObject(Type type, string name) => JsonUtility.FromJson(GetString(name), type);
     public override T GetObject<T>(string name, T fallback) => HasSetting(name) ? GetObject<T>(name) : fallback;

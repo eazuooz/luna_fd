@@ -28,9 +28,13 @@ public class ProfileInformation : MonoBehaviour
     {
         GameObject button = gameObject.transform.Find("Button").gameObject;
         if (button)
+        {
             button.GetComponent<Image>().sprite = sprite;
+        }
         else
+        {
             gameObject.SetActive(false);
+        }
     }
 
     void Start()
@@ -41,6 +45,6 @@ public class ProfileInformation : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        
+
     }
 }

@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -17,7 +17,7 @@ namespace UnityGameFramework.Runtime
 {
     public class DefaultSettingHelper : SettingHelperBase
     {
-        private const string SettingFileName = "GameFrameworkSetting.dat";
+        private const string SETTING_FILE_NAME = "GameFrameworkSetting.dat";
 
         private string mFilePath = null;
         private DefaultSetting mSettings = null;
@@ -123,9 +123,9 @@ namespace UnityGameFramework.Runtime
             return mSettings.GetBool(settingName);
         }
 
-        public override bool GetBool(string settingName, bool defaultValue)
+        public override bool GetBool(string settingName, bool bDefaultValue)
         {
-            return mSettings.GetBool(settingName, defaultValue);
+            return mSettings.GetBool(settingName, bDefaultValue);
         }
 
         public override void SetBool(string settingName, bool value)
@@ -165,7 +165,7 @@ namespace UnityGameFramework.Runtime
 
         public override string GetString(string settingName)
         {
-            return mSettings.GetString(settingName);
+            return mSettings.GetStringOrNull(settingName);
         }
 
         public override string GetString(string settingName, string defaultValue)
@@ -222,20 +222,20 @@ namespace UnityGameFramework.Runtime
 
         private void Awake()
         {
-            mFilePath = Utility.Path.GetRegularPath(Path.Combine(Application.persistentDataPath, SettingFileName));
+            mFilePath = Utility.Path.GetRegularPathOrNull(Path.Combine(Application.persistentDataPath, SETTING_FILE_NAME));
             mSettings = new DefaultSetting();
             mSerializer = new DefaultSettingSerializer();
-            mSerializer.RegisterSerializeCallback(0, SerializeDefaultSettingCallback);
-            mSerializer.RegisterDeserializeCallback(0, DeserializeDefaultSettingCallback);
+            mSerializer.RegisterSerializeCallback(0, serializeDefaultSettingCallback);
+            mSerializer.RegisterDeserializeCallback(0, deserializeDefaultSettingCallback);
         }
 
-        private bool SerializeDefaultSettingCallback(Stream stream, DefaultSetting defaultSetting)
+        private bool serializeDefaultSettingCallback(Stream stream, DefaultSetting defaultSetting)
         {
             mSettings.Serialize(stream);
             return true;
         }
 
-        private DefaultSetting DeserializeDefaultSettingCallback(Stream stream)
+        private DefaultSetting deserializeDefaultSettingCallback(Stream stream)
         {
             mSettings.Deserialize(stream);
             return mSettings;

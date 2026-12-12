@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -17,9 +17,9 @@ namespace UnityGameFramework.Editor
     [CustomEditor(typeof(BaseComponent))]
     internal sealed class BaseComponentInspector : GameFrameworkInspector
     {
-        private const string NoneOptionName = "<None>";
-        private static readonly float[] GameSpeed = new float[] { 0f, 0.01f, 0.1f, 0.25f, 0.5f, 1f, 1.5f, 2f, 4f, 8f };
-        private static readonly string[] GameSpeedForDisplay = new string[] { "0x", "0.01x", "0.1x", "0.25x", "0.5x", "1x", "1.5x", "2x", "4x", "8x" };
+        private const string NONE_OPTION_NAME = "<None>";
+        private static readonly float[] GAME_SPEED = new float[] { 0f, 0.01f, 0.1f, 0.25f, 0.5f, 1f, 1.5f, 2f, 4f, 8f };
+        private static readonly string[] GAME_SPEED_FOR_DISPLAY = new string[] { "0x", "0.01x", "0.1x", "0.25x", "0.5x", "1x", "1.5x", "2x", "4x", "8x" };
 
         private SerializedProperty mEditorResourceMode = null;
         private SerializedProperty mEditorLanguage = null;
@@ -121,10 +121,10 @@ namespace UnityGameFramework.Editor
             EditorGUILayout.BeginVertical("box");
             {
                 float gameSpeed = EditorGUILayout.Slider("Game Speed", mGameSpeed.floatValue, 0f, 8f);
-                int selectedGameSpeed = GUILayout.SelectionGrid(GetSelectedGameSpeed(gameSpeed), GameSpeedForDisplay, 5);
+                int selectedGameSpeed = GUILayout.SelectionGrid(getSelectedGameSpeed(gameSpeed), GAME_SPEED_FOR_DISPLAY, 5);
                 if (selectedGameSpeed >= 0)
                 {
-                    gameSpeed = GetGameSpeed(selectedGameSpeed);
+                    gameSpeed = getGameSpeed(selectedGameSpeed);
                 }
 
                 if (gameSpeed != mGameSpeed.floatValue)
@@ -141,29 +141,29 @@ namespace UnityGameFramework.Editor
             }
             EditorGUILayout.EndVertical();
 
-            bool runInBackground = EditorGUILayout.Toggle("Run in Background", mRunInBackground.boolValue);
-            if (runInBackground != mRunInBackground.boolValue)
+            bool bRunInBackground = EditorGUILayout.Toggle("Run in Background", mRunInBackground.boolValue);
+            if (bRunInBackground != mRunInBackground.boolValue)
             {
                 if (EditorApplication.isPlaying)
                 {
-                    t.RunInBackground = runInBackground;
+                    t.ShouldRunInBackground = bRunInBackground;
                 }
                 else
                 {
-                    mRunInBackground.boolValue = runInBackground;
+                    mRunInBackground.boolValue = bRunInBackground;
                 }
             }
 
-            bool neverSleep = EditorGUILayout.Toggle("Never Sleep", mNeverSleep.boolValue);
-            if (neverSleep != mNeverSleep.boolValue)
+            bool bNeverSleep = EditorGUILayout.Toggle("Never Sleep", mNeverSleep.boolValue);
+            if (bNeverSleep != mNeverSleep.boolValue)
             {
                 if (EditorApplication.isPlaying)
                 {
-                    t.NeverSleep = neverSleep;
+                    t.IsNeverSleep = bNeverSleep;
                 }
                 else
                 {
-                    mNeverSleep.boolValue = neverSleep;
+                    mNeverSleep.boolValue = bNeverSleep;
                 }
             }
 
@@ -174,12 +174,12 @@ namespace UnityGameFramework.Editor
         {
             base.OnCompileComplete();
 
-            RefreshTypeNames();
+            refreshTypeNames();
         }
 
         private void OnEnable()
         {
-            mEditorResourceMode = serializedObject.FindProperty("mEditorResourceMode");
+            mEditorResourceMode = serializedObject.FindProperty("mbEditorResourceMode");
             mEditorLanguage = serializedObject.FindProperty("mEditorLanguage");
             mTextHelperTypeName = serializedObject.FindProperty("mTextHelperTypeName");
             mVersionHelperTypeName = serializedObject.FindProperty("mVersionHelperTypeName");
@@ -188,17 +188,17 @@ namespace UnityGameFramework.Editor
             mJsonHelperTypeName = serializedObject.FindProperty("mJsonHelperTypeName");
             mFrameRate = serializedObject.FindProperty("mFrameRate");
             mGameSpeed = serializedObject.FindProperty("mGameSpeed");
-            mRunInBackground = serializedObject.FindProperty("mRunInBackground");
-            mNeverSleep = serializedObject.FindProperty("mNeverSleep");
+            mRunInBackground = serializedObject.FindProperty("mbRunInBackground");
+            mNeverSleep = serializedObject.FindProperty("mbNeverSleep");
 
-            RefreshTypeNames();
+            refreshTypeNames();
         }
 
-        private void RefreshTypeNames()
+        private void refreshTypeNames()
         {
             List<string> textHelperTypeNames = new List<string>
             {
-                NoneOptionName
+                NONE_OPTION_NAME
             };
 
             textHelperTypeNames.AddRange(Type.GetRuntimeTypeNames(typeof(Utility.Text.ITextHelper)));
@@ -216,7 +216,7 @@ namespace UnityGameFramework.Editor
 
             List<string> versionHelperTypeNames = new List<string>
             {
-                NoneOptionName
+                NONE_OPTION_NAME
             };
 
             versionHelperTypeNames.AddRange(Type.GetRuntimeTypeNames(typeof(Version.IVersionHelper)));
@@ -234,7 +234,7 @@ namespace UnityGameFramework.Editor
 
             List<string> logHelperTypeNames = new List<string>
             {
-                NoneOptionName
+                NONE_OPTION_NAME
             };
 
             logHelperTypeNames.AddRange(Type.GetRuntimeTypeNames(typeof(GameFrameworkLog.ILogHelper)));
@@ -252,7 +252,7 @@ namespace UnityGameFramework.Editor
 
             List<string> compressionHelperTypeNames = new List<string>
             {
-                NoneOptionName
+                NONE_OPTION_NAME
             };
 
             compressionHelperTypeNames.AddRange(Type.GetRuntimeTypeNames(typeof(Utility.Compression.ICompressionHelper)));
@@ -270,7 +270,7 @@ namespace UnityGameFramework.Editor
 
             List<string> jsonHelperTypeNames = new List<string>
             {
-                NoneOptionName
+                NONE_OPTION_NAME
             };
 
             jsonHelperTypeNames.AddRange(Type.GetRuntimeTypeNames(typeof(Utility.Json.IJsonHelper)));
@@ -289,26 +289,26 @@ namespace UnityGameFramework.Editor
             serializedObject.ApplyModifiedProperties();
         }
 
-        private float GetGameSpeed(int selectedGameSpeed)
+        private float getGameSpeed(int selectedGameSpeed)
         {
             if (selectedGameSpeed < 0)
             {
-                return GameSpeed[0];
+                return GAME_SPEED[0];
             }
 
-            if (selectedGameSpeed >= GameSpeed.Length)
+            if (selectedGameSpeed >= GAME_SPEED.Length)
             {
-                return GameSpeed[GameSpeed.Length - 1];
+                return GAME_SPEED[GAME_SPEED.Length - 1];
             }
 
-            return GameSpeed[selectedGameSpeed];
+            return GAME_SPEED[selectedGameSpeed];
         }
 
-        private int GetSelectedGameSpeed(float gameSpeed)
+        private int getSelectedGameSpeed(float gameSpeed)
         {
-            for (int i = 0; i < GameSpeed.Length; i++)
+            for (int i = 0; i < GAME_SPEED.Length; i++)
             {
-                if (gameSpeed == GameSpeed[i])
+                if (gameSpeed == GAME_SPEED[i])
                 {
                     return i;
                 }

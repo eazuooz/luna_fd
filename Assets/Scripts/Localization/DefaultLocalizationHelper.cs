@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -18,62 +18,62 @@ namespace UnityGameFramework.Runtime
 {
     public class DefaultLocalizationHelper : LocalizationHelperBase
     {
-        private static readonly string[] ColumnSplitSeparator = new string[] { "\t" };
-        private static readonly string BytesAssetExtension = ".bytes";
-        private const int ColumnCount = 4;
+        private static readonly string[] COLUMN_SPLIT_SEPARATOR = new string[] { "\t" };
+        private static readonly string BYTES_ASSET_EXTENSION = ".bytes";
+        private const int COLUMN_COUNT = 4;
 
         private ResourceComponent mResourceComponent = null;
 
-        public override Language SystemLanguage
+        public override ELanguage SystemLanguage
         {
             get
             {
                 switch (Application.systemLanguage)
                 {
-                    case UnityEngine.SystemLanguage.Afrikaans: return Language.Afrikaans;
-                    case UnityEngine.SystemLanguage.Arabic: return Language.Arabic;
-                    case UnityEngine.SystemLanguage.Basque: return Language.Basque;
-                    case UnityEngine.SystemLanguage.Belarusian: return Language.Belarusian;
-                    case UnityEngine.SystemLanguage.Bulgarian: return Language.Bulgarian;
-                    case UnityEngine.SystemLanguage.Catalan: return Language.Catalan;
-                    case UnityEngine.SystemLanguage.Chinese: return Language.ChineseSimplified;
-                    case UnityEngine.SystemLanguage.ChineseSimplified: return Language.ChineseSimplified;
-                    case UnityEngine.SystemLanguage.ChineseTraditional: return Language.ChineseTraditional;
-                    case UnityEngine.SystemLanguage.Czech: return Language.Czech;
-                    case UnityEngine.SystemLanguage.Danish: return Language.Danish;
-                    case UnityEngine.SystemLanguage.Dutch: return Language.Dutch;
-                    case UnityEngine.SystemLanguage.English: return Language.English;
-                    case UnityEngine.SystemLanguage.Estonian: return Language.Estonian;
-                    case UnityEngine.SystemLanguage.Faroese: return Language.Faroese;
-                    case UnityEngine.SystemLanguage.Finnish: return Language.Finnish;
-                    case UnityEngine.SystemLanguage.French: return Language.French;
-                    case UnityEngine.SystemLanguage.German: return Language.German;
-                    case UnityEngine.SystemLanguage.Greek: return Language.Greek;
-                    case UnityEngine.SystemLanguage.Hebrew: return Language.Hebrew;
-                    case UnityEngine.SystemLanguage.Hungarian: return Language.Hungarian;
-                    case UnityEngine.SystemLanguage.Icelandic: return Language.Icelandic;
-                    case UnityEngine.SystemLanguage.Indonesian: return Language.Indonesian;
-                    case UnityEngine.SystemLanguage.Italian: return Language.Italian;
-                    case UnityEngine.SystemLanguage.Japanese: return Language.Japanese;
-                    case UnityEngine.SystemLanguage.Korean: return Language.Korean;
-                    case UnityEngine.SystemLanguage.Latvian: return Language.Latvian;
-                    case UnityEngine.SystemLanguage.Lithuanian: return Language.Lithuanian;
-                    case UnityEngine.SystemLanguage.Norwegian: return Language.Norwegian;
-                    case UnityEngine.SystemLanguage.Polish: return Language.Polish;
-                    case UnityEngine.SystemLanguage.Portuguese: return Language.PortuguesePortugal;
-                    case UnityEngine.SystemLanguage.Romanian: return Language.Romanian;
-                    case UnityEngine.SystemLanguage.Russian: return Language.Russian;
-                    case UnityEngine.SystemLanguage.SerboCroatian: return Language.SerboCroatian;
-                    case UnityEngine.SystemLanguage.Slovak: return Language.Slovak;
-                    case UnityEngine.SystemLanguage.Slovenian: return Language.Slovenian;
-                    case UnityEngine.SystemLanguage.Spanish: return Language.Spanish;
-                    case UnityEngine.SystemLanguage.Swedish: return Language.Swedish;
-                    case UnityEngine.SystemLanguage.Thai: return Language.Thai;
-                    case UnityEngine.SystemLanguage.Turkish: return Language.Turkish;
-                    case UnityEngine.SystemLanguage.Ukrainian: return Language.Ukrainian;
-                    case UnityEngine.SystemLanguage.Unknown: return Language.Unspecified;
-                    case UnityEngine.SystemLanguage.Vietnamese: return Language.Vietnamese;
-                    default: return Language.Unspecified;
+                    case UnityEngine.SystemLanguage.Afrikaans: return ELanguage.Afrikaans;
+                    case UnityEngine.SystemLanguage.Arabic: return ELanguage.Arabic;
+                    case UnityEngine.SystemLanguage.Basque: return ELanguage.Basque;
+                    case UnityEngine.SystemLanguage.Belarusian: return ELanguage.Belarusian;
+                    case UnityEngine.SystemLanguage.Bulgarian: return ELanguage.Bulgarian;
+                    case UnityEngine.SystemLanguage.Catalan: return ELanguage.Catalan;
+                    case UnityEngine.SystemLanguage.Chinese: return ELanguage.ChineseSimplified;
+                    case UnityEngine.SystemLanguage.ChineseSimplified: return ELanguage.ChineseSimplified;
+                    case UnityEngine.SystemLanguage.ChineseTraditional: return ELanguage.ChineseTraditional;
+                    case UnityEngine.SystemLanguage.Czech: return ELanguage.Czech;
+                    case UnityEngine.SystemLanguage.Danish: return ELanguage.Danish;
+                    case UnityEngine.SystemLanguage.Dutch: return ELanguage.Dutch;
+                    case UnityEngine.SystemLanguage.English: return ELanguage.English;
+                    case UnityEngine.SystemLanguage.Estonian: return ELanguage.Estonian;
+                    case UnityEngine.SystemLanguage.Faroese: return ELanguage.Faroese;
+                    case UnityEngine.SystemLanguage.Finnish: return ELanguage.Finnish;
+                    case UnityEngine.SystemLanguage.French: return ELanguage.French;
+                    case UnityEngine.SystemLanguage.German: return ELanguage.German;
+                    case UnityEngine.SystemLanguage.Greek: return ELanguage.Greek;
+                    case UnityEngine.SystemLanguage.Hebrew: return ELanguage.Hebrew;
+                    case UnityEngine.SystemLanguage.Hungarian: return ELanguage.Hungarian;
+                    case UnityEngine.SystemLanguage.Icelandic: return ELanguage.Icelandic;
+                    case UnityEngine.SystemLanguage.Indonesian: return ELanguage.Indonesian;
+                    case UnityEngine.SystemLanguage.Italian: return ELanguage.Italian;
+                    case UnityEngine.SystemLanguage.Japanese: return ELanguage.Japanese;
+                    case UnityEngine.SystemLanguage.Korean: return ELanguage.Korean;
+                    case UnityEngine.SystemLanguage.Latvian: return ELanguage.Latvian;
+                    case UnityEngine.SystemLanguage.Lithuanian: return ELanguage.Lithuanian;
+                    case UnityEngine.SystemLanguage.Norwegian: return ELanguage.Norwegian;
+                    case UnityEngine.SystemLanguage.Polish: return ELanguage.Polish;
+                    case UnityEngine.SystemLanguage.Portuguese: return ELanguage.PortuguesePortugal;
+                    case UnityEngine.SystemLanguage.Romanian: return ELanguage.Romanian;
+                    case UnityEngine.SystemLanguage.Russian: return ELanguage.Russian;
+                    case UnityEngine.SystemLanguage.SerboCroatian: return ELanguage.SerboCroatian;
+                    case UnityEngine.SystemLanguage.Slovak: return ELanguage.Slovak;
+                    case UnityEngine.SystemLanguage.Slovenian: return ELanguage.Slovenian;
+                    case UnityEngine.SystemLanguage.Spanish: return ELanguage.Spanish;
+                    case UnityEngine.SystemLanguage.Swedish: return ELanguage.Swedish;
+                    case UnityEngine.SystemLanguage.Thai: return ELanguage.Thai;
+                    case UnityEngine.SystemLanguage.Turkish: return ELanguage.Turkish;
+                    case UnityEngine.SystemLanguage.Ukrainian: return ELanguage.Ukrainian;
+                    case UnityEngine.SystemLanguage.Unknown: return ELanguage.Unspecified;
+                    case UnityEngine.SystemLanguage.Vietnamese: return ELanguage.Vietnamese;
+                    default: return ELanguage.Unspecified;
                 }
             }
         }
@@ -83,7 +83,7 @@ namespace UnityGameFramework.Runtime
             TextAsset dictionaryTextAsset = dictionaryAsset as TextAsset;
             if (dictionaryTextAsset != null)
             {
-                if (dictionaryAssetName.EndsWith(BytesAssetExtension, StringComparison.Ordinal))
+                if (dictionaryAssetName.EndsWith(BYTES_ASSET_EXTENSION, StringComparison.Ordinal))
                 {
                     return localizationManager.ParseData(dictionaryTextAsset.bytes, userData);
                 }
@@ -99,7 +99,7 @@ namespace UnityGameFramework.Runtime
 
         public override bool ReadData(ILocalizationManager localizationManager, string dictionaryAssetName, byte[] dictionaryBytes, int startIndex, int length, object userData)
         {
-            if (dictionaryAssetName.EndsWith(BytesAssetExtension, StringComparison.Ordinal))
+            if (dictionaryAssetName.EndsWith(BYTES_ASSET_EXTENSION, StringComparison.Ordinal))
             {
                 return localizationManager.ParseData(dictionaryBytes, startIndex, length, userData);
             }
@@ -115,15 +115,15 @@ namespace UnityGameFramework.Runtime
             {
                 int position = 0;
                 string dictionaryLineString = null;
-                while ((dictionaryLineString = dictionaryString.ReadLine(ref position)) != null)
+                while ((dictionaryLineString = dictionaryString.ReadLineOrNull(ref position)) != null)
                 {
                     if (dictionaryLineString[0] == '#')
                     {
                         continue;
                     }
 
-                    string[] splitedLine = dictionaryLineString.Split(ColumnSplitSeparator, StringSplitOptions.None);
-                    if (splitedLine.Length != ColumnCount)
+                    string[] splitedLine = dictionaryLineString.Split(COLUMN_SPLIT_SEPARATOR, StringSplitOptions.None);
+                    if (splitedLine.Length != COLUMN_COUNT)
                     {
                         Log.Warning("Can not parse dictionary line string '{0}' which column count is invalid.", dictionaryLineString);
                         return false;
@@ -184,7 +184,7 @@ namespace UnityGameFramework.Runtime
 
         private void Start()
         {
-            mResourceComponent = GameEntry.GetComponent<ResourceComponent>();
+            mResourceComponent = GameEntry.GetComponentOrNull<ResourceComponent>();
             if (mResourceComponent == null)
             {
                 Log.Fatal("Resource component is invalid.");

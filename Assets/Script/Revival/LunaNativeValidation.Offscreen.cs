@@ -18,11 +18,15 @@ public sealed partial class LunaNativeValidation
 
     // Explicit diagnostic fallback. This renders the live scene but temporarily converts
     // overlay canvases to camera-space; it is not evidence of an OS-window backbuffer.
-    private Texture2D CaptureOffscreen(int width, int height, System.Action<int, int> measureUi = null)
+    private Texture2D captureOffscreen(int width, int height, System.Action<int, int> measureUi = null)
     {
         Camera camera = LunaBootstrap.GameplayCamera;
-        if (!camera) camera = Camera.main;
-        Require(camera, "No live gameplay camera for offscreen capture.");
+        if (!camera)
+        {
+            camera = Camera.main;
+        }
+
+        require(camera, "No live gameplay camera for offscreen capture.");
         RenderTexture target = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
         target.name = "Luna diagnostic offscreen target";
         target.Create();
@@ -36,7 +40,12 @@ public sealed partial class LunaNativeValidation
             camera.targetTexture = target;
             foreach (Canvas canvas in FindObjectsByType<Canvas>(FindObjectsInactive.Exclude).Where(c => c.isRootCanvas))
             {
-                canvases.Add(new CanvasCaptureState { canvas = canvas, mode = canvas.renderMode, camera = canvas.worldCamera, plane = canvas.planeDistance });
+                var captureState = new CanvasCaptureState();
+                captureState.canvas = canvas;
+                captureState.mode = canvas.renderMode;
+                captureState.camera = canvas.worldCamera;
+                captureState.plane = canvas.planeDistance;
+                canvases.Add(captureState);
                 if (canvas.renderMode == RenderMode.ScreenSpaceOverlay)
                 {
                     canvas.renderMode = RenderMode.ScreenSpaceCamera;
@@ -46,89 +55,165 @@ public sealed partial class LunaNativeValidation
                 }
             }
             Canvas.ForceUpdateCanvases();
-            if (measureUi == null) MeasureCriticalUiBounds(width, height);
-            else measureUi(width, height);
+            if (measureUi == null)
+            {
+                measureCriticalUiBounds(width, height);
+            }
+            else
+            {
+                measureUi(width, height);
+            }
+
             if (GraphicsSettings.currentRenderPipeline != null)
             {
-                var request = new RenderPipeline.StandardRequest { destination = target };
-                Require(RenderPipeline.SupportsRenderRequest(camera, request), "Active pipeline does not support a standard explicit render request.");
+                RenderPipeline.StandardRequest initializedValue = new RenderPipeline.StandardRequest();
+                initializedValue.destination = target;
+                RenderPipeline.StandardRequest request = initializedValue;
+                require(RenderPipeline.SupportsRenderRequest(camera, request), "Active pipeline does not support a standard explicit render request.");
                 RenderPipeline.SubmitRenderRequest(camera, request);
             }
-            else camera.Render();
+            else
+            {
+                camera.Render();
+            }
+
             RenderTexture.active = target;
             pixels = new Texture2D(width, height, TextureFormat.RGBA32, false);
             pixels.ReadPixels(new Rect(0, 0, width, height), 0, 0, false);
             pixels.Apply(false, false);
-            current.observations.Add("Explicit pipeline render to " + width + "x" + height + "; " + canvases.Count + " root canvases inspected, overlay canvases temporarily camera-space. Physical display/backbuffer not validated.");
+            mCurrent.observations.Add("Explicit pipeline render to " + width + "x" + height + "; " + canvases.Count + " root canvases inspected, overlay canvases temporarily camera-space. Physical display/backbuffer not validated.");
             return pixels;
         }
         catch
         {
-            if (pixels != null) Destroy(pixels);
+            if (pixels != null)
+            {
+                Destroy(pixels);
+            }
+
             throw;
         }
         finally
         {
             foreach (CanvasCaptureState state in canvases)
             {
-                if (!state.canvas) continue;
-                state.canvas.renderMode = state.mode; state.canvas.worldCamera = state.camera; state.canvas.planeDistance = state.plane;
+                if (!state.canvas)
+                {
+                    continue;
+                }
+
+                state.canvas.renderMode = state.mode;
+                state.canvas.worldCamera = state.camera;
+                state.canvas.planeDistance = state.plane;
             }
-            camera.targetTexture = previousTarget; camera.cullingMask = previousMask;
+            camera.targetTexture = previousTarget;
+            camera.cullingMask = previousMask;
             RenderTexture.active = previousActive;
-            target.Release(); Destroy(target);
+            target.Release();
+            Destroy(target);
             Canvas.ForceUpdateCanvases();
         }
     }
 
-    private readonly List<string> renderBoundsFailures = new List<string>();
-    private void MeasureCriticalUiBounds(int width, int height)
+    private readonly List<string> mRenderBoundsFailures = new List<string>();
+    private void measureCriticalUiBounds(int width, int height)
     {
-        renderBoundsFailures.Clear();
-        UIPlayer player = Active<UIPlayer>();
-        foreach (string name in new[] { "ButtonLeft", "ButtonRight" }) MeasureUiRect(player, name, width, height);
-        MeasureUiRect(player, "BattleGuidance", width, height);
+        mRenderBoundsFailures.Clear();
+        UIPlayer player = active<UIPlayer>();
+        foreach (string name in new[] { "ButtonLeft", "ButtonRight" })
+        {
+            measureUiRect(player, name, width, height);
+        }
+
+        measureUiRect(player, "BattleGuidance", width, height);
         if (player != null)
-            foreach (var card in player.SummonCards)
+        {
+            foreach (UIPlayer.CardData card in player.SummonCards)
             {
-                MeasureUiRect(card.StatusText.rectTransform, card.button.name + "/SummonStatus", width, height);
-                MeasureUiRect(card.button, "Summons/Text", width, height);
+                measureUiRect(card.StatusText.rectTransform, card.button.name + "/SummonStatus", width, height);
+                measureUiRect(card.button, "Summons/Text", width, height);
             }
-        UISkill skill = Active<UISkill>();
-        for (int i = 0; i < 3; i++) MeasureUiRect(skill, "Skill_Button_" + i, width, height);
-        UIGameOption options = Active<UIGameOption>();
-        foreach (string name in new[] { "ButtonOption", "ButtonSound" }) MeasureUiRect(options, name, width, height);
-        UIProgressBar progress = Active<UIProgressBar>();
-        foreach (string name in new[] { "MinimapImage", "MinimapText", "TitleText", "Text", "Text (1)", "Text (2)" }) MeasureUiRect(progress, name, width, height);
+        }
+
+        UISkill skill = active<UISkill>();
+        for (int i = 0; i < 3; i++)
+        {
+            measureUiRect(skill, "Skill_Button_" + i, width, height);
+        }
+
+        UIGameOption options = active<UIGameOption>();
+        foreach (string name in new[] { "ButtonOption", "ButtonSound" })
+        {
+            measureUiRect(options, name, width, height);
+        }
+
+        UIProgressBar progress = active<UIProgressBar>();
+        foreach (string name in new[] { "MinimapImage", "MinimapText", "TitleText", "Text", "Text (1)", "Text (2)" })
+        {
+            measureUiRect(progress, name, width, height);
+        }
+
         Text[] distanceLabels = progress ? progress.GetComponentsInChildren<Text>().Where(t => t.name == "DistanceText").ToArray() : new Text[0];
-        if (distanceLabels.Length == 0) renderBoundsFailures.Add("No active minimap distance label.");
-        foreach (Text label in distanceLabels) MeasureUiRect(label.rectTransform, "UIProgressBar/" + label.transform.parent.name + "/DistanceText", width, height);
+        if (distanceLabels.Length == 0)
+        {
+            mRenderBoundsFailures.Add("No active minimap distance label.");
+        }
+
+        foreach (Text label in distanceLabels)
+        {
+            measureUiRect(label.rectTransform, "UIProgressBar/" + label.transform.parent.name + "/DistanceText", width, height);
+        }
     }
-    private void MeasureUiRect(Component owner, string path, int width, int height)
+    private void measureUiRect(Component owner, string path, int width, int height)
     {
         Transform child = owner ? owner.transform.Find(path) : null;
-        MeasureUiRect(child as RectTransform, (owner ? owner.GetType().Name : "missing form") + "/" + path, width, height);
+        measureUiRect(child as RectTransform, (owner ? owner.GetType().Name : "missing form") + "/" + path, width, height);
     }
-    private void MeasureUiRect(RectTransform rect, string name, int width, int height)
+    private void measureUiRect(RectTransform rect, string name, int width, int height)
     {
-        if (!rect || !rect.gameObject.activeInHierarchy) { renderBoundsFailures.Add(name + " is missing or inactive."); return; }
+        if (!rect || !rect.gameObject.activeInHierarchy)
+        {
+            mRenderBoundsFailures.Add(name + " is missing or inactive.");
+            return;
+        }
         Canvas canvas = rect.GetComponentInParent<Canvas>();
-        if (!canvas) { renderBoundsFailures.Add(name + " has no Canvas."); return; }
+        if (!canvas)
+        {
+            mRenderBoundsFailures.Add(name + " has no Canvas.");
+            return;
+        }
         canvas = canvas.rootCanvas;
         Camera camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
-        if (canvas.renderMode != RenderMode.ScreenSpaceOverlay && !camera) { renderBoundsFailures.Add(name + " has no render camera."); return; }
-        Vector3[] corners = new Vector3[4]; rect.GetWorldCorners(corners);
-        Vector2 min = new Vector2(float.PositiveInfinity, float.PositiveInfinity), max = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
+        if (canvas.renderMode != RenderMode.ScreenSpaceOverlay && !camera)
+        {
+            mRenderBoundsFailures.Add(name + " has no render camera.");
+            return;
+        }
+        Vector3[] corners = new Vector3[4];
+        rect.GetWorldCorners(corners);
+        Vector2 min = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
+        Vector2 max = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
         foreach (Vector3 corner in corners)
         {
             Vector3 point = camera ? camera.WorldToViewportPoint(corner) : corner;
-            if (camera) { if (point.z <= 0) renderBoundsFailures.Add(name + " is behind its camera."); point.x *= width; point.y *= height; }
-            min = Vector2.Min(min, point); max = Vector2.Max(max, point);
+            if (camera)
+            {
+                if (point.z <= 0)
+                {
+                    mRenderBoundsFailures.Add(name + " is behind its camera.");
+                }
+                point.x *= width;
+                point.y *= height;
+            }
+            min = Vector2.Min(min, point);
+            max = Vector2.Max(max, point);
         }
-        current.observations.Add("Critical UI bounds " + name + ": [" + min.x.ToString("F2") + "," + min.y.ToString("F2") + "]..[" + max.x.ToString("F2") + "," + max.y.ToString("F2") + "] in " + width + "x" + height);
-        const float tolerance = 1f;
-        if (min.x < -tolerance || min.y < -tolerance || max.x > width + tolerance || max.y > height + tolerance || max.x <= min.x || max.y <= min.y)
-            renderBoundsFailures.Add(name + " is clipped or has no area: " + min + ".." + max);
+        mCurrent.observations.Add("Critical UI bounds " + name + ": [" + min.x.ToString("F2") + "," + min.y.ToString("F2") + "]..[" + max.x.ToString("F2") + "," + max.y.ToString("F2") + "] in " + width + "x" + height);
+        const float TOLERANCE = 1f;
+        if (min.x < -TOLERANCE || min.y < -TOLERANCE || max.x > width + TOLERANCE || max.y > height + TOLERANCE || max.x <= min.x || max.y <= min.y)
+        {
+            mRenderBoundsFailures.Add(name + " is clipped or has no area: " + min + ".." + max);
+        }
     }
 }
 #endif

@@ -1,7 +1,9 @@
 //------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
+// Homepage: https://www.yamyamcoding.com/
+// Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
 
 using GameFramework;
@@ -45,18 +47,27 @@ namespace UnityGameFramework.Runtime
         private readonly HashSet<AssetLease> mPendingAssets = new HashSet<AssetLease>();
         private readonly Dictionary<object, List<AssetLease>> mAssetHandles = new Dictionary<object, List<AssetLease>>();
         private readonly List<SceneLease> mSceneHandles = new List<SceneLease>();
-        private bool mIsShuttingDown;
-        private bool mIsShutdown;
+        private bool mbShuttingDown;
+        private bool mbShutdown;
 
-        public bool IsShuttingDown => mIsShuttingDown;
-        public bool IsShutdown => mIsShutdown;
+        public bool IsShuttingDown => mbShuttingDown;
+        public bool IsShutdown => mbShutdown;
         public int LoadedHandleCount
         {
             get
             {
                 int count = 0;
-                foreach (List<AssetLease> leases in mAssetHandles.Values) count += leases.Count;
-                foreach (SceneLease lease in mSceneHandles) if (!lease.Loading && !lease.Unloading) count++;
+                foreach (List<AssetLease> leases in mAssetHandles.Values)
+                {
+                    count += leases.Count;
+                }
+                foreach (SceneLease lease in mSceneHandles)
+                {
+                    if (!lease.Loading && !lease.Unloading)
+                    {
+                        count++;
+                    }
+                }
                 return count;
             }
         }
@@ -65,7 +76,13 @@ namespace UnityGameFramework.Runtime
             get
             {
                 int count = mPendingAssets.Count;
-                foreach (SceneLease lease in mSceneHandles) if (lease.Loading) count++;
+                foreach (SceneLease lease in mSceneHandles)
+                {
+                    if (lease.Loading)
+                    {
+                        count++;
+                    }
+                }
                 return count;
             }
         }
@@ -74,13 +91,19 @@ namespace UnityGameFramework.Runtime
             get
             {
                 int count = 0;
-                foreach (SceneLease lease in mSceneHandles) if (lease.Unloading) count++;
+                foreach (SceneLease lease in mSceneHandles)
+                {
+                    if (lease.Unloading)
+                    {
+                        count++;
+                    }
+                }
                 return count;
             }
         }
 
         /// <summary>Reject new work while accepted loads still notify their native owners.</summary>
-        public void BeginShutdown() => mIsShuttingDown = true;
+        public void BeginShutdown() => mbShuttingDown = true;
 
         /// <summary>
         /// Call after native modules and their pools have released their objects. Late loads
@@ -88,21 +111,39 @@ namespace UnityGameFramework.Runtime
         /// </summary>
         public void Shutdown()
         {
-            if (mIsShutdown) return;
-            mIsShuttingDown = mIsShutdown = true;
-            foreach (AssetLease lease in new List<AssetLease>(mPendingAssets)) ReleaseAsset(lease);
+            if (mbShutdown)
+            {
+                return;
+            }
+            mbShutdown = true;
+            mbShuttingDown = true;
+            foreach (AssetLease lease in new List<AssetLease>(mPendingAssets))
+            {
+                releaseAsset(lease);
+            }
             var loaded = new List<AssetLease>();
-            foreach (List<AssetLease> leases in mAssetHandles.Values) loaded.AddRange(leases);
-            foreach (AssetLease lease in loaded) ReleaseAsset(lease);
+            foreach (List<AssetLease> leases in mAssetHandles.Values)
+            {
+                loaded.AddRange(leases);
+            }
+            foreach (AssetLease lease in loaded)
+            {
+                releaseAsset(lease);
+            }
             foreach (SceneLease lease in mSceneHandles.ToArray())
-                if (!lease.Loading && !lease.Unloading) StartUnloadScene(lease, null, null);
+            {
+                if (!lease.Loading && !lease.Unloading)
+                {
+                    startUnloadScene(lease, null, null);
+                }
+            }
         }
 
         // ─── Addressables에서 사용 안 하는 프로퍼티들 (기본값 반환) ───
 
         public string ReadOnlyPath => string.Empty;
         public string ReadWritePath => string.Empty;
-        public ResourceMode ResourceMode => ResourceMode.Package;
+        public EResourceMode ResourceMode => EResourceMode.Package;
         public string CurrentVariant => null;
         public PackageVersionListSerializer PackageVersionListSerializer => null;
         public UpdatableVersionListSerializer UpdatableVersionListSerializer => null;
@@ -114,7 +155,7 @@ namespace UnityGameFramework.Runtime
         public int AssetCount => mAssetHandles.Count;
         public int ResourceCount => 0;
         public int ResourceGroupCount => 0;
-        public string UpdatePrefixUri { get => string.Empty; set { } }
+        public string UpdatePrefixURI { get => string.Empty; set { } }
         public int GenerateReadWriteVersionListLength { get => 0; set { } }
         public string ApplyingResourcePackPath => string.Empty;
         public int ApplyWaitingCount => 0;
@@ -154,7 +195,7 @@ namespace UnityGameFramework.Runtime
 
         public void SetReadOnlyPath(string readOnlyPath) { }
         public void SetReadWritePath(string readWritePath) { }
-        public void SetResourceMode(ResourceMode resourceMode) { }
+        public void SetResourceMode(EResourceMode resourceMode) { }
         public void SetCurrentVariant(string currentVariant) { }
         public void SetObjectPoolManager(IObjectPoolManager objectPoolManager) { }
         public void SetFileSystemManager(IFileSystemManager fileSystemManager) { }
@@ -175,10 +216,10 @@ namespace UnityGameFramework.Runtime
 
         // ─── 버전/업데이트 (Addressables가 자체 처리, no-op) ───
 
-        public CheckVersionListResult CheckVersionList(int latestInternalResourceVersion) => CheckVersionListResult.Updated;
+        public ECheckVersionListResult CheckVersionList(int latestInternalResourceVersion) => ECheckVersionListResult.Updated;
         public void UpdateVersionList(int versionListLength, int versionListHashCode, int versionListCompressedLength, int versionListCompressedHashCode, UpdateVersionListCallbacks updateVersionListCallbacks) { }
         public void VerifyResources(int verifyResourceLengthPerFrame, VerifyResourcesCompleteCallback verifyResourcesCompleteCallback) => verifyResourcesCompleteCallback?.Invoke(true);
-        public void CheckResources(bool ignoreOtherVariant, CheckResourcesCompleteCallback checkResourcesCompleteCallback) => checkResourcesCompleteCallback?.Invoke(0, 0, 0, 0L, 0L);
+        public void CheckResources(bool bIgnoreOtherVariant, CheckResourcesCompleteCallback checkResourcesCompleteCallback) => checkResourcesCompleteCallback?.Invoke(0, 0, 0, 0L, 0L);
         public void ApplyResources(string resourcePackPath, ApplyResourcesCompleteCallback applyResourcesCompleteCallback) { }
         public void UpdateResources(UpdateResourcesCompleteCallback updateResourcesCompleteCallback) => updateResourcesCompleteCallback?.Invoke(null, true);
         public void UpdateResources(string resourceGroupName, UpdateResourcesCompleteCallback updateResourcesCompleteCallback) => updateResourcesCompleteCallback?.Invoke(null, true);
@@ -187,12 +228,12 @@ namespace UnityGameFramework.Runtime
 
         // ─── TaskInfo ───
 
-        public TaskInfo[] GetAllLoadAssetInfos() => new TaskInfo[0];
-        public void GetAllLoadAssetInfos(List<TaskInfo> results) { }
+        public STaskInfo[] GetAllLoadAssetInfos() => new STaskInfo[0];
+        public void GetAllLoadAssetInfos(List<STaskInfo> results) { }
 
         // ─── 에셋 존재 여부 ───
 
-        public HasAssetResult HasAsset(string assetName) => HasAssetResult.AssetOnDisk;
+        public EHasAssetResult HasAsset(string assetName) => EHasAssetResult.AssetOnDisk;
 
         // ─── LoadAsset ───
 
@@ -219,35 +260,42 @@ namespace UnityGameFramework.Runtime
 
         public void LoadAsset(string assetName, Type assetType, int priority, LoadAssetCallbacks loadAssetCallbacks, object userData)
         {
-            if (mIsShuttingDown)
+            if (mbShuttingDown)
             {
-                loadAssetCallbacks?.LoadAssetFailureCallback?.Invoke(assetName, LoadResourceStatus.NotExist, "Resource manager is shutting down.", userData);
+                loadAssetCallbacks?.LoadAssetFailureCallback?.Invoke(assetName, ELoadResourceStatus.NotExist, "Resource manager is shutting down.", userData);
                 return;
             }
             if (string.IsNullOrEmpty(assetName))
             {
-                loadAssetCallbacks?.LoadAssetFailureCallback?.Invoke(assetName, LoadResourceStatus.NotExist, "Asset name is invalid.", userData);
+                loadAssetCallbacks?.LoadAssetFailureCallback?.Invoke(assetName, ELoadResourceStatus.NotExist, "Asset name is invalid.", userData);
                 return;
             }
 
             float startTime = Time.time;
-            var lease = new AssetLease { Handle = Addressables.LoadAssetAsync<object>(assetName) };
+            var lease = new AssetLease();
+            lease.Handle = Addressables.LoadAssetAsync<object>(assetName);
             mPendingAssets.Add(lease);
             lease.Handle.Completed += op =>
             {
-                // Releasing an in-flight Addressables operation is supported. Its internal
-                // completion may still arrive, but this request no longer owns a reference.
+                // Releasing the handle does not make the underlying request terminal.
+                // Retain pending accounting until Addressables reports completion.
                 mPendingAssets.Remove(lease);
-                if (lease.Released) return;
-                if (mIsShutdown)
+                if (lease.Released)
                 {
-                    ReleaseAsset(lease);
                     return;
                 }
+
+                if (mbShutdown)
+                {
+                    releaseAsset(lease);
+                    return;
+                }
+
                 if (op.Status == AsyncOperationStatus.Succeeded && op.Result != null)
                 {
                     lease.Asset = op.Result;
-                    if (!mAssetHandles.TryGetValue(lease.Asset, out List<AssetLease> handles))
+                    List<AssetLease> handles;
+                    if (!mAssetHandles.TryGetValue(lease.Asset, out handles))
                     {
                         handles = new List<AssetLease>();
                         mAssetHandles.Add(lease.Asset, handles);
@@ -257,34 +305,46 @@ namespace UnityGameFramework.Runtime
                 }
                 else
                 {
-                    // 실패한 오퍼레이션도 반납해야 한다. 없으면 잘못된 주소를 반복 요청할 때마다 샌다.
-                    // Releasing invalidates the handle, so read its exception first.
-                    string errorMsg = op.OperationException != null ? op.OperationException.Message : $"Addressables failed to load '{assetName}'.";
-                    ReleaseAsset(lease);
-                    loadAssetCallbacks?.LoadAssetFailureCallback?.Invoke(assetName, LoadResourceStatus.NotExist, errorMsg, userData);
+                    string errorMessage = op.OperationException != null
+                        ? op.OperationException.Message
+                        : $"Addressables failed to load '{assetName}'.";
+                    releaseAsset(lease);
+                    loadAssetCallbacks?.LoadAssetFailureCallback?.Invoke(assetName, ELoadResourceStatus.NotExist, errorMessage, userData);
                 }
             };
         }
 
         public void UnloadAsset(object asset)
         {
-            if (asset != null && mAssetHandles.TryGetValue(asset, out List<AssetLease> handles) && handles.Count > 0)
-                ReleaseAsset(handles[handles.Count - 1]);
+            List<AssetLease> handles;
+            if (asset != null && mAssetHandles.TryGetValue(asset, out handles) && handles.Count > 0)
+            {
+                releaseAsset(handles[handles.Count - 1]);
+            }
         }
 
-        private void ReleaseAsset(AssetLease lease)
+        private void releaseAsset(AssetLease lease)
         {
-            if (lease.Released) return;
+            if (lease.Released)
+            {
+                return;
+            }
             lease.Released = true;
-            // A released in-flight operation still finishes internally. Keep it in the
-            // pending set until its completion callback so shutdown can genuinely drain it.
-            if (lease.Asset != null && mAssetHandles.TryGetValue(lease.Asset, out List<AssetLease> handles))
+            // The accepted operation still owns its pending slot until the completion callback.
+            List<AssetLease> handles;
+            if (lease.Asset != null && mAssetHandles.TryGetValue(lease.Asset, out handles))
             {
                 handles.Remove(lease);
-                if (handles.Count == 0) mAssetHandles.Remove(lease.Asset);
+                if (handles.Count == 0)
+                {
+                    mAssetHandles.Remove(lease.Asset);
+                }
             }
             lease.Asset = null;
-            if (lease.Handle.IsValid()) Addressables.Release(lease.Handle);
+            if (lease.Handle.IsValid())
+            {
+                Addressables.Release(lease.Handle);
+            }
         }
 
         // ─── LoadScene ───
@@ -300,34 +360,45 @@ namespace UnityGameFramework.Runtime
 
         public void LoadScene(string sceneAssetName, int priority, LoadSceneCallbacks loadSceneCallbacks, object userData)
         {
-            if (mIsShuttingDown)
+            if (mbShuttingDown)
             {
-                loadSceneCallbacks?.LoadSceneFailureCallback?.Invoke(sceneAssetName, LoadResourceStatus.NotExist, "Resource manager is shutting down.", userData);
+                loadSceneCallbacks?.LoadSceneFailureCallback?.Invoke(sceneAssetName, ELoadResourceStatus.NotExist, "Resource manager is shutting down.", userData);
                 return;
             }
             if (string.IsNullOrEmpty(sceneAssetName))
             {
-                loadSceneCallbacks?.LoadSceneFailureCallback?.Invoke(sceneAssetName, LoadResourceStatus.NotExist, "Scene asset name is invalid.", userData);
+                loadSceneCallbacks?.LoadSceneFailureCallback?.Invoke(sceneAssetName, ELoadResourceStatus.NotExist, "Scene asset name is invalid.", userData);
                 return;
             }
 
             float startTime = Time.time;
-            var lease = new SceneLease { Name = sceneAssetName, Handle = Addressables.LoadSceneAsync(sceneAssetName, LoadSceneMode.Additive) };
+            var lease = new SceneLease();
+            lease.Name = sceneAssetName;
+            lease.Handle = Addressables.LoadSceneAsync(sceneAssetName, LoadSceneMode.Additive);
             mSceneHandles.Add(lease);
             lease.Handle.Completed += op =>
             {
                 lease.Loading = false;
                 if (op.Status == AsyncOperationStatus.Succeeded)
                 {
-                    if (mIsShutdown) StartUnloadScene(lease, null, null);
-                    else loadSceneCallbacks?.LoadSceneSuccessCallback?.Invoke(sceneAssetName, Time.time - startTime, userData);
+                    if (mbShutdown)
+                    {
+                        startUnloadScene(lease, null, null);
+                    }
+                    else
+                    {
+                        loadSceneCallbacks?.LoadSceneSuccessCallback?.Invoke(sceneAssetName, Time.time - startTime, userData);
+                    }
                 }
                 else
                 {
                     string errorMsg = op.OperationException != null ? op.OperationException.Message : $"Addressables failed to load scene '{sceneAssetName}'.";
                     mSceneHandles.Remove(lease);
                     Addressables.Release(op);
-                    if (!mIsShutdown) loadSceneCallbacks?.LoadSceneFailureCallback?.Invoke(sceneAssetName, LoadResourceStatus.NotExist, errorMsg, userData);
+                    if (!mbShutdown)
+                    {
+                        loadSceneCallbacks?.LoadSceneFailureCallback?.Invoke(sceneAssetName, ELoadResourceStatus.NotExist, errorMsg, userData);
+                    }
                 }
             };
         }
@@ -340,20 +411,29 @@ namespace UnityGameFramework.Runtime
             SceneLease lease = mSceneHandles.Find(candidate => candidate.Name == sceneAssetName && !candidate.Loading && !candidate.Unloading);
             if (lease == null)
             {
-                if (!mIsShutdown) unloadSceneCallbacks?.UnloadSceneFailureCallback?.Invoke(sceneAssetName, userData);
+                if (!mbShutdown)
+                {
+                    unloadSceneCallbacks?.UnloadSceneFailureCallback?.Invoke(sceneAssetName, userData);
+                }
                 return;
             }
-            StartUnloadScene(lease, unloadSceneCallbacks, userData);
+            startUnloadScene(lease, unloadSceneCallbacks, userData);
         }
 
-        private void StartUnloadScene(SceneLease lease, UnloadSceneCallbacks callbacks, object userData)
+        private void startUnloadScene(SceneLease lease, UnloadSceneCallbacks callbacks, object userData)
         {
-            if (lease.Unloading) return;
+            if (lease.Unloading)
+            {
+                return;
+            }
             if (!lease.Handle.IsValid())
             {
                 // Addressables may already have released a scene unloaded externally.
                 mSceneHandles.Remove(lease);
-                if (!mIsShutdown) callbacks?.UnloadSceneSuccessCallback?.Invoke(lease.Name, userData);
+                if (!mbShutdown)
+                {
+                    callbacks?.UnloadSceneSuccessCallback?.Invoke(lease.Name, userData);
+                }
                 return;
             }
             lease.Unloading = true;
@@ -365,27 +445,36 @@ namespace UnityGameFramework.Runtime
                 mSceneHandles.Remove(lease);
                 try
                 {
-                    if (!mIsShutdown)
+                    if (!mbShutdown)
                     {
-                        if (op.Status == AsyncOperationStatus.Succeeded) callbacks?.UnloadSceneSuccessCallback?.Invoke(lease.Name, userData);
-                        else callbacks?.UnloadSceneFailureCallback?.Invoke(lease.Name, userData);
+                        if (op.Status == AsyncOperationStatus.Succeeded)
+                        {
+                            callbacks?.UnloadSceneSuccessCallback?.Invoke(lease.Name, userData);
+                        }
+                        else
+                        {
+                            callbacks?.UnloadSceneFailureCallback?.Invoke(lease.Name, userData);
+                        }
                     }
                 }
                 finally
                 {
-                    if (op.IsValid()) Addressables.Release(op);
+                    if (op.IsValid())
+                    {
+                        Addressables.Release(op);
+                    }
                 }
             };
         }
 
         // ─── 바이너리 (Addressables에서는 LoadAsset으로 대체, 미지원) ───
 
-        public string GetBinaryPath(string binaryAssetName) => null;
+        public string GetBinaryPathOrNull(string binaryAssetName) => null;
 
-        public bool GetBinaryPath(string binaryAssetName, out bool storageInReadOnly, out bool storageInFileSystem, out string relativePath, out string fileName)
+        public bool GetBinaryPath(string binaryAssetName, out bool bStorageInReadOnly, out bool bStorageInFileSystem, out string relativePath, out string fileName)
         {
-            storageInReadOnly = false;
-            storageInFileSystem = false;
+            bStorageInReadOnly = false;
+            bStorageInFileSystem = false;
             relativePath = null;
             fileName = null;
             return false;
@@ -394,17 +483,17 @@ namespace UnityGameFramework.Runtime
         public int GetBinaryLength(string binaryAssetName) => -1;
 
         public void LoadBinary(string binaryAssetName, LoadBinaryCallbacks loadBinaryCallbacks) =>
-            loadBinaryCallbacks?.LoadBinaryFailureCallback?.Invoke(binaryAssetName, LoadResourceStatus.NotExist, "Binary loading is not supported in Addressables mode. Use LoadAsset instead.", null);
+            loadBinaryCallbacks?.LoadBinaryFailureCallback?.Invoke(binaryAssetName, ELoadResourceStatus.NotExist, "Binary loading is not supported in Addressables mode. Use LoadAsset instead.", null);
 
         public void LoadBinary(string binaryAssetName, LoadBinaryCallbacks loadBinaryCallbacks, object userData) =>
-            loadBinaryCallbacks?.LoadBinaryFailureCallback?.Invoke(binaryAssetName, LoadResourceStatus.NotExist, "Binary loading is not supported in Addressables mode. Use LoadAsset instead.", userData);
+            loadBinaryCallbacks?.LoadBinaryFailureCallback?.Invoke(binaryAssetName, ELoadResourceStatus.NotExist, "Binary loading is not supported in Addressables mode. Use LoadAsset instead.", userData);
 
-        public byte[] LoadBinaryFromFileSystem(string binaryAssetName) => null;
+        public byte[] LoadBinaryFromFileSystemOrNull(string binaryAssetName) => null;
         public int LoadBinaryFromFileSystem(string binaryAssetName, byte[] buffer) => 0;
         public int LoadBinaryFromFileSystem(string binaryAssetName, byte[] buffer, int startIndex) => 0;
         public int LoadBinaryFromFileSystem(string binaryAssetName, byte[] buffer, int startIndex, int length) => 0;
-        public byte[] LoadBinarySegmentFromFileSystem(string binaryAssetName, int length) => null;
-        public byte[] LoadBinarySegmentFromFileSystem(string binaryAssetName, int offset, int length) => null;
+        public byte[] LoadBinarySegmentFromFileSystemOrNull(string binaryAssetName, int length) => null;
+        public byte[] LoadBinarySegmentFromFileSystemOrNull(string binaryAssetName, int offset, int length) => null;
         public int LoadBinarySegmentFromFileSystem(string binaryAssetName, byte[] buffer) => 0;
         public int LoadBinarySegmentFromFileSystem(string binaryAssetName, byte[] buffer, int length) => 0;
         public int LoadBinarySegmentFromFileSystem(string binaryAssetName, byte[] buffer, int startIndex, int length) => 0;
@@ -415,8 +504,8 @@ namespace UnityGameFramework.Runtime
         // ─── 리소스 그룹 (Addressables Labels/Groups로 대체, 미지원) ───
 
         public bool HasResourceGroup(string resourceGroupName) => false;
-        public IResourceGroup GetResourceGroup() => null;
-        public IResourceGroup GetResourceGroup(string resourceGroupName) => null;
+        public IResourceGroup GetResourceGroupOrNull() => null;
+        public IResourceGroup GetResourceGroupOrNull(string resourceGroupName) => null;
         public IResourceGroup[] GetAllResourceGroups() => new IResourceGroup[0];
         public void GetAllResourceGroups(List<IResourceGroup> results) { }
         public IResourceGroupCollection GetResourceGroupCollection(params string[] resourceGroupNames) => null;

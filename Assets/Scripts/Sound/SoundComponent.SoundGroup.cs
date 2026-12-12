@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -20,11 +20,13 @@ namespace UnityGameFramework.Runtime
             [SerializeField]
             private string mName = null;
 
+            [UnityEngine.Serialization.FormerlySerializedAs("mAvoidBeingReplacedBySamePriority")]
             [SerializeField]
-            private bool mAvoidBeingReplacedBySamePriority = false;
+            private bool mbAvoidBeingReplacedBySamePriority = false;
 
+            [UnityEngine.Serialization.FormerlySerializedAs("mMute")]
             [SerializeField]
-            private bool mMute = false;
+            private bool mbMute = false;
 
             [SerializeField, Range(0f, 1f)]
             private float mVolume = 1f;
@@ -40,19 +42,19 @@ namespace UnityGameFramework.Runtime
                 }
             }
 
-            public bool AvoidBeingReplacedBySamePriority
+            public bool ShouldAvoidBeingReplacedBySamePriority
             {
                 get
                 {
-                    return mAvoidBeingReplacedBySamePriority;
+                    return mbAvoidBeingReplacedBySamePriority;
                 }
             }
 
-            public bool Mute
+            public bool IsMuted
             {
                 get
                 {
-                    return mMute;
+                    return mbMute;
                 }
             }
 

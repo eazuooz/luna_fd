@@ -1,7 +1,7 @@
 //------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -18,16 +18,18 @@ namespace UnityGameFramework.Runtime
     [AddComponentMenu("Game Framework/Config")]
     public sealed class ConfigComponent : GameFrameworkComponent
     {
-        private const int DefaultPriority = 0;
+        private const int DEFAULT_PRIORITY = 0;
 
         private IConfigManager mConfigManager = null;
         private EventComponent mEventComponent = null;
 
+        [UnityEngine.Serialization.FormerlySerializedAs("mEnableLoadConfigUpdateEvent")]
         [SerializeField]
-        private bool mEnableLoadConfigUpdateEvent = false;
+        private bool mbEnableLoadConfigUpdateEvent = false;
 
+        [UnityEngine.Serialization.FormerlySerializedAs("mEnableLoadConfigDependencyAssetEvent")]
         [SerializeField]
-        private bool mEnableLoadConfigDependencyAssetEvent = false;
+        private bool mbEnableLoadConfigDependencyAssetEvent = false;
 
         [SerializeField]
         private string mConfigHelperTypeName = "UnityGameFramework.Runtime.DefaultConfigHelper";
@@ -65,39 +67,39 @@ namespace UnityGameFramework.Runtime
                 return;
             }
 
-            mConfigManager.ReadDataSuccess += OnReadDataSuccess;
-            mConfigManager.ReadDataFailure += OnReadDataFailure;
+            mConfigManager.ReadDataSuccess += onReadDataSuccess;
+            mConfigManager.ReadDataFailure += onReadDataFailure;
 
-            if (mEnableLoadConfigUpdateEvent)
+            if (mbEnableLoadConfigUpdateEvent)
             {
-                mConfigManager.ReadDataUpdate += OnReadDataUpdate;
+                mConfigManager.ReadDataUpdate += onReadDataUpdate;
             }
 
-            if (mEnableLoadConfigDependencyAssetEvent)
+            if (mbEnableLoadConfigDependencyAssetEvent)
             {
-                mConfigManager.ReadDataDependencyAsset += OnReadDataDependencyAsset;
+                mConfigManager.ReadDataDependencyAsset += onReadDataDependencyAsset;
             }
         }
 
         private void Start()
         {
-            BaseComponent baseComponent = GameEntry.GetComponent<BaseComponent>();
+            BaseComponent baseComponent = GameEntry.GetComponentOrNull<BaseComponent>();
             if (baseComponent == null)
             {
                 Log.Fatal("Base component is invalid.");
                 return;
             }
 
-            mEventComponent = GameEntry.GetComponent<EventComponent>();
+            mEventComponent = GameEntry.GetComponentOrNull<EventComponent>();
             if (mEventComponent == null)
             {
                 Log.Fatal("Event component is invalid.");
                 return;
             }
 
-            mConfigManager.SetResourceManager(GameEntry.GetComponent<ResourceComponent>().ResourceManager);
+            mConfigManager.SetResourceManager(GameEntry.GetComponentOrNull<ResourceComponent>().ResourceManager);
 
-            ConfigHelperBase configHelper = Helper.CreateHelper(mConfigHelperTypeName, mCustomConfigHelper);
+            ConfigHelperBase configHelper = Helper.CreateHelperOrNull(mConfigHelperTypeName, mCustomConfigHelper);
             if (configHelper == null)
             {
                 Log.Error("Can not create config helper.");
@@ -187,9 +189,9 @@ namespace UnityGameFramework.Runtime
             return mConfigManager.GetBool(configName);
         }
 
-        public bool GetBool(string configName, bool defaultValue)
+        public bool GetBool(string configName, bool bDefaultValue)
         {
-            return mConfigManager.GetBool(configName, defaultValue);
+            return mConfigManager.GetBool(configName, bDefaultValue);
         }
 
         public int GetInt(string configName)
@@ -222,9 +224,9 @@ namespace UnityGameFramework.Runtime
             return mConfigManager.GetString(configName, defaultValue);
         }
 
-        public bool AddConfig(string configName, bool boolValue, int intValue, float floatValue, string stringValue)
+        public bool AddConfig(string configName, bool bBoolValue, int intValue, float floatValue, string stringValue)
         {
-            return mConfigManager.AddConfig(configName, boolValue, intValue, floatValue, stringValue);
+            return mConfigManager.AddConfig(configName, bBoolValue, intValue, floatValue, stringValue);
         }
 
         public bool RemoveConfig(string configName)
@@ -237,23 +239,23 @@ namespace UnityGameFramework.Runtime
             mConfigManager.RemoveAllConfigs();
         }
 
-        private void OnReadDataSuccess(object sender, ReadDataSuccessEventArgs e)
+        private void onReadDataSuccess(object sender, ReadDataSuccessEventArgs e)
         {
             mEventComponent.Fire(this, LoadConfigSuccessEventArgs.Create(e));
         }
 
-        private void OnReadDataFailure(object sender, ReadDataFailureEventArgs e)
+        private void onReadDataFailure(object sender, ReadDataFailureEventArgs e)
         {
             Log.Warning("Load config failure, asset name '{0}', error message '{1}'.", e.DataAssetName, e.ErrorMessage);
             mEventComponent.Fire(this, LoadConfigFailureEventArgs.Create(e));
         }
 
-        private void OnReadDataUpdate(object sender, ReadDataUpdateEventArgs e)
+        private void onReadDataUpdate(object sender, ReadDataUpdateEventArgs e)
         {
             mEventComponent.Fire(this, LoadConfigUpdateEventArgs.Create(e));
         }
 
-        private void OnReadDataDependencyAsset(object sender, ReadDataDependencyAssetEventArgs e)
+        private void onReadDataDependencyAsset(object sender, ReadDataDependencyAssetEventArgs e)
         {
             mEventComponent.Fire(this, LoadConfigDependencyAssetEventArgs.Create(e));
         }

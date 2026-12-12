@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -15,25 +15,25 @@ namespace UnityGameFramework.Runtime
 {
     public sealed class HideEntityCompleteEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(HideEntityCompleteEventArgs).GetHashCode();
+        public static readonly int EVENT_ID = typeof(HideEntityCompleteEventArgs).GetHashCode();
 
         public HideEntityCompleteEventArgs()
         {
-            EntityId = 0;
+            EntityID = 0;
             EntityAssetName = null;
             EntityGroup = null;
             UserData = null;
         }
 
-        public override int Id
+        public override int ID
         {
             get
             {
-                return EventId;
+                return EVENT_ID;
             }
         }
 
-        public int EntityId
+        public int EntityID
         {
             get;
             private set;
@@ -60,7 +60,7 @@ namespace UnityGameFramework.Runtime
         public static HideEntityCompleteEventArgs Create(GameFramework.Entity.HideEntityCompleteEventArgs e)
         {
             HideEntityCompleteEventArgs hideEntityCompleteEventArgs = ReferencePool.Acquire<HideEntityCompleteEventArgs>();
-            hideEntityCompleteEventArgs.EntityId = e.EntityId;
+            hideEntityCompleteEventArgs.EntityID = e.EntityID;
             hideEntityCompleteEventArgs.EntityAssetName = e.EntityAssetName;
             hideEntityCompleteEventArgs.EntityGroup = e.EntityGroup;
             hideEntityCompleteEventArgs.UserData = e.UserData;
@@ -69,7 +69,7 @@ namespace UnityGameFramework.Runtime
 
         public override void Clear()
         {
-            EntityId = 0;
+            EntityID = 0;
             EntityAssetName = null;
             EntityGroup = null;
             UserData = null;

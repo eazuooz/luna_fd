@@ -8,36 +8,39 @@ using UnityEngine.SceneManagement;
 
 public class UILobby : UILuna
 {
-    public bool ProfileReady { get; private set; }
+    public bool IsProfileReady
+    {
+        get; private set;
+    }
 
 
 
     public void OnResponse(object obj)
     {
-        SetStageInfo();
+        setStageInfo();
     }
 
 
     protected override void OnOpen(object userData)
     {
         base.OnOpen(userData);
-        ProfileReady = false;
-        
+        IsProfileReady = false;
+
 
         LunaSession.Current.CurrentStageName
             = LunaDataTable.Instance.playerData.SaveStageName;
 
 
-        SetStageInfo();
+        setStageInfo();
 
         UpdateLunaProfile();
 
         LunaSession.Current.CurrentStageChanged += OnResponse;
     }
 
-    
 
-    
+
+
 
     protected override void OnUpdate(float elapsed, float realElapsed)
     {
@@ -45,66 +48,70 @@ public class UILobby : UILuna
 
     }
 
-    
 
-    protected override void OnClose(bool isShutdown, object userData)
+
+    protected override void OnClose(bool bShutdown, object userData)
     {
         try
         {
-        ProfileReady = false;
-        if (LunaSession.Current != null) LunaSession.Current.CurrentStageChanged -= OnResponse;
-    
+            IsProfileReady = false;
+            if (LunaSession.Current != null)
+            {
+                LunaSession.Current.CurrentStageChanged -= OnResponse;
+            }
         }
-        finally { base.OnClose(isShutdown, userData); }
+        finally { base.OnClose(bShutdown, userData); }
     }
 
     public void OnClickCharacterList()
     {
-        LunaUI.Open(UI_TYPE.CHARACTERLIST);
+        LunaUI.Open(EUI_TYPE.CHARACTERLIST);
     }
 
     public void OnClickUpgrade()
     {
-        LunaUI.Open(UI_TYPE.GOODS);
-        LunaUI.Open(UI_TYPE.UPGRADE);
+        LunaUI.Open(EUI_TYPE.GOODS);
+        LunaUI.Open(EUI_TYPE.UPGRADE);
     }
 
     public void OnClickAdventure()
     {
-        LunaUI.Open(UI_TYPE.ADVENTURE);
+        LunaUI.Open(EUI_TYPE.ADVENTURE);
     }
     public void OnClickShop()
     {
-        LunaUI.Open(UI_TYPE.GAMESHOP);
+        LunaUI.Open(EUI_TYPE.GAMESHOP);
     }
     public void OnClickSelectDungeon()
     {
-        LunaUI.Open(UI_TYPE.SELECTSTAGE);
+        LunaUI.Open(EUI_TYPE.SELECTSTAGE);
     }
     public void OnClickInventory()
     {
-        LunaUI.Open(UI_TYPE.INVENTORY);
+        LunaUI.Open(EUI_TYPE.INVENTORY);
     }
 
-    private void MoveLobbyUnits()
+    private void moveLobbyUnits()
     {
         foreach (GameObject unit in LunaSession.Current.lobbyUnits)
         {
             if (unit != null)
-                unit.GetComponent<UnitLogic>().unitState.IsLobbyStartMove = true;
+            {
+                unit.GetComponent<UnitLogic>().unitState.bIsLobbyStartMove = true;
+            }
         }
     }
 
-    private void LoadStage()
+    private void loadStage()
     {
-        var profile = LunaDataTable.Instance.playerData;
-        var stage = LunaStageTables.Get(profile.SaveStageName);
+        PlayerData profile = LunaDataTable.Instance.playerData;
+        LunaStageRow stage = LunaStageTables.Get(profile.SaveStageName);
         string key = LunaStageTables.IsUnlocked(stage, profile) ? stage.Key : "Stage01-01";
         LunaSession.Current.CurrentStageName = key;
         LunaSession.Current.SetStagePrefab(key);
     }
 
-    private void MoveGameScene()
+    private void moveGameScene()
     {
         LunaScenes.FadeIn(1.5f, () =>
         {
@@ -114,20 +121,20 @@ public class UILobby : UILuna
 
     public void OnClickStart()
     {
-        LoadStage();
+        loadStage();
 
         LunaScenes.CurrentLobbyGame?.OpenDoor();
 
-        MoveLobbyUnits();
-        MoveGameScene();
+        moveLobbyUnits();
+        moveGameScene();
     }
 
     public void PushPopupUI()
     {
-        LunaUI.Open(UI_TYPE.POPUP);
+        LunaUI.Open(EUI_TYPE.POPUP);
     }
 
-    private void SetStageInfo()
+    private void setStageInfo()
     {
         Text stageName
             = LunaUIViews.FindComponentByChildObject<Text>(this.gameObject, "DungeonText");
@@ -138,7 +145,7 @@ public class UILobby : UILuna
 
     public void OnClickLunaProfile()
     {
-        LunaUI.Open(UI_TYPE.UPGRADE);
+        LunaUI.Open(EUI_TYPE.UPGRADE);
     }
 
     public void UpdateLunaProfile()
@@ -176,16 +183,16 @@ public class UILobby : UILuna
 
 
         design.GetComponent<Image>().sprite
-            = LunaUIViews.CreateSprite(data.equipIcon);
+            = LunaUIViews.CreateSpriteOrNull(data.equipIcon);
 
         weapon.GetComponent<Image>().sprite
-            = LunaUIViews.CreateSprite(data.weapon);
+            = LunaUIViews.CreateSpriteOrNull(data.weapon);
 
         shiled.GetComponent<Image>().sprite
-            = LunaUIViews.CreateSprite(data.shield);
+            = LunaUIViews.CreateSpriteOrNull(data.shield);
 
         ring.GetComponent<Image>().sprite
-            = LunaUIViews.CreateSprite(data.ring);
-        ProfileReady = true;
+            = LunaUIViews.CreateSpriteOrNull(data.ring);
+        IsProfileReady = true;
     }
 }

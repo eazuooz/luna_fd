@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -37,7 +37,7 @@ namespace UnityGameFramework.Runtime
 
         public abstract bool GetBool(string settingName);
 
-        public abstract bool GetBool(string settingName, bool defaultValue);
+        public abstract bool GetBool(string settingName, bool bDefaultValue);
 
         public abstract void SetBool(string settingName, bool value);
 

@@ -1,7 +1,7 @@
 ﻿//------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -16,7 +16,7 @@ namespace UnityGameFramework.Runtime
     {
         private sealed class QualityInformationWindow : ScrollableDebuggerWindowBase
         {
-            private bool mApplyExpensiveChanges = false;
+            private bool mbApplyExpensiveChanges = false;
 
             protected override void OnDrawScrollableWindow()
             {
@@ -26,12 +26,12 @@ namespace UnityGameFramework.Runtime
                     int currentQualityLevel = QualitySettings.GetQualityLevel();
 
                     DrawItem("Current Quality Level", QualitySettings.names[currentQualityLevel]);
-                    mApplyExpensiveChanges = GUILayout.Toggle(mApplyExpensiveChanges, "Apply expensive changes on quality level change.");
+                    mbApplyExpensiveChanges = GUILayout.Toggle(mbApplyExpensiveChanges, "Apply expensive changes on quality level change.");
 
                     int newQualityLevel = GUILayout.SelectionGrid(currentQualityLevel, QualitySettings.names, 3, "toggle");
                     if (newQualityLevel != currentQualityLevel)
                     {
-                        QualitySettings.SetQualityLevel(newQualityLevel, mApplyExpensiveChanges);
+                        QualitySettings.SetQualityLevel(newQualityLevel, mbApplyExpensiveChanges);
                     }
                 }
                 GUILayout.EndVertical();
